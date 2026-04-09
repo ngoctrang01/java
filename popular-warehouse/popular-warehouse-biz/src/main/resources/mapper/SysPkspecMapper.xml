@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.wms.mapper.SysPkspecMapper">
+
+  <resultMap id="sysPkspecMap" type="cn.populartech.popular.warehouse.entity.SysPkspecEntity">
+	  <id property="pksId" column="pks_id"/>
+        <result property="palletQty" column="PALLET_QTY"/>
+        <result property="pkspecName" column="PKSPEC_NAME"/>
+        <result property="cartonQty" column="CARTON_QTY"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="boxQty" column="BOX_QTY"/>
+        <result property="pkspecId" column="PKSPEC_ID"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+</mapper>

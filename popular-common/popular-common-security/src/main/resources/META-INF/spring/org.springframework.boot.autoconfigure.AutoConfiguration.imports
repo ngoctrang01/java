@@ -1,0 +1,9 @@
+cn.populartech.popular.common.security.service.PopularDefaultUserDetailsServiceImpl
+cn.populartech.popular.common.security.service.PopularTocDefaultUserDetailsServiceImpl
+cn.populartech.popular.common.security.service.PopularMobileUserDetailServiceImpl
+cn.populartech.popular.common.security.service.PopularTocMobileUserDetailsServiceImpl
+cn.populartech.popular.common.security.service.PopularRedisOAuth2AuthorizationService
+cn.populartech.popular.common.security.service.PopularRedisOAuth2AuthorizationConsentService
+cn.populartech.popular.common.security.component.PopularSecurityInnerAspect
+cn.populartech.popular.common.security.component.PopularSecurityMessageSourceConfiguration
+cn.populartech.popular.common.security.service.PopularRemoteRegisteredClientRepository

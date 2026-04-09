@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.ModelInfoHtMapper">
+
+  <resultMap id="modelInfoHtMap" type="cn.populartech.popular.mom.entity.ModelInfoHtEntity">
+        <id property="modelId" column="model_id"/>
+        <id property="modelBarcode" column="model_barcode"/>
+        <id property="shapeId" column="shape_id"/>
+        <id property="sizeId" column="size_id"/>
+        <id property="qty" column="qty"/>
+        <id property="rotateQty" column="rotate_qty"/>
+        <id property="customerQty" column="customer_qty"/>
+        <id property="locationId" column="location_id"/>
+        <id property="status" column="status"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="operation" column="operation"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+</mapper>

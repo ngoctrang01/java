@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.ProductRecipeDetailMapper">
+
+  <resultMap id="productRecipeDetailMap" type="cn.populartech.popular.mom.entity.ProductRecipeDetailEntity">
+        <id property="detailId" column="detail_id"/>
+        <id property="itemPartId" column="item_part_id"/>
+        <id property="processId" column="process_id"/>
+        <id property="amount" column="amount"/>
+        <id property="enabled" column="enabled"/>
+        <id property="recipeId" column="recipe_id"/>
+  </resultMap>
+</mapper>

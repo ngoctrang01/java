@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.OrderBaseInfoMapper">
+
+  <resultMap id="orderBaseInfoMap" type="cn.populartech.popular.mom.entity.OrderBaseInfoEntity">
+        <id property="orderNo" column="order_no"/>
+        <id property="jhvNo" column="jhv_no"/>
+        <id property="shmNo" column="shm_no"/>
+        <id property="shapeId" column="shape_id"/>
+        <id property="colorId" column="color_id"/>
+        <id property="locationId" column="location_id"/>
+        <id property="customerId" column="customer_id"/>
+        <id property="countryId" column="country_id"/>
+        <id property="qty" column="qty"/>
+        <id property="estimatedTime" column="estimated_time"/>
+        <id property="planWeek" column="plan_week"/>
+        <id property="custRtd" column="cust_rtd"/>
+        <id property="partId" column="part_id"/>
+        <id property="orderStatus" column="order_status"/>
+        <id property="remarks" column="remarks"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+      
+      <select id="getOrderBaseListPage"  resultType="java.util.Map"
+                  parameterType="cn.populartech.popular.mom.dto.OrderBaseDto">
+          SELECT
+          a.order_no as orderNo,
+          a.order_id as orderId,
+          a.jhv_no as jhvNo,
+          a.shm_no as shmNo,
+          a.shape_id as shapeId,
+          e.shape_code as shapeCode,
+          e.shape_name as shapeName,
+          a.art_id as artId ,
+          c.art_code as artCode,
+          c.art_name as artName,
+          b.size_id as sizeId,
+          d.size_code as sizeCode,
+          b.qty,
+          (select sum(qty) from order_work_base_relation re where re.detail_id =b.detail_id) as workQty,
+          b.detail_id as detailId,
+          a.estimated_time as estimatedTime,
+          a.plan_week as planWeek
+          FROM
+          order_base_info a
+          LEFT JOIN order_base_detail b ON a.order_id = b.order_id
+          left join product_art  c on a.art_id = c.art_id
+          left join product_size  d on b.size_id =d.size_id
+          left join product_shape e on a.shape_id =e.shape_id
+            WHERE
+                 1=1
+            <if test="bean.shapeId != null and bean.shapeId != 0">
+               and   a.shape_id = #{bean.shapeId}
+            </if>
+            <if test="bean.sizeId != null and bean.sizeId != 0">
+              AND b.size_id = #{bean.sizeId}
+            </if>
+            <if test="bean.colorId != null and bean.colorId != 0">
+                  AND a.color_id = #{bean.colorId}
+            </if>
+            and  ISNULL(b.work_qty,0 )  <![CDATA[ < ]]> b.qty
+            order by a.estimated_time asc
+      </select>
+
+
+      <update id="updateOrderDetailWorkQty" >
+            update order_base_detail set work_qty =#{updateQty}  where detail_id =#{detailId}
+      </update>
+
+    <delete id="deleteWorkLog" parameterType="cn.populartech.popular.mom.dto.OrderWorkDto">
+        delete from  order_work_base_relation where
+        1=1
+            <if test=" bean.workId != null and bean.workId != 0">
+               and work_id =#{bean.workId}
+            </if>
+            <if test="bean.insideNo != null and bean.insideNo != 0">
+              AND inside_no =#{bean.insideNo}
+             </if>
+    </delete>
+
+    <insert id="insertWorkLog" parameterType="java.util.Map">
+        INSERT INTO order_work_base_relation (
+            order_id,
+            detail_id,
+            qty,
+            create_time,
+            create_by,
+            dept_id,
+            tenant_id,
+            work_id,
+            status,
+            inside_no,
+            effective_date,
+            shift_id,
+            machine_id
+        )
+        values
+        <foreach item="item" index="index" collection="insertList" separator=",">
+            (  #{item.orderId},
+               #{item.detailId},
+               #{item.qty},
+               #{item.createTime},
+               #{item.createBy},
+               #{item.deptId},
+               #{item.tenantId},
+               #{item.workId},
+               #{item.status},
+               #{item.insideNo},
+               #{item.effectiveDate},
+               #{item.shiftId},
+               #{item.machineId}
+            )
+        </foreach>
+    </insert>
+
+    <select id="getWorkNumByDetailId"  resultType="java.lang.Integer">
+        select isnull(sum(qty),0) from order_work_base_relation where  detail_id =#{detailId} and status = #{status}
+    </select>
+
+    <select id="getOrderWorkLog" parameterType="java.lang.Long" resultType="java.util.Map">
+        SELECT
+            order_id as orderId,
+            detail_id as detailId,
+            qty,
+            work_detail_id as workDetailId,
+            work_id as workId
+        FROM
+            order_work_base_relation
+        WHERE
+            work_id = #{workId}
+    </select>
+    
+    <update id="updateOrderRelation" parameterType="java.lang.Long">
+        update order_work_base_relation set status =1 where work_id= #{workId}
+    </update>
+
+    <select id="getOrderBaseNotYet" resultType="cn.populartech.popular.mom.entity.OrderBaseDetailEntity">
+		SELECT obd.* FROM order_base_info obi LEFT JOIN order_base_detail obd on obi.order_id=obd.order_id WHERE (obd.qty-obd.in_stock_qty)>0 ORDER BY obi.estimated_time
+	</select>
+
+    <insert id="batchInsertOrderBaseInfo" parameterType="cn.populartech.popular.mom.entity.OrderBaseInfoEntity">
+        INSERT INTO  order_base_info  ( order_no ,
+             jhv_no ,shm_no ,shape_id ,color_id ,art_id ,customer_id , country_id , qty , estimated_time ,
+                                       plan_week ,
+            cust_rtd ,  order_status , remarks ,  create_by ,create_time ,  dept_id , tenant_id ,
+             cust_art ,  po_no ,  crd , supper_name , cust_po , purchase_monetary_unit ,create_date ,estimated_time2 , po_no2 )
+        VALUES
+        <foreach item="item" index="index" collection="orderBaseInfoList" separator=",">
+            (#{item.orderNo}, #{item.jhvNo},#{item.shmNo}, #{item.shapeId}, #{item.colorId}, #{item.artId}, #{item.customerId}, #{item.countryId}, #{item.qty}, #{item.estimatedTime},
+            #{item.planWeek},
+            #{item.custRtd}, #{item.orderStatus}, #{item.remarks}, #{item.createBy}, #{item.createTime}, #{item.deptId},  #{item.tenantId},
+            #{item.custArt},  #{item.poNo},  #{item.crd}, #{item.supperName},  #{item.custPo},  #{item.purchaseMonetaryUnit},  #{item.createDate}, #{item.estimatedTime2},
+            #{item.poNo2}
+            )
+        </foreach>
+    </insert>
+
+
+    <insert id="batchInsertOrderBaseHt" parameterType="cn.populartech.popular.mom.entity.OrderBaseHtEntity">
+        INSERT INTO  order_base_ht  ( order_no ,
+        jhv_no ,shm_no ,shape_id ,color_id ,art_id ,customer_id , country_id , qty , estimated_time ,
+        plan_week ,
+        cust_rtd ,  order_status , remarks ,  create_by ,create_time ,  dept_id , tenant_id ,
+        cust_art ,  po_no ,  crd , supper_name , cust_po , purchase_monetary_unit ,create_date ,estimated_time2 , po_no2 )
+        VALUES
+        <foreach item="item" index="index" collection="orderBaseInfoList" separator=",">
+            (#{item.orderNo}, #{item.jhvNo},#{item.shmNo}, #{item.shapeId}, #{item.colorId}, #{item.artId}, #{item.customerId}, #{item.countryId}, #{item.qty}, #{item.estimatedTime},
+            #{item.planWeek},
+            #{item.custRtd}, #{item.orderStatus}, #{item.remarks}, #{item.createBy}, #{item.createTime}, #{item.deptId},  #{item.tenantId},
+            #{item.custArt},  #{item.poNo},  #{item.crd}, #{item.supperName},  #{item.custPo},  #{item.purchaseMonetaryUnit},  #{item.createDate}, #{item.estimatedTime2},
+            #{item.poNo2}
+            )
+        </foreach>
+    </insert>
+
+
+    <insert id="batchInserOrderBaseDetail" parameterType="cn.populartech.popular.mom.entity.OrderBaseDetailEntity">
+        INSERT INTO  order_base_detail  ( shm_no ,
+        size_id , qty , part_id , remarks , create_by ,create_time ,dept_id ,tenant_id  , order_id  , unit_id )
+        VALUES
+        <foreach item="item" index="index" collection="detailList" separator=",">
+            (#{item.shmNo},
+            #{item.sizeId},  #{item.qty},  #{item.partId}, #{item.remarks}, #{item.createBy},#{item.createTime},#{item.deptId},#{item.tenantId},#{item.orderId},#{item.unitId}
+            )
+        </foreach>
+    </insert>
+
+    <insert id="batchInsertOrderDetailHt" parameterType="cn.populartech.popular.mom.entity.OrderDetailHtEntity">
+        INSERT INTO  order_detail_ht  ( shm_no ,
+        size_id , qty , part_id , remarks , create_by ,create_time  ,dept_id ,tenant_id  , order_id  , unit_id )
+        VALUES
+        <foreach item="item" index="index" collection="detailList" separator=",">
+            (#{item.shmNo},
+            #{item.sizeId},  #{item.qty},  #{item.partId}, #{item.remarks}, #{item.createBy},#{item.createTime},#{item.deptId},#{item.tenantId},#{item.orderId},#{item.unitId}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateDetailOrderId">
+                UPDATE a
+                SET a.order_id = b.order_id
+                    FROM
+          order_base_detail a
+          LEFT JOIN order_base_info b ON a.shm_no = b.shm_no
+                WHERE
+                    a.order_id IS NULL
+    </update>
+
+    <select id="getWorkNumByDetailIdAndWorkId" parameterType="java.util.Map" resultType="java.lang.Integer">
+        select isnull(sum(qty),0) from  order_work_base_relation where work_id = #{bean.workId} and  detail_id =#{bean.detailId}
+    </select>
+
+    <select id="getOrderBaseInfoPage" resultType="java.util.Map"
+            parameterType="cn.populartech.popular.mom.entity.OrderBaseInfoEntity">
+        SELECT
+        a.jhv_no AS jhvNo,
+        a.shm_no AS shmNo,
+        a.shape_id AS shapeId,
+        sha.shape_code AS shapeCode,
+        sha.shape_name AS shapeName,
+        a.color_id AS colorId,
+        col.color_code AS colorCode,
+        col.color_Name AS colorName,
+        a.art_id AS artId,
+        art.art_code AS artCode,
+        art.art_name AS artName,
+        a.country_id AS countryId,
+        a.qty ,
+        a.estimated_time AS estimatedTime,
+        a.estimated_time2 AS estimatedTime2,
+        a.plan_week AS planWeek,
+        a.cust_rtd AS custRtd,
+        a.order_status AS orderStatus,
+        a.remarks,
+        a.create_by AS createBy,
+        a.create_time AS createTime,
+        a.UPDATE_by AS updateBy,
+        a.update_time AS updateTime,
+        a.dept_id AS deptId,
+        a.tenant_id AS tenantId,
+        a.order_id AS orderId,
+        a.cust_art AS custArt,
+        a.po_no AS poNo,
+        a.crd,
+        a.supper_name AS supperName,
+        a.cust_po AS custPo,
+        a.purchase_monetary_unit AS purchaseMonetaryUnit,
+        a.create_date AS createDate,
+        a.po_no2 AS poNo2 ,
+        a.customer_id as customerId,
+        cus.customer_name as customerName,
+        cus.customer_code as customerCode
+        FROM
+        order_base_info a
+        LEFT JOIN sys_customer cus ON a.customer_id = cus.customer_id
+        LEFT JOIN product_shape sha ON a.shape_id = sha.shape_id
+        LEFT JOIN product_color col ON a.color_id = col.color_id
+        LEFT JOIN product_art art ON a.art_id = art.art_id
+        where 1 =1  and  a.tenant_id = #{bean.tenantId}
+        <if test="bean.jhvNo != null and bean.jhvNo != ''  ">
+            AND a.jhv_no LIKE CONCAT('%',#{bean.jhvNo},'%')
+        </if>
+        <if test="bean.shmNo != null and bean.shmNo != ''  ">
+            AND a.shm_no LIKE CONCAT('%',#{bean.shmNo},'%')
+        </if>
+
+
+        <if test="bean.shapeId != null   ">
+            AND a.shape_id =#{bean.shapeId}
+        </if>
+        <if test="bean.colorId != null   ">
+            AND a.color_id =#{bean.colorId}
+        </if>
+        <if test="bean.artId != null   ">
+            AND a.art_Id =#{bean.artId}
+        </if>
+        <if test="bean.customerId != null   ">
+            AND a.customer_id =#{bean.customerId}
+        </if>
+
+        <if test="bean.artId != null   ">
+            AND a.art_Id =#{bean.artId}
+        </if>
+
+        <if test="bean.artId != null   ">
+            AND a.art_Id =#{bean.artId}
+        </if>
+
+        <if test="bean.estimatedTime != null and bean.estimatedTime != ''  ">
+            AND a.shm_no LIKE CONCAT('%',#{bean.estimatedTime},'%')
+        </if>
+
+        <if test="bean.planWeek != null and bean.planWeek != ''  ">
+            AND a.shm_no LIKE CONCAT('%',#{bean.planWeek},'%')
+        </if>
+
+
+        order by a.create_time desc
+    </select>
+
+
+</mapper>

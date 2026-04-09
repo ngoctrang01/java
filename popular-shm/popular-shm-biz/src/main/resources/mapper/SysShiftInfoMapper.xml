@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysShiftInfoMapper">
+
+  <resultMap id="sysShiftInfoMap" type="cn.populartech.popular.mom.entity.SysShiftInfoEntity">
+        <id property="shiftName" column="shift_name"/>
+        <id property="shiftCode" column="shift_code"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="shiftId" column="shift_id"/>
+        <id property="beginTime" column="begin_time"/>
+        <id property="endTime" column="end_time"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+</mapper>

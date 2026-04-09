@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.RemoteServiceMapper">
+
+		<select id="getUserByUserName" resultType="java.util.Map" parameterType="java.util.Map">
+		SELECT
+			username EMPNAME,
+			username EMPNO,
+			USER_ID EMPID,
+			tenant_id tenantId,
+		password
+		FROM
+			popularx.SYS_user
+		WHERE
+			username = #{paramMap.userName}
+			AND tenant_id = #{paramMap.tenantId}
+		</select>
+
+	<select id="getUserByUserId" resultType="java.util.Map" parameterType="java.lang.Integer">
+					SELECT username EMPNAME,username EMPNO,USER_ID EMPID,tenant_id tenantId,password FROM popularx.SYS_user
+						WHERE
+					user_id = #{userId}
+					and  tenant_id = 1
+		</select>
+
+
+	<select id="getTerminalByTerminalId" resultType="java.util.Map" parameterType="java.lang.String">
+								SELECT
+									*
+								FROM
+									sys_terminal
+								WHERE
+									terminal_id = #{tterminalid}
+		</select>
+
+
+	<select id="getGwobaseInfoBySerialNumber" resultType="java.util.Map" parameterType="java.lang.String">
+
+								  SELECT b.work_order,start_process_id,end_process_id,
+      wo_status,target_qty,output_qty,in_pdline_time,out_pdline_time,a.route_id,a.error_qty,
+									   b.route_id as state_route_id,
+									 b.process_id
+								FROM G_WO_BASE a, G_SN_STATUS b
+							   WHERE b.serial_number = #{serialNumber}
+								 AND a.work_order = b.work_order
+		</select>
+
+	<select id="getGSnStatus" parameterType="java.lang.String" resultType="java.util.Map">
+				  SELECT b.work_order,b.part_id,in_pdline_time,out_pdline_time,process_id,next_process,rp_route,wip_process
+
+     FROM  G_SN_STATUS b
+    WHERE b.serial_number = #{serialNumber}
+	</select>
+
+	<select id="getGSnStatusBySerialNumber" resultType="java.util.Map" parameterType="java.lang.String">
+			   select b.work_order,b.part_id,in_pdline_time,out_pdline_time,rp_route  , route_id
+   					  from g_sn_status b
+    					where b.serial_number =  #{serialNumber}
+
+
+
+
+	</select>
+
+		<update id="updateGwoBaseStatue" >
+				   UPDATE G_WO_BASE
+						 SET input_qty     = input_qty + 1
+			<if test="paramMap.status != null and paramMap.status != ''">
+							, wo_status     = #{paramMap.status}
+			</if>
+			<if test="paramMap.userId != null and paramMap.userId != ''">
+							, wo_start_datetime = sysdate(),
+							 update_time   = sysdate(),
+						update_userid = #{userId}
+			</if>
+      				 WHERE work_order = #{paramMap.workOrder}
+		</update>
+
+	<insert id="insertGwoBaseHt" parameterType="java.lang.String">
+		 		   INSERT INTO G_WO_BASE_ht
+						SELECT *
+						  FROM G_WO_BASE
+						 WHERE work_order = #{workOrder}
+	</insert>
+
+
+	<select id="getNextProcessIdByRouteid" parameterType="java.lang.Integer" resultType="java.util.Map">
+			select PROCESS_ID from  sys_route_detail where  route_id = #{routeId} and NEXT_PROCESS_ID ='null' and  necessary = 'Y'
+
+	</select>
+
+	<select id="getGSnStatusCount" parameterType="java.lang.String" resultType="java.lang.Integer">
+				SELECT ifnull(COUNT(*),0)    FROM G_SN_STATUS
+						WHERE work_order = #{workOrder} AND work_flag != '0';
+	</select>
+
+	<select id="getNextProcessIdByProcessId" parameterType="java.util.Map" resultType="java.util.Map">
+					 select next_process_id
+							 from sys_route_detail
+							where route_id = #{paramMap.routeId}
+							  and process_id = #{paramMap.processId}
+							  and result = #{paramMap.result}
+							and necessary = 'Y'
+	</select>
+
+	<update id="updateGsnStatus" parameterType="java.util.Map"  >
+			update  g_sn_status
+     set pdline_id        = #{paramMap.pdlineId},
+         stage_id         = #{paramMap.stageId},
+         process_id       = #{paramMap.processId},
+         terminal_id      = #{paramMap.terminalId},
+         next_process     = 0,
+         current_status   = #{paramMap.currentStatus},
+         in_process_time  = #{paramMap.inProcessTime},
+         out_process_time = #{paramMap.outProcessTime},
+         in_pdline_time   = #{paramMap.inPdlineTime},
+         out_pdline_time  = #{paramMap.outPdlineTime},
+         emp_id           = #{paramMap.empId},
+         wip_process      = #{paramMap.wipProcess},
+         rp_route         = #{paramMap.rpRoute}
+   where serial_number = #{paramMap.serialNumber}
+	</update>
+
+	<insert id="insertGSnTravel" parameterType="java.lang.String">
+			insert into g_sn_travel
+    select *
+      from g_sn_status
+     where serial_number = #{serialNumber}
+	</insert>
+
+	<select id="getTimeSection" parameterType="java.lang.String" resultType="java.util.Map">
+					  select param_value  from sys_base
+							where param_name = #{paramName}
+	</select>
+
+	<select id="getSysPdline" parameterType="java.lang.Integer" resultType="java.util.Map">
+
+	</select>
+
+	<select id="getgSnTravel" parameterType="java.util.Map" resultType="java.util.Map">
+					SELECT
+						*
+					FROM
+						g_sn_travel
+					WHERE
+						work_order = #{paramMap.workOrder}
+						AND serial_number = #{paramMap.serialNumber}
+						AND process_id = #{paramMap.processId}
+	</select>
+
+	<select id="getGSnCount" parameterType="java.util.Map" resultType="java.util.Map">
+				 select *  from g_sn_count
+         where pdline_id = #{paramMap.pdlineId} and stage_id = #{paramMap.stageId} and process_id = #{paramMap.processId}
+            and work_order = #{paramMap.workOrder} and PART_ID = #{paramMap.partId}
+	</select>
+
+	<insert id="insertGsnCount" parameterType="java.util.Map">
+				   insert into g_sn_count(work_order,PART_ID,pdline_id,stage_id,process_id,
+               work_date,work_time,pass_qty,fail_qty,repass_qty,refail_qty,output_qty)
+            values(#{paramMap.workOrder},#{paramMap.partId},#{paramMap.pdlineId},#{paramMap.stageId},#{paramMap.processId},#{paramMap.workDate},
+            #{paramMap.workTime}
+            ,#{paramMap.passQty},#{paramMap.failQty},#{paramMap.repassQty},#{paramMap.refailQty},#{paramMap.outputQty});
+	</insert>
+	<insert id="insertGsnCount2" parameterType="java.util.Map">
+				   insert into g_sn_count(work_order,PART_ID,pdline_id,stage_id,process_id,
+               work_date,work_time,pass_qty,fail_qty,repass_qty,refail_qty,output_qty)
+            values(#{paramMap.workOrder},#{paramMap.partId},#{paramMap.pdlineId},#{paramMap.stageId},#{paramMap.processId},#{paramMap.workDate},#{paramMap.workTime},0,1,0,0,0);
+	</insert>
+	<update id="updateGsnCount" parameterType="java.util.Map">
+			     update g_sn_count set pass_qty = pass_qty+1, output_qty = output_qty+1
+			     where pdline_id = #{paramMap.pdlineId} and stage_id = #{paramMap.stageId} and process_id = #{paramMap.processId}
+            and work_order = #{paramMap.workOrder} and PART_ID = #{paramMap.partId}
+	</update>
+
+	<update id="updateGsnCountFail" parameterType="java.util.Map">
+			        update g_sn_count set fail_qty = fail_qty+1
+			     where pdline_id = #{paramMap.pdlineId} and stage_id = #{paramMap.stageId} and process_id = #{paramMap.processId}
+            and work_order = #{paramMap.workOrder} and PART_ID = #{paramMap.partId}
+	</update>
+
+	<update id="updateRepassCount" parameterType="java.util.Map">
+			    update g_sn_count set repass_qty = repass_qty+1 ,output_qty = output_qty+#{paramMap.count}
+			     where pdline_id = #{paramMap.pdlineId} and stage_id = #{paramMap.stageId} and process_id = #{paramMap.processId}
+            and work_order = #{paramMap.workOrder} and PART_ID = #{paramMap.partId}
+	</update>
+	<update id="updateReFaileCount" parameterType="java.util.Map">
+			     update g_sn_count set refail_qty = refail_qty+1
+			     where pdline_id = #{paramMap.pdlineId} and stage_id = #{paramMap.stageId} and process_id = #{paramMap.processId}
+            and work_order = #{paramMap.workOrder} and PART_ID = #{paramMap.partId}
+	</update>
+	<select id="getSerialNumber" parameterType="java.util.Map" resultType="java.lang.String">
+				SELECT
+					serial_number
+				FROM
+					g_sn_travel
+				WHERE
+					work_order = #{paramMap.workOrder}
+					AND serial_number = #{paramMap.serialNumber}
+					AND process_id = #{paramMap.processId}
+					AND current_status = 0
+	</select>
+
+	<select id="getCountFromSysProcess" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+			 SELECT COUNT(*)  FROM SYS_PROCESS A,SYS_OPERATE_TYPE B
+      			 WHERE A.OPERATE_ID = B.OPERATE_ID
+             AND B.TYPE_NAME='DIP'
+						    AND A.PROCESS_ID= #{pprocessId}
+	</select>
+
+	<insert id="insertGsnTravelAssy" parameterType="java.util.Map" >
+				INSERT INTO G_SN_TRAVEL_ASSY ( WORK_ORDER, SERIAL_NUMBER, PART_ID, VERSION, PDLINE_ID, STAGE_ID, PROCESS_ID, TERMINAL_ID, OUT_PROCESS_TIME, EMP_ID )
+			VALUES
+	(  #{paramMap.WORK_ORDER},  #{paramMap.serialNumber},  #{paramMap.PART_ID}, 'N/A',  #{paramMap.PDLINE_ID},  #{paramMap.STAGE_ID},
+	  #{paramMap.PROCESS_ID},  #{paramMap.TERMINAL_ID},  #{paramMap.OUT_PROCESS_TIME},  #{paramMap.EMP_ID} );
+	</insert>
+
+	<select id="getcqtyCount" parameterType="java.lang.String" resultType="java.lang.Integer">
+				 SELECT  COUNT(*)
+        FROM  SYS_TERMINAL A
+       WHERE A.TERMINAL_ID = #{tterminalid}
+         AND A.TGS_CONTROL='1'
+	</select>
+
+	<select id="getSumCountn" parameterType="java.util.Map" resultType="java.lang.Integer">
+				  select ifnull(sum(output_qty),0) as count
+					   from g_sn_count
+					  where work_order = #{two}
+						and process_id = #{tprocessid};
+	</select>
+
+	<select id="getGwoBase" parameterType="java.lang.String" resultType="java.util.Map">
+				 SELECT WO_STATUS, WO_TYPE
+     					FROM G_WO_BASE
+    					WHERE WORK_ORDER = #{workOrder}
+	</select>
+
+	<select id="getWoInfoBySerialNumber" parameterType="java.lang.String" resultType="java.util.Map">
+				SELECT
+					a.WORK_ORDER,
+					a.SERIAL_NUMBER,
+					a.OUT_PROCESS_TIME,
+					a.PROCESS_ID,
+					a.TERMINAL_ID,
+					a.WIP_PROCESS,
+					a.ROUTE_ID,
+					b.part_no,
+					b.part_desc,
+					b.part_id,
+					b.route_id as part_route_id,
+					b.model_id,
+					f.route_id as model_route_id,
+					c.username,
+					base.target_qty,
+					base.wo_status
+				FROM
+					g_sn_status a
+					LEFT JOIN sys_part b ON a.part_id = b.part_id
+					LEFT JOIN sys_user c ON a.emp_id = c.user_id
+					left join sys_model f on b.model_id = f.model_id
+					left join g_wo_base base on a.WORK_ORDER = base.work_order
+				WHERE
+					a.SERIAL_NUMBER = #{serialNumber}
+	</select>
+
+	<select id="getStartProcessByRouteId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+			select next_process_id from sys_route_detail where route_id = #{routeId} and NECESSARY ='Y' and process_id = 0
+	</select>
+
+	<insert id="insertGSnDefect" parameterType="java.util.Map">
+			INSERT INTO  g_sn_defect (
+				RECID,
+				SERIAL_NUMBER,
+				WORK_ORDER,
+				PART_ID,
+				REC_TIME,
+				DEFECT_ID,
+				TERMINAL_ID,
+				PROCESS_ID,
+				STAGE_ID,
+				PDLINE_ID,
+				TEST_EMP_ID,
+				RP_STATUS,
+				TENANT_ID
+			)
+			VALUES
+				(
+					#{paramMap.RECID},
+					#{paramMap.SERIAL_NUMBER},
+					#{paramMap.WORK_ORDER},
+					#{paramMap.PART_ID},
+					NOW(),
+					#{paramMap.DEFECT_ID},
+					#{paramMap.TERMINAL_ID},
+					#{paramMap.PROCESS_ID},
+					#{paramMap.STAGE_ID},
+					#{paramMap.PDLINE_ID},
+					#{paramMap.TEST_EMP_ID},
+					#{paramMap.RP_STATUS},
+					#{paramMap.TENANT_ID}
+				);
+	</insert>
+
+	<select id="getBomByPartId"  parameterType="java.lang.Integer" resultType="java.util.Map">
+			SELECT
+				a.bom_id,
+				bom_name,
+				bom_code,
+				b.part_no,
+				b.part_desc
+			FROM
+				sys_bom a
+				LEFT JOIN sys_part b ON a.part_id = b.part_id
+				where a.part_id = #{partId}
+	</select>
+
+	<select id="getBomInfoByBomId" parameterType="java.util.Map" resultType="java.util.Map">
+				select a.bom_id,
+							 a.item_part_id,
+							 a.item_group,
+							 a.item_count,
+							 a.process_id,
+							 a.VERSION,
+							 a.LOCATION,
+							 a.UNIT,
+							 b.part_no,
+							 b.part_desc AS partDesc,
+							 b.part_id ,
+							 c.process_name from  popularx.sys_bom_info a left join popularx.sys_part b on
+						a.item_part_id =b.part_id
+						left join popularx.sys_process c
+						on  a.process_id = c.process_id
+						where  a.bom_id = #{paramMap.bomId}
+						and  a.process_id = #{paramMap.processId}
+	</select>
+
+	<select id="getgsnkeyparts" resultType="java.util.Map" parameterType="java.lang.String">
+				SELECT
+					a.SERIAL_NUMBER,
+					a.item_part_id,
+					a.item_part_sn,
+					a.ITEM_GROUP,
+					b.part_no,
+					b.part_desc
+				FROM
+					g_sn_keyparts a
+					LEFT JOIN sys_part b ON a.item_part_id = b.part_id
+					where SERIAL_NUMBER =#{serialNumber}
+	</select>
+
+	<insert id="insertgsnkeyparts" parameterType="java.util.Map">
+			INSERT INTO  g_sn_keyparts  (
+				WORK_ORDER,
+				SERIAL_NUMBER,
+				PROCESS_ID,
+				ITEM_PART_ID,
+				ITEM_PART_SN,
+				ITEM_GROUP,
+				VERSION,
+				PDLINE_ID,
+				STAGE_ID,
+				TERMINAL_ID,
+				TENANT_ID
+			)
+			VALUES
+				(
+					#{paramMap.WORK_ORDER},
+					#{paramMap.SERIAL_NUMBER},
+					#{paramMap.PROCESS_ID},
+					#{paramMap.ITEM_PART_ID},
+					#{paramMap.ITEM_PART_SN},
+					#{paramMap.ITEM_GROUP},
+					'1',
+					#{paramMap.PDLINE_ID},
+					#{paramMap.STAGE_ID},
+					#{paramMap.TERMINAL_ID},
+					#{paramMap.TENANT_ID}
+				);
+	</insert>
+
+	<select id="getgsnKeyPartByItemPartSn" resultType="java.util.Map" parameterType="java.lang.String">
+			select  *  from  g_sn_keyparts  where ITEM_PART_SN =#{itemPartSn}
+	</select>
+
+
+	<select id="getSnInfo" resultType="java.util.Map" parameterType="java.util.Map">
+		select a.WORK_ORDER workOrder,a.PART_ID partId,b.part_no partNo,b.part_desc partDesc,a.PDLINE_ID pdlineId,
+		       d.pdline_name pdlineName,a.STAGE_ID stageId,e.stage_code stageCode,e.stage_name stageName
+				,a.PROCESS_ID processId,f.process_code processCode,f.process_name processName,a.TENANT_ID tenantId,
+				 g.TERMINAL_NAME tenantName,g.MACHINE_ID machineId,a.ROUTE_ID routeId,h.ROUTE_NAME routeName,
+			   a.EMP_ID empId,i.username empName,j.code tenantCode,pat.partBurnIn,pat.partJWeight,pat.partMWeight,
+			   pat.partDWeight,a.CURRENT_STATUS currentStatus,
+			   a.WIP_PROCESS wipProcess,a.OUT_PDLINE_TIME outPdlineTime,a.PALLET_NO palletNo,a.CARTON_NO cartonNo,
+			   a.BOX_NO boxNo,a.panel_no panelNo
+		from g_sn_status  a
+				 left join sys_part b on a.part_id=b.part_id and a.tenant_id=b.tenant_id
+				 left join g_wo_base c on a.WORK_ORDER=c.work_order and a.tenant_id=c.tenant_id
+				 left join sys_pdline d on a.PDLINE_ID=d.pdline_id and a.tenant_id=d.tenant_id
+				 left join sys_stage e on a.stage_id=e.stage_id and a.tenant_id=e.tenant_id
+				 left join sys_process f on a.process_id = f.process_id and a.tenant_id=f.tenant_id
+				 left join sys_terminal g on a.terminal_id = g.TERMINAL_ID and a.tenant_id=g.tenant_id
+				 left join sys_route h on a.ROUTE_ID = h.ROUTE_ID and a.tenant_id=h.tenant_id
+				 left join sys_user i on a.EMP_ID = i.user_id and a.tenant_id=i.tenant_id
+				 left join sys_tenant j on a.tenant_id= j.id and a.tenant_id=j.id
+				 left join (
+			select pa.part_id ,pa.tenant_id,
+				   MAX(CASE WHEN pa.attribute_code='partBurnIn' then pa.attr_value else null  end ) as partBurnIn ,
+				   MAX(CASE WHEN pa.attribute_code='partJWeight' then pa.attr_value else null  end ) as partJWeight ,
+				   MAX(CASE WHEN pa.attribute_code='partMWeight' then pa.attr_value else null  end ) as partMWeight,
+				   MAX(CASE WHEN pa.attribute_code='partDWeight' then pa.attr_value else null  end ) as partDWeight
+			from
+				(
+					select aa.part_id,aa.attr_id,cc.attribute_code,cc.attribute_name,aa.attr_value,aa.tenant_id
+					from sys_part_attr aa
+							 left join sys_part bb on aa.part_id=bb.part_id and aa.tenant_id=bb.tenant_id
+							 left join sys_attribute_info cc on aa.attr_id=cc.id  and aa.tenant_id=cc.tenant_id
+				) pa
+			GROUP BY pa.PART_ID,pa.tenant_id
+		) pat on a.part_id=pat.part_id and a.TENANT_ID=pat.tenant_id
+		where
+			a.SERIAL_NUMBER=#{paramMap.serialNumber} and a.TENANT_ID=#{paramMap.tenantId}
+	</select>
+
+	<select id="querygsndefect" parameterType="java.util.Map" resultType="java.util.Map">
+		select a.* ,b.defect_code,b.defect_name,c.WORK_ORDER,d.part_desc,d.part_no,d.part_id
+			from  g_sn_defect a left join  sys_defect_info b on a.DEFECT_ID = b.id
+			left join g_sn_status c on a.SERIAL_NUMBER =c.SERIAL_NUMBER
+			left join sys_part d on c.part_id = d.part_id
+			where a.tenant_id = 100 and a.status is null
+		and c.work_flag !='1'
+		<if test="paramMap.serialNumber != null and paramMap.serialNumber!= ''">
+			and a.SERIAL_NUMBER =   #{paramMap.serialNumber}
+		</if>
+	</select>
+
+	<update id="updategsnkeyparts" parameterType="java.util.Map">
+			update g_sn_keyparts set ITEM_PART_SN = #{paramMap.newSn} where ITEM_PART_SN = #{paramMap.serialNumber} and  item_part_id = #{paramMap.itemPartId}
+	</update>
+
+	<update id="updategsndefect" parameterType="java.util.Map" >
+		update g_sn_defect set  RP_STATUS =#{paramMap.rpStatus} ,status =1 where  SERIAL_NUMBER =#{paramMap.serialNumber} and  DEFECT_ID =#{paramMap.defectId}
+	</update>
+	<update id="updategsnstatue" parameterType="java.util.Map">
+		update g_sn_status set WORK_FLAG =#{paramMap.workFlag}  where  SERIAL_NUMBER =#{paramMap.serialNumber}
+	</update>
+
+
+</mapper>

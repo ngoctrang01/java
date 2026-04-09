@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsReturnGoodsDetailsMapper">
+
+  <resultMap id="wmsReturnGoodsDetailsMap" type="cn.populartech.popular.warehouse.entity.WmsReturnGoodsDetailsEntity">
+        <id property="detailsId" column="details_id"/>
+        <result property="returnId" column="return_id"/>
+        <result property="returnNum" column="return_num"/>
+        <result property="notes" column="notes"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+	    <result property="partId" column="part_id" />
+  </resultMap>
+
+	<select id="getAllReturnGoodsDetails" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+		a.details_id AS  detailsId,
+		a.return_id AS  returnId,
+		a.return_num AS  returnNum,
+		a.notes AS  notes,
+		a.enabled AS  enabled,
+		a.create_by AS  createBy,
+		a.create_time AS  createTime,
+		a.update_by AS  updateBy,
+		a.update_time AS  updateTime,
+		a.tenant_id AS  tenantId,
+		a.part_id AS  partId,
+		b.part_no AS partNo,
+		b.part_desc as partDesc,
+		c.return_no AS returnNo,
+		d.WAREHOUSE_NAME AS warehouseName,
+		d.WAREHOUSE_NO AS warehouseNo
+		FROM
+		popularx_wms.wms_return_goods_details a
+		LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+		LEFT JOIN popularx_wms.wms_return_goods c ON a.return_id = c.return_id
+		LEFT JOIN wms_warehouse d ON c.warehouse_id = d.warehouse_id
+		WHERE
+		a.tenant_id = #{paramMap.tenantId}
+				<if test="paramMap.returnId != null and paramMap.returnId != ''  ">
+					and	a.return_id = #{paramMap.returnId}
+				</if>
+				<if test="paramMap.partNo != null and paramMap.partNo != ''  ">
+					AND b.part_no LIKE CONCAT('%',#{paramMap.partNo},'%')
+				</if>
+				<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+					AND a.enabled = #{paramMap.enabled}
+				</if>
+				<if test="paramMap.warehouseName != null and paramMap.warehouseName != ''  ">
+					and	d.WAREHOUSE_NAME LIKE CONCAT('%',#{paramMap.warehouseName},'%')
+				</if>
+		LIMIT #{paramMap.start},#{paramMap.end}
+	</select>
+
+	<select id="getReturnGoodsDetailsCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			count(1)
+		FROM
+			popularx_wms.wms_return_goods_details a
+		LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+		LEFT JOIN popularx_wms.wms_return_goods c ON a.return_id = c.return_id
+		LEFT JOIN wms_warehouse d ON c.warehouse_id = d.warehouse_id
+		WHERE
+			a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.returnId != null and paramMap.returnId != ''  ">
+			and	a.return_id = #{paramMap.returnId}
+		</if>
+		<if test="paramMap.partNo != null and paramMap.partNo != ''  ">
+			AND b.part_no LIKE CONCAT('%',#{paramMap.partNo},'%')
+		</if>
+		<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+			AND a.enabled = #{paramMap.enabled}
+		</if>
+		<if test="paramMap.warehouseName != null and paramMap.warehouseName != ''  ">
+			and	d.WAREHOUSE_NAME LIKE CONCAT('%',#{paramMap.warehouseName},'%')
+		</if>
+	</select>
+
+
+</mapper>

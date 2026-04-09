@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysSolderSetupMapper">
+
+  <resultMap id="sysSolderSetupMap" type="cn.populartech.popular.mom.entity.SysSolderSetup">
+                        <id property="steupId" column="steup_id"/>
+	                    <result property="spId" column="SP_ID"/>
+                        <result property="waitTime" column="WAIT_TIME"/>
+                        <result property="waitOption" column="WAIT_OPTION"/>
+                        <result property="datecodeOption" column="DATECODE_OPTION"/>
+                        <result property="returnCount" column="RETURN_COUNT"/>
+                        <result property="returnOption" column="RETURN_OPTION"/>
+                        <result property="mountTime" column="MOUNT_TIME"/>
+                        <result property="mountOption" column="MOUNT_OPTION"/>
+                        <result property="unmountTime" column="UNMOUNT_TIME"/>
+                        <result property="unmountOption" column="UNMOUNT_OPTION"/>
+                        <result property="mixMin" column="MIX_MIN"/>
+                        <result property="mixOption" column="MIX_OPTION"/>
+                        <result property="enabled" column="ENABLED"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="createTime" column="CREATE_TIME"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+            </resultMap>
+</mapper>

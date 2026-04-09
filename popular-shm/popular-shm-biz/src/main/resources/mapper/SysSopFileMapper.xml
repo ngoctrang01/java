@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysSopFileMapper">
+
+  <resultMap id="sysSopFileMap" type="cn.populartech.popular.mom.entity.SysSopFileEntity">
+        <id property="id" column="id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="url" column="url"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="createBy" column="CREATE_BY"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+        <result property="remarks" column="remarks"/>
+        <result property="deptId" column="dept_id"/>
+  </resultMap>
+
+	<select id="getSysSopFilePage" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.entity.SysSopFileEntity">
+							SELECT
+					a.id  as id ,
+					a.file_name AS fileName,
+					a.url AS url,
+					a.ENABLED AS enabled,
+					a.CREATE_BY AS createBy,
+					a.CREATE_TIME AS createTime,
+					a.UPDATE_USERID AS updateUserid,
+					a.UPDATE_TIME AS updateTime,
+					a.remarks AS remarks,
+					b.NAME AS createName,
+					c.NAME AS updateName
+				FROM
+					sys_sop_file a
+					LEFT JOIN popularx.sys_user b ON a.create_by = b.user_id
+					LEFT JOIN popularx.sys_user c ON a.UPDATE_USERID = c.user_id
+					where 1=1
+		<if test="sysSopFile.fileName != null and sysSopFile.fileName != ''">
+			and a.file_name like concat('%',#{sysSopFile.fileName},'%')
+		</if>
+		<if test="sysSopFile.enabled != null and sysSopFile.enabled != ''">
+			and a.enabled =#{sysSopFile.enabled}
+		</if>
+
+	</select>
+</mapper>

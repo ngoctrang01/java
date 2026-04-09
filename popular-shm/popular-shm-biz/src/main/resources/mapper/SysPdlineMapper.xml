@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysPdlineMapper">
+
+  <resultMap id="sysPdlineMap" type="cn.populartech.popular.mom.entity.SysPdline">
+                  <id property="pdlineId" column="pdline_id"/>
+                        <result property="pdlineName" column="pdline_name"/>
+                        <result property="pdlineDesc" column="pdline_desc"/>
+                        <result property="enabled" column="enabled"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="create_by" column="createBy"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="updateUserid" column="update_userid"/>
+	  					<result property="factoryId" column="factory_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+	  <result property="deptId" column="dept_id"/>
+            </resultMap>
+
+	<select id="getSysPdlinePage" parameterType="java.util.Map" resultType="java.util.Map">
+		select pdline_id as pdlineId , a.pdline_name as pdlineName , a.pdline_desc as  pdlineDesc , a.enabled ,a.factory_id as  factoryId ,
+		a.dept_id,
+		b.FACTORY_NAME as  factoryName
+		from  sys_pdline a
+			left join  sys_factory b
+				on a.factory_id =b.FACTORY_ID
+				where 1 =1
+		<if test="paramMap.pdlineName != null and paramMap.pdlineName != ''">
+			and a.pdline_name like  CONCAT(CONCAT('%', #{paramMap.pdlineName}), '%')
+		</if>
+		<if test="paramMap.enabled != null and paramMap.enabled != ''">
+			and a.enabled =#{paramMap.enabled}
+		</if>
+		and a.tenant_id =#{paramMap.tenantId}
+		order by a.create_time desc
+
+	</select>
+
+	<select id="getPageCount" parameterType="java.util.Map" resultType="java.util.Map">
+		select a.*
+		from  sys_pdline a
+		left join  sys_factory b
+		on a.factory_id =b.FACTORY_ID
+		where 1 =1
+		<if test="paramMap.pdlineName != null and paramMap.pdlineName != ''">
+			and a.pdline_name like  CONCAT(CONCAT('%', #{paramMap.pdlineName}), '%')
+		</if>
+		<if test="paramMap.enabled != null and paramMap.enabled != ''">
+			and a.enabled =#{paramMap.enabled}
+		</if>
+		and a.tenant_id =#{paramMap.tenantId}
+	</select>
+
+	<select id="getTreminalByPdlineId" parameterType="java.lang.Integer" resultType="java.util.Map">
+			select TERMINAL_ID ,TERMINAL_NAME from sys_terminal where
+			1=1
+			<if test="null != pdlineId and pdlineId != 0">
+				and PDLINE_ID =#{pdlineId}
+			</if>
+
+	</select>
+
+	<select id="getOperTypeList" resultType="java.util.Map" parameterType="java.lang.Integer">
+		select OPERATE_ID as operateId ,TYPE_NAME as typeName from  sys_operate_type where tenant_id = #{tenantId}
+	</select>
+</mapper>

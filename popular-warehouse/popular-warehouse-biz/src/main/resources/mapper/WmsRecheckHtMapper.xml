@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsRecheckHtMapper">
+
+  <resultMap id="wmsStockMap" type="cn.populartech.popular.warehouse.entity.WmsRecheckHtEntity">
+	  	<id property="reelNo" column="REEL_NO"/>
+	  	<result property="groupId" column="GROUP_ID"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="datecode" column="DATECODE"/>
+        <result property="lotNo" column="LOT_NO"/>
+        <result property="qty" column="QTY"/>
+        <result property="status" column="STATUS"/>
+        <result property="locationId" column="LOCATION_ID"/>
+        <result property="warehouseId" column="WAREHOUSE_ID"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="vendorId" column="VENDOR_ID"/>
+        <result property="stockType" column="STOCK_TYPE"/>
+        <result property="boxNo" column="BOX_NO"/>
+        <result property="cartonNo" column="CARTON_NO"/>
+        <result property="palletNo" column="PALLET_NO"/>
+        <result property="orderNo" column="ORDER_NO"/>
+        <result property="orderType" column="ORDER_TYPE"/>
+        <result property="workOrder" column="WORK_ORDER"/>
+        <result property="pdlineId" column="PDLINE_ID"/>
+        <result property="processId" column="PROCESS_ID"/>
+        <result property="machineId" column="MACHINE_ID"/>
+        <result property="stationNo" column="STATION_NO"/>
+        <result property="remark" column="REMARK"/>
+        <result property="instockTime" column="INSTOCK_TIME"/>
+        <result property="invalidTime" column="INVALID_TIME"/>
+        <result property="lastOutWh" column="LAST_OUT_WH"/>
+        <result property="tenantId" column="TENANT_ID"/>
+	  <result property="unit" column="unit"/>
+	  <result property="produceDate" column="produce_Date"/>
+	  <result property="sendDate" column="send_Date"/>
+	  <result property="serialNumber" column="serial_number"/>
+	  <result property="productName" column="product_name"/>
+	  <result property="sysLotNo" column="sys_lot_no" />
+	  <result property="secureDate" column="secure_date" />
+	  <result property="jdeNo" column="jde_no" />
+  </resultMap>
+</mapper>

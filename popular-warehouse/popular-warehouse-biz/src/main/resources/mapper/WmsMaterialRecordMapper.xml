@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsMaterialRecordMapper">
+
+  <resultMap id="wmsMaterialRecordMap" type="cn.populartech.popular.warehouse.entity.WmsMaterialRecordEntity">
+        <id property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="partId" column="part_id"/>
+        <result property="lotNo" column="lot_no"/>
+        <result property="partLotNo" column="part_lot_no"/>
+        <result property="num" column="num"/>
+	  <result property="machineCode" column="machine_code"/>
+        <result property="createBy" column="create_by"/>
+	  <result property="process_id" column="processId"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+
+	<select id="getMaterialList" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+		a.id,
+		a.product_id as productId,
+		a.part_id as partId ,
+		a.lot_no as lotNo ,
+		a.part_lot_no as partLotNo ,
+		a.num as num,
+		a.create_by as createBy,
+		a.create_time as createTime,
+		a.process_id as processId,
+		b.part_desc as productName,
+		c.part_desc as partName,
+		d.username ,
+		a.machine_code as machineCode,
+		e.process_name as processName
+		FROM
+		wms_material_record a
+		LEFT JOIN popularx.sys_part b ON a.product_id = b.part_id
+		LEFT JOIN popularx.sys_part c ON a.part_id = c.part_id
+		LEFT JOIN popularx.sys_user d ON a.create_by = d.user_id
+		left join popularx.sys_process e on  a.process_id = e.process_id
+		where
+		1=1
+		<if test="paramMap.lotNo != null and paramMap.lotNo != ''">
+			and a.lot_no =#{paramMap.lotNo}
+		</if>
+		<if test="paramMap.processId != null and paramMap.processId != 0">
+			and a.process_id =#{paramMap.processId}
+		</if>
+		<if test="paramMap.id != null and paramMap.id != 0">
+			and a.id =#{paramMap.id}
+		</if>
+		<if test="paramMap.productId != null and paramMap.productId != ''">
+			and a.product_id =#{paramMap.productId}
+		</if>
+		and a.tenant_id =#{paramMap.tenantId}
+		LIMIT #{paramMap.start},#{paramMap.end};
+	</select>
+
+
+	<select id="getMaterialPageCount" resultType="java.lang.Integer" parameterType="java.util.Map">
+		SELECT COUNT(*) from
+		wms_material_record a
+		LEFT JOIN popularx.sys_part b ON a.product_id = b.part_id
+		LEFT JOIN popularx.sys_part c ON a.part_id = c.part_id
+		LEFT JOIN popularx.sys_user d ON a.create_by = d.user_id
+		left join popularx.sys_process e on  a.process_id = e.process_id
+		where
+		1=1
+		<if test="paramMap.lotNo != null and paramMap.lotNo != ''">
+			and a.lot_no =#{paramMap.lotNo}
+		</if>
+		<if test="paramMap.processId != null and paramMap.processId != 0">
+			and a.process_id =#{paramMap.processId}
+		</if>
+		<if test="paramMap.id != null and paramMap.id != 0">
+			and a.id =#{paramMap.id}
+		</if>
+		<if test="paramMap.productId != null and paramMap.productId != ''">
+			and a.product_id =#{paramMap.productId}
+		</if>
+		and a.tenant_id =#{paramMap.tenantId}
+
+	</select>
+
+
+
+</mapper>

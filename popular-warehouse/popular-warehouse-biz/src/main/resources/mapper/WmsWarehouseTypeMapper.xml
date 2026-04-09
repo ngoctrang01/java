@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsWarehouseTypeMapper">
+
+
+	<resultMap id="wmsWarehouseTypeMap" type="cn.populartech.popular.warehouse.entity.WmsWarehouseType">
+		<id property="typeId" column="TYPE_ID"/>
+		<result property="typeCode" column="TYPE_CODE"/>
+		<result property="typeName" column="TYPE_NAME"/>
+		<result property="typeDesc" column="TYPE_DESC"/>
+		<result property="enabled" column="ENABLED"/>
+
+		<result property="createTime" column="CREATE_TIME"/>
+		<result property="createUserid" column="CREATE_USERID"/>
+		<result property="updateTime" column="UPDATE_TIME"/>
+		<result property="updateUserid" column="UPDATE_USERID"/>
+		<result property="tenantId" column="TENANT_ID"/>
+	</resultMap>
+
+	<select id="fixTypeCodeOnly" resultType="cn.populartech.popular.warehouse.entity.WmsWarehouseType">
+		select *  from wms_warehouse_type where TENANT_ID = #{tenantId} and TYPE_CODE = #{typeCode}
+	</select>
+
+	<select id="getWmsType" resultType="java.util.HashMap">
+		SELECT TYPE_ID as typeId,type_code as typeCode,type_name as lable from wms_warehouse_type WHERE ENABLED = 'Y'and TENANT_ID = #{tenantId}
+	</select>
+
+	<select id="getWarHouseNameByTypeId" resultType="java.util.HashMap">
+		SELECT WAREHOUSE_NAME as lable, WAREHOUSE_NO as value from wms_warehouse where TENANT_ID = #{tenantId} and TYPE_ID = #{typeId} and ENABLED = 'Y'
+	</select>
+</mapper>

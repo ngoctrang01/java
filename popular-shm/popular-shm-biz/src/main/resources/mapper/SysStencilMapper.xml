@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysStencilMapper">
+
+  <resultMap id="sysStencilMap" type="cn.populartech.popular.mom.entity.SysStencil">
+                  <id property="stencilId" column="STENCIL_ID"/>
+                        <result property="stencilCode" column="STENCIL_CODE"/>
+                        <result property="stencilDesc" column="STENCIL_DESC"/>
+                        <result property="usedCount" column="USED_COUNT"/>
+                        <result property="enabled" column="ENABLED"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="createTime" column="CREATE_TIME"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="status" column="STATUS"/>
+                        <result property="think" column="THINK"/>
+                        <result property="vendor" column="VENDOR"/>
+                        <result property="makeDate" column="MAKE_DATE"/>
+                        <result property="tension" column="TENSION"/>
+                        <result property="sizes" column="SIZES"/>
+                        <result property="stationNo" column="STATION_NO"/>
+                        <result property="sideType" column="SIDE_TYPE"/>
+                        <result property="vension" column="VENSION"/>
+                        <result property="warningCount" column="WARNING_COUNT"/>
+                        <result property="updateUserid1" column="UPDATE_USERID1"/>
+                        <result property="onlineTime" column="ONLINE_TIME"/>
+                        <result property="viewCk" column="VIEW_CK"/>
+                        <result property="cCell" column="C_CELL"/>
+                        <result property="eCell" column="E_CELL"/>
+                        <result property="dCell" column="D_CELL"/>
+                        <result property="bCell" column="B_CELL"/>
+                        <result property="aCell" column="A_CELL"/>
+                        <result property="cellMin" column="CELL_MIN"/>
+                        <result property="cellMan" column="CELL_MAN"/>
+                        <result property="cellMax" column="CELL_MAX"/>
+                        <result property="jobCode" column="JOB_CODE"/>
+                        <result property="location" column="LOCATION"/>
+                        <result property="machine" column="MACHINE"/>
+                        <result property="iCell" column="I_CELL"/>
+                        <result property="hCell" column="H_CELL"/>
+                        <result property="gCell" column="G_CELL"/>
+                        <result property="fCell" column="F_CELL"/>
+                        <result property="openStyle" column="OPEN_STYLE"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+            </resultMap>
+</mapper>

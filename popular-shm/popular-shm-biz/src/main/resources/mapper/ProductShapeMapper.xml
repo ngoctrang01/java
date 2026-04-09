@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.ProductShapeMapper">
+
+  <resultMap id="productShapeMap" type="cn.populartech.popular.mom.entity.ProductShapeEntity">
+        <id property="shapeId" column="shape_id"/>
+        <id property="shapeCode" column="shape_code"/>
+        <id property="shapeName" column="shape_name"/>
+        <id property="description" column="description"/>
+        <id property="enabled" column="enabled"/>
+        <id property="brandId" column="brand_id"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getProductShapePage" parameterType="cn.populartech.popular.mom.entity.ProductShapeEntity"
+               resultType="java.util.Map">
+            SELECT
+                  a.shape_id as shapeId,
+                  a.shape_code as shapeCode,
+                  a.shape_name as shapeName,
+                  a.description,
+                  a.enabled,
+                  a.brand_id as brandId,
+                  b.brand_code as brandCode,
+                  b.brand_name as brandName,
+                  a.create_by as createBy,
+                  a.create_time as createTime,
+                  a.update_by as updateBy,
+                  a.update_time as updateTime
+            FROM
+                  product_shape a
+                        LEFT JOIN product_brand b ON a.brand_id = b.brand_id
+            where 1=1 and a.tenant_id = #{bean.tenantId}
+            <if test="bean.shapeName != null and bean.shapeName != ''">
+                and  a.shape_name like concat('%', #{bean.shapeName},'%')
+            </if>
+            <if test="bean.shapeCode != null and bean.shapeCode != ''">
+                  and  a.shape_code like concat('%', bean.shapeCode,'%')
+            </if>
+            <if test="bean.enabled != null and bean.enabled != ''">
+                  and  a.enabled  = #{bean.enabled}
+            </if>
+
+            <if test="bean.brandId != null ">
+                  and  a.brand_id  = #{bean.brandId}
+            </if>
+
+            order by a.create_time desc
+      </select>
+</mapper>

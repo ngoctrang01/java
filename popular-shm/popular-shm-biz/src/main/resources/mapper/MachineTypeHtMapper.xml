@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.MachineTypeHtMapper">
+
+  <resultMap id="machineTypeHtMap" type="cn.populartech.popular.mom.entity.MachineTypeHtEntity">
+        <id property="machineTypeId" column="machine_type_id"/>
+        <id property="machineTypeCode" column="machine_type_code"/>
+        <id property="machineTypeName" column="machine_type_name"/>
+        <id property="description" column="description"/>
+        <id property="enabled" column="enabled"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="operation" column="operation"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+</mapper>

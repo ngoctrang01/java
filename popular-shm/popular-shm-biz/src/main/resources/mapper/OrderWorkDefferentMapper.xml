@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.OrderWorkDefferentMapper">
+
+  <resultMap id="orderWorkDefferentMap" type="cn.populartech.popular.mom.entity.OrderWorkDefferentEntity">
+        <id property="differentId" column="different_id"/>
+        <id property="workId" column="work_id"/>
+        <id property="workOrder" column="work_order"/>
+        <id property="type" column="type"/>
+        <id property="oldValue" column="old_value"/>
+        <id property="newValue" column="new_value"/>
+        <id property="shiftId" column="shift_id"/>
+        <id property="classId" column="class_id"/>
+        <id property="remarks" column="remarks"/>
+        <id property="effectiveDate" column="effective_date"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+  </resultMap>
+
+      <select id="getOrderColorDerrerent" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.entity.OrderWorkDefferentEntity">
+            SELECT
+                  a.work_id AS workId,
+                  a.old_value AS oldValue,
+                  c.color_name AS oldColorName,
+                  c.color_code AS oldColorCode,
+                  a.new_value AS newValue,
+                  d.color_name AS newColorName,
+                  d.color_code AS newColorCode,
+                  a.machine_id AS machineId,
+                  b.machine_name AS machineName,
+                  b.machine_code AS machineCode,
+                  a.shape_id AS shapeId,
+                  e.shape_code AS shapeCode,
+                  e.shape_name AS shapeName ,
+                  a.remarks,
+                  a.effective_date as effectiveDate,
+                  a.class_id as classId,
+                  class.class_name as className,
+                  class.class_code as classCode,
+                  a.shift_id as shiftId,
+                  shi.shift_name as shiftName,
+                  shi.shift_code as shiftCode
+            FROM
+                  order_work_defferent a
+                        LEFT JOIN machine_info b ON a.machine_id = b.machine_id
+                        LEFT JOIN product_color c ON a.old_value = c.color_id
+                        LEFT JOIN product_color d ON a.new_value = d.color_id
+                        LEFT JOIN product_shape e ON a.shape_id = e.shape_id
+                        left join sys_class_info class on a.class_id = class.class_id
+                        left join sys_shift_info shi on a.shift_id =shi.shift_id
+            WHERE
+                  a.type= 'COLOR'
+            <if test="bean.classId != null ">
+                  and  a.class_id =#{bean.classId}
+            </if>
+            <if test="bean.shiftId != null ">
+               and   a.shift_id =#{bean.shiftId}
+            </if>
+            <if test="bean.effectiveDate != null and bean.effectiveDate !='' ">
+                and  a.effective_date =#{bean.effectiveDate}
+            </if>
+      </select>
+
+
+      <select id="getOrderModelDerrerent" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.entity.OrderWorkDefferentEntity">
+            SELECT
+            a.work_id AS workId,
+            a.old_value AS oldValue,
+            c.model_barcode as oldModelCode,
+            c.model_no as oldModelNo,
+            a.new_value AS newValue,
+            d.model_barcode as newModelCode,
+            d.model_no as newModelNo,
+            b.machine_id AS machineId,
+            b.machine_name AS machineName,
+            b.machine_code AS machineCode,
+            a.shape_id AS shapeId,
+            e.shape_code AS shapeCode,
+            e.shape_name AS shapeName ,
+            a.remarks,
+            a.effective_date as effectiveDate,
+            a.class_id as classId,
+            class.class_name as className,
+            class.class_code as classCode,
+            a.shift_id as shiftId,
+            shi.shift_name as shiftName,
+            shi.shift_code as shiftCode,
+            a.size_id as newSizeId,
+            newSize.size_code as newSizeCode,
+            a.old_size_id as oldSizeID,
+            siz.size_code as oldSizeCode,
+            a.inside_no as inSideNo,
+            a.outer_layer_no as outLayerNo
+            FROM
+            order_work_defferent a
+            LEFT JOIN machine_info b ON a.machine_id = b.machine_id
+            LEFT JOIN model_info c ON a.old_value = c.model_id
+            LEFT JOIN model_info d ON a.new_value = d.model_id
+            LEFT JOIN product_shape e ON a.shape_id = e.shape_id
+            left join sys_class_info class on a.class_id = class.class_id
+            left join sys_shift_info shi on a.shift_id =shi.shift_id
+            left join product_size siz on a.old_size_id = siz.SIZE_ID
+            left join  product_size newSize on a.size_id = newSize.size_id
+            WHERE
+            a.type= 'MODEL'
+            <if test="bean.classId != null ">
+                  and  a.class_id =#{bean.classId}
+            </if>
+            <if test="bean.shiftId != null ">
+                  and   a.shift_id =#{bean.shiftId}
+            </if>
+            <if test="bean.effectiveDate != null and bean.effectiveDate !='' ">
+                  and  a.effective_date =#{bean.effectiveDate}
+            </if>
+            order by a.create_time asc
+      </select>
+</mapper>

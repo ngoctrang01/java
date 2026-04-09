@@ -1,0 +1,2 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+    cn.populartech.popular.common.log.init.ApplicationLoggerInitializer

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.ModelInfoMapper">
+
+  <resultMap id="modelInfoMap" type="cn.populartech.popular.mom.entity.ModelInfoEntity">
+        <id property="modelId" column="model_id"/>
+        <id property="modelBarcode" column="model_barcode"/>
+        <id property="shapeId" column="shape_id"/>
+        <id property="sizeId" column="size_id"/>
+        <id property="qty" column="qty"/>
+        <id property="rotateQty" column="rotate_qty"/>
+        <id property="customerQty" column="customer_qty"/>
+        <id property="locationId" column="location_id"/>
+        <id property="status" column="status"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getModelInfoPage" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.entity.ModelInfoEntity">
+            SELECT
+                  a.model_barcode as modelBarcode,
+                  a.shape_id as shapeId,
+                  b.shape_code as shapeCode,
+                  b.shape_name as shapeName,
+                  a.size_id AS sizeId,
+                  c.size_code as sizeCode,
+                  c.size_name as sizeName,
+                  a.qty,
+                  a.rotate_qty as rotateQty,
+                  a.customer_qty as customerQty,
+                  a.art_id as artId,
+                  art.art_code as artCode,
+                  art.art_name as artName,
+                  a.status,
+                  a.create_by as createBy,
+                  a.create_time as createTime,
+                  a.update_by as updateBy,
+                  a.update_time as updateTime,
+                  a.model_no as modelNo,
+                  a.enabled,
+                  a.model_id as modelId,
+                  a.brand_id as brandId,
+                  bra.brand_code as brandCode,
+                  bra.brand_name as brandName
+            FROM
+                  model_info a
+                        LEFT JOIN product_shape b ON a.shape_id = b.shape_id
+                        LEFT JOIN product_size c ON a.size_id = c.size_id
+                        LEFT JOIN product_art art ON a.art_id = art.art_id
+                        LEFT JOIN product_brand bra ON a.brand_id = bra.brand_id
+            where 1 = 1  and  a.tenant_id = #{bean.tenantId}
+            <if test="bean.shapeId != null " >
+                  a.shape_id =#{bean.shapeId}
+            </if>
+            <if test="bean.sizeId != null " >
+                  a.size_id =#{bean.sizeId}
+            </if>
+            <if test="bean.enabled != null and bean.enabled != ''  " >
+                  a.enabled =#{bean.enabled}
+            </if>
+            order by a.create_time desc
+      </select>
+</mapper>

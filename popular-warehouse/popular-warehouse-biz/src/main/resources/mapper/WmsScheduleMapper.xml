@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsScheduleMapper">
+
+  <resultMap id="wmsScheduleMap" type="cn.populartech.popular.warehouse.entity.WmsScheduleEntity">
+        <id property="scheduleId" column="schedule_id"/>
+        <result property="machineId" column="machine_id"/>
+        <result property="modelCode" column="model_code"/>
+        <result property="isProduce" column="is_produce"/>
+        <result property="notes" column="notes"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+	<update id="updateScheduleProduce" parameterType="cn.populartech.popular.warehouse.entity.WmsScheduleEntity">
+		update popularx_wms.wms_schedule set is_produce = 1, update_time = current_timestamp, update_by = #{paramMap.updateBy}
+		                                 where schedule_id = #{paramMap.scheduleId};
+	</update>
+
+	<update id="updateScheduleStopProduce" parameterType="cn.populartech.popular.warehouse.entity.WmsScheduleEntity">
+		update popularx_wms.wms_schedule set is_produce = 0, update_time = current_timestamp, update_by = #{paramMap.updateBy}
+		                                 where machine_id = #{paramMap.machineId} and schedule_id not in (#{paramMap.scheduleId});
+	</update>
+
+	<insert id="insertScheduleHis" parameterType="cn.populartech.popular.warehouse.entity.WmsScheduleEntity">
+		insert into popularx_wms.wms_schedule_his (
+			schedule_id,
+			machine_id,
+			model_code,
+			is_produce,
+			notes,
+			create_by,
+			create_time,
+			update_by,
+			update_time,
+			tenant_id
+		)
+		select schedule_id,
+			   machine_id,
+			   model_code,
+			   is_produce,
+			   notes,
+			   create_by,
+			   create_time,
+			   #{paramMap.updateBy},
+			   current_timestamp,
+			   tenant_id
+		       from popularx_wms.wms_schedule
+		       where machine_id = #{paramMap.machineId}
+			   and is_produce = 1;
+
+	</insert>
+
+	<select id="getAllWmsSchedule" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+		a.schedule_id AS scheduleId,
+		a.machine_id AS machineId,
+		b.part_no AS modelId,
+		b.part_desc as modelName,
+		a.model_code AS modelCode,
+		a.is_produce AS isProduce,
+		a.notes AS notes,
+		a.create_by AS createBy,
+		a.create_time AS createTime,
+		a.update_by AS updateBy,
+		a.update_time AS updateTime,
+		a.tenant_id AS tenantId
+		FROM
+		popularx_wms.wms_schedule a
+		LEFT JOIN popularx.sys_part b ON a.model_code = b.part_id
+		WHERE
+		a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.machineId != null and paramMap.machineId != ''  ">
+			and	a.machine_id = #{paramMap.machineId}
+		</if>
+		<if test="paramMap.modelCode != null and paramMap.modelCode != ''  ">
+			AND b.part_no LIKE CONCAT('%',#{paramMap.modelCode},'%')
+		</if>
+		<if test="paramMap.isProduce != null and paramMap.isProduce != ''  ">
+			AND a.is_produce = #{paramMap.isProduce}
+		</if>
+
+		LIMIT #{paramMap.start},#{paramMap.end}
+	</select>
+
+	<select id="getWmsScheduleCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+		count(*)
+		FROM
+		popularx_wms.wms_schedule a
+		LEFT JOIN popularx.sys_part b ON a.model_code = b.part_id
+		WHERE
+		a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.machineId != null and paramMap.machineId != ''  ">
+			and	a.machine_id = #{paramMap.machineId}
+		</if>
+		<if test="paramMap.modelCode != null and paramMap.modelCode != ''  ">
+			AND a.model_code LIKE CONCAT('%',#{paramMap.modelCode},'%')
+		</if>
+		<if test="paramMap.isProduce != null and paramMap.isProduce != ''  ">
+			AND a.is_produce = #{paramMap.isProduce}
+		</if>
+	</select>
+
+
+</mapper>

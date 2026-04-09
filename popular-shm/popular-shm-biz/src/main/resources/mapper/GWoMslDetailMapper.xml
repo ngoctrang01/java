@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.GWoMslDetailMapper">
+
+  <resultMap id="gWoMslDetailMap" type="cn.populartech.popular.mom.entity.GWoMslDetail">
+                  <id property="woSequence" column="wo_sequence"/>
+                        <result property="stationNo" column="station_no"/>
+                        <result property="itemPartId" column="item_part_id"/>
+                        <result property="itemCount" column="item_count"/>
+                        <result property="feeder" column="feeder"/>
+                        <result property="location" column="location"/>
+                        <result property="seq" column="seq"/>
+                        <result property="nozzle" column="nozzle"/>
+                        <result property="feederType" column="feeder_type"/>
+                        <result property="feederSpec" column="feeder_spec"/>
+                        <result property="feederLr" column="feeder_lr"/>
+                        <result property="tableId" column="table_id"/>
+                        <result property="createUserid" column="create_userid"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="updateUserid" column="update_userid"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="tenantId" column="tenant_id"/>
+            </resultMap>
+
+	<select id="getMslDetailByWoSequences"  parameterType="java.util.Map" resultType="java.util.Map" >
+											SELECT
+							WO_SEQUENCE as woSequence,
+							station_no as  stationNo,
+							b.part_id as itemPartId ,
+							b.part_no as partNo ,
+							item_count as itemCount ,
+							location,
+							feeder_type as feederType,
+							0 AS state
+						FROM
+							g_wo_msl_detail a
+							left join
+							popularx.sys_part b
+							on a.item_part_id=b.part_id
+							where 1=1 and  a.tenant_id =#{paramMap.tenantId}
+							<if test="paramMap.woSequence !=null  and paramMap.woSequence !='' ">
+										and  WO_SEQUENCE =#{paramMap.woSequence}
+							</if>
+							UNION ALL
+						SELECT
+							WO_SEQUENCE as woSequence,
+							station_no as stationNo,
+						d.part_id AS itemPartId,
+						d.part_no AS partNo,
+							'' AS itemCount,
+							'' AS location,
+							'' AS feederType,
+							1 AS state
+						FROM
+							g_wo_msl_sub c
+							left join
+							popularx.sys_part d
+							on c.item_part_id =d.part_id
+							where 1=1  and  c.tenant_id =#{paramMap.tenantId}
+							<if test="paramMap.woSequence !=null  and paramMap.woSequence !='' ">
+								and  WO_SEQUENCE =#{paramMap.woSequence}
+							</if>
+						ORDER BY
+		woSequence ,stationNo  limit #{paramMap.start},#{paramMap.end}
+
+	</select>
+
+
+	<select id="getMslDetailByCount"  parameterType="java.util.Map" resultType="java.lang.Integer" >
+		select count(woSequence) from (
+
+SELECT
+							WO_SEQUENCE as woSequence,
+							station_no as  stationNo,
+							item_part_id as itemPartId ,
+							item_count as itemCount ,
+							location,
+							feeder_type as feederType,
+							0 AS state
+						FROM
+							g_wo_msl_detail
+		where 1=1  and  tenant_id =#{paramMap.tenantId}
+		<if test="paramMap.woSequence !=null  and paramMap.woSequence !='' ">
+			and  WO_SEQUENCE =#{paramMap.woSequence}
+		</if>
+							UNION ALL
+						SELECT
+							WO_SEQUENCE as woSequence,
+							station_no as stationNo,
+							sub_part_id AS itemPartId,
+							'' AS itemCount,
+							'' AS location,
+							'' AS feederType,
+							1 AS state
+						FROM
+							g_wo_msl_sub
+		where 1=1  and  tenant_id =#{paramMap.tenantId}
+		<if test="paramMap.woSequence !=null  and paramMap.woSequence !='' ">
+			and  WO_SEQUENCE =#{paramMap.woSequence}
+		</if>
+) a
+
+	</select>
+
+	<update id="updateInfo" parameterType="cn.populartech.popular.mom.entity.GWoMslDetail" >
+		  	UPDATE g_wo_msl_detail
+					SET station_no = #{gWoMslDetail.stationNo}
+					, item_part_id = #{gWoMslDetail.itemPartId}
+					, item_count = #{gWoMslDetail.itemCount}
+					, location = #{gWoMslDetail.location}
+					, feeder_type = #{gWoMslDetail.feederType}
+					WHERE
+						wo_sequence =  #{gWoMslDetail.woSequence}
+						<if test="gWoMslDetail.stationNo !=null and  gWoMslDetail.stationNo != ''">
+							AND station_no =  #{gWoMslDetail.stationNo}
+						</if>
+
+		<if test="gWoMslDetail.itemPartId !=null and  gWoMslDetail.itemPartId != ''">
+			AND item_part_id = #{gWoMslDetail.itemPartId}
+		</if>
+
+
+	</update>
+
+	<delete id="deleteObjByState" parameterType="cn.populartech.popular.mom.dto.GwoMslDetailDto">
+			delete  from  g_wo_msl_detail  where wo_sequence = #{gWoMslDetail.woSequence} and  station_no = #{gWoMslDetail.stationNo} and  item_part_id = #{gWoMslDetail.itemPartId}
+	</delete>
+
+	<delete id="deleteSubByState" parameterType="cn.populartech.popular.mom.dto.GwoMslDetailDto">
+			delete  from  g_wo_msl_sub  where wo_sequence = #{gWoMslDetail.woSequence} and  station_no = #{gWoMslDetail.stationNo} and  sub_part_id = #{gWoMslDetail.itemPartId}
+	</delete>
+
+	<insert id="saveSubDetail" parameterType="cn.populartech.popular.mom.dto.SubDetailDto">
+			insert into g_wo_msl_sub  (wo_sequence ,station_no ,item_part_id ,sub_part_id)
+
+					VALUES ( #{subDetailDto.woSequence}, #{subDetailDto.stationNo}, #{subDetailDto.itemPartId}, #{subDetailDto.subPartId})
+	</insert>
+
+	<select id="getPartIdByPartNo"  parameterType="java.util.Map" resultType="java.util.Map">
+			select * from sys_part where part_no = #{paramMap.partNo} and enabled='Y' AND tenant_id =#{paramMap.tenantId}
+	</select>
+
+</mapper>

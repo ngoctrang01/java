@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysFeederMapper">
+
+  <resultMap id="sysFeederMap" type="cn.populartech.popular.mom.entity.SysFeeder">
+                  <id property="feederId" column="feeder_id"/>
+                        <result property="feederNo" column="feeder_no"/>
+                        <result property="feederDesc" column="feeder_desc"/>
+                        <result property="feederGroup" column="feeder_group"/>
+                        <result property="feederTypeId" column="feeder_type_id"/>
+                        <result property="usedCount" column="used_count"/>
+                        <result property="enabled" column="enabled"/>
+                        <result property="lastMaintainTime" column="last_maintain_time"/>
+                        <result property="side" column="side"/>
+                        <result property="feederStatus" column="feeder_status"/>
+                        <result property="createUserid" column="create_userid"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="updateUserid" column="update_userid"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="tenantId" column="tenant_id"/>
+            </resultMap>
+</mapper>

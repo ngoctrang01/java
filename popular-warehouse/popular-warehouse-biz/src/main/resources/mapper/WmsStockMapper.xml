@@ -1,0 +1,1098 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsStockMapper">
+
+  <resultMap id="wmsStockMap" type="cn.populartech.popular.warehouse.entity.WmsStockEntity">
+	  	<id property="reelNo" column="REEL_NO"/>
+	  	<result property="groupId" column="GROUP_ID"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="datecode" column="DATECODE"/>
+        <result property="lotNo" column="LOT_NO"/>
+        <result property="qty" column="QTY"/>
+        <result property="status" column="STATUS"/>
+        <result property="locationId" column="LOCATION_ID"/>
+        <result property="warehouseId" column="WAREHOUSE_ID"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="vendorId" column="VENDOR_ID"/>
+        <result property="stockType" column="STOCK_TYPE"/>
+        <result property="boxNo" column="BOX_NO"/>
+        <result property="cartonNo" column="CARTON_NO"/>
+        <result property="palletNo" column="PALLET_NO"/>
+        <result property="orderNo" column="ORDER_NO"/>
+        <result property="orderType" column="ORDER_TYPE"/>
+        <result property="workOrder" column="WORK_ORDER"/>
+        <result property="pdlineId" column="PDLINE_ID"/>
+        <result property="processId" column="PROCESS_ID"/>
+        <result property="machineId" column="MACHINE_ID"/>
+        <result property="stationNo" column="STATION_NO"/>
+        <result property="remark" column="REMARK"/>
+        <result property="instockTime" column="INSTOCK_TIME"/>
+        <result property="invalidTime" column="INVALID_TIME"/>
+        <result property="lastOutWh" column="LAST_OUT_WH"/>
+        <result property="tenantId" column="TENANT_ID"/>
+	  <result property="unit" column="unit"/>
+	  <result property="produceDate" column="produce_Date"/>
+	  <result property="sendDate" column="send_Date"/>
+	  <result property="serialNumber" column="serial_number"/>
+	  <result property="productName" column="product_name"/>
+	  <result property="sysLotNo" column="sys_lot_no" />
+	  <result property="secureDate" column="secure_date" />
+	  <result property="jdeNo" column="jde_no" />
+	  <result property="lockStatus" column="lock_status" />
+	  <result property="level" column="level" />
+  </resultMap>
+	<select id="page" resultType="cn.populartech.popular.warehouse.dto.WmsStockPageResp">
+		select a.*,s.part_no,s.part_desc,v.vendor_code,v.vendor_name,w.WAREHOUSE_NAME,w.WAREHOUSE_NO,l.LOCATION_NAME,l.LOCATION_NO from wms_stock a
+			left join popularx.sys_part s on a.PART_ID = s.part_id
+			left join popularx.sys_vendor v on a.VENDOR_ID = v.vendor_id
+			left join wms_warehouse w on a.WAREHOUSE_ID = w.WAREHOUSE_ID
+			left join wms_location l on a.LOCATION_ID = l.LOCATION_ID
+		where 1=1
+		<if test="req.partId != null and req.partId != 0 ">
+			and s.part_id = #{req.partId}
+		</if>
+
+		<if test="req.partNo != null and req.partNo != ''">
+			and s.part_no like concat('%',#{req.partNo},'%')
+		</if>
+
+		<if test="req.warehouseId != null">
+			and a.WAREHOUSE_ID = #{req.warehouseId}
+		</if>
+
+		<if test="req.warehouseNo != null and req.warehouseNo != ''">
+			and w.WAREHOUSE_NO like concat('%',#{req.warehouseNo},'%')
+		</if>
+
+		<if test="req.warehouseName != null and req.warehouseName != ''">
+			and w.WAREHOUSE_NAME like concat('%',#{req.warehouseName},'%')
+		</if>
+
+		<if test="req.locationId != null">
+			and a.LOCATION_ID = #{req.locationId}
+		</if>
+
+		<if test="req.locationNo != null and req.locationNo != ''">
+			and l.LOCATION_NO like concat('%',#{req.locationNo},'%')
+		</if>
+
+		<if test="req.locationName != null and req.locationName != ''">
+			and l.LOCATION_NAME like concat('%',#{req.locationName},'%')
+		</if>
+
+		<if test="req.status != null">
+			and a.STATUS = #{req.status}
+		</if>
+
+		<if test="req.vendorId != null">
+			and a.VENDOR_ID = #{req.vendorId}
+		</if>
+
+		<if test="req.vendorCode != null and req.vendorCode != ''">
+			and v.VENDOR_CODE like concat('%',#{req.vendorCode},'%')
+		</if>
+
+		<if test="req.vendorName != null and req.vendorName != ''">
+			and v.VENDOR_NAME like concat('%',#{req.vendorName},'%')
+		</if>
+
+		<if test="req.lotNo != null and req.lotNo != ''">
+			and a.LOT_NO like concat('%',#{req.lotNo},'%')
+		</if>
+		<if test="req.sysLotNo != null and req.sysLotNo != ''">
+			and a.sys_lot_no like concat('%',#{req.sysLotNo},'%')
+		</if>
+
+		<if test="req.reelNo != null and req.reelNo != ''">
+			and a.REEL_NO like concat('%',#{req.reelNo},'%')
+		</if>
+		<if test="req.wasIds != null and req.wasIds.size() > 0">
+			and a.WAREHOUSE_ID in
+			<foreach collection="req.wasIds" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		<if test="req.loIds != null and req.loIds.size() > 0">
+			and a.LOCATION_ID in
+			<foreach collection="req.loIds" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+
+		order by a.INSTOCK_TIME desc;
+	</select>
+
+
+	<select id="pagePdPage" resultType="cn.populartech.popular.warehouse.dto.WmsStockPageResp">
+		select
+		s.part_id AS partId,
+		s.part_no AS partNo,
+		s.part_desc AS partDesc,
+		SUM(qty) AS qty
+		FROM
+		wms_stock a
+		LEFT JOIN
+		popularx.sys_part s ON a.PART_ID = s.part_id
+		WHERE
+		1 = 1
+		and a.status = 1
+		<if test="req.wasIds != null and req.wasIds.size() > 0">
+			and a.WAREHOUSE_ID in
+			<foreach collection="req.wasIds" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		<if test="req.loIds != null and req.loIds.size() > 0">
+			and a.LOCATION_ID in
+			<foreach collection="req.loIds" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		GROUP BY s.part_id , s.part_no , s.part_desc;
+	</select>
+
+    <select id="getDetailById" resultType="cn.populartech.popular.warehouse.dto.WmsStockDetail">
+		select a.*,s.part_no,v.vendor_code,v.vendor_name,w.WAREHOUSE_NAME,w.WAREHOUSE_NO,l.LOCATION_NAME,l.LOCATION_NO from wms_stock a
+			left join popularx.sys_part s on a.PART_ID = s.part_id
+			left join popularx.sys_vendor v on a.VENDOR_ID = v.vendor_id
+			left join wms_warehouse w on a.WAREHOUSE_ID = w.WAREHOUSE_ID
+			left join wms_location l on a.LOCATION_ID = l.LOCATION_ID
+		where a.id = #{id}
+	</select>
+
+	<select id="getStockInfo" resultType="java.util.Map">
+		SELECT
+			a.*,
+			b.part_no,
+			b.part_desc,
+			c.WAREHOUSE_NAME,
+			c.WAREHOUSE_NO,
+			d.LOCATION_NAME,
+			d.LOCATION_NAME
+		FROM
+			popularx_wms.wms_stock a
+				LEFT JOIN
+			popularx.sys_part b ON a.part_id = b.part_id
+				LEFT JOIN
+			popularx_wms.wms_warehouse c ON a.WAREHOUSE_ID = c.WAREHOUSE_ID
+				LEFT JOIN
+			popularx_wms.wms_location d ON a.LOCATION_ID = d.LOCATION_id
+		where a.REEL_NO = #{reelNo};
+	</select>
+
+	<insert id="insertStockInfo" useGeneratedKeys="true" keyProperty="id" parameterType="cn.populartech.popular.warehouse.entity.WmsStockEntity">
+		INSERT INTO `wms_stock_ht` (`GROUP_ID`,
+		                         `REEL_NO`,
+		                         `PART_ID`,
+		                         `DATECODE`,
+		                         `LOT_NO`,
+		                         `QTY`,
+		                         `STATUS`,
+		                         `LOCATION_ID`,
+		                         `WAREHOUSE_ID`,
+		                         `UPDATE_USERID`,
+		                         `UPDATE_TIME`,
+		                         `VENDOR_ID`,
+		                         `STOCK_TYPE`,
+		                         `BOX_NO`,
+		                         `CARTON_NO`,
+		                         `PALLET_NO`,
+		                         `ORDER_NO`,
+		                         `ORDER_TYPE`,
+		                         `WORK_ORDER`,
+		                         `PDLINE_ID`,
+		                         `PROCESS_ID`,
+		                         `MACHINE_ID`,
+		                         `STATION_NO`,
+		                         `REMARK`,
+		                         `INSTOCK_TIME`,
+		                         `INVALID_TIME`,
+		                         `LAST_OUT_WH`,
+		                         `TENANT_ID`,
+		                         `unit`,
+		                         `produce_Date`,
+		                         `send_Date`,
+		                         `product_name`,
+		                         `serial_number`,
+								 `sys_lot_no`,
+								 `secure_date`,
+								 `jde_no`   )
+		VALUES
+		    (#{entity.groupId},
+		     #{entity.reelNo},
+			 #{entity.partId},
+			 #{entity.datecode},
+			 #{entity.lotNo},
+			 #{entity.qty},
+			 #{entity.status},
+		     #{entity.locationId},
+			 #{entity.warehouseId},
+			 #{entity.updateUserid},
+			 #{entity.updateTime},
+			 #{entity.vendorId},
+			 #{entity.stockType},
+			 #{entity.boxNo},
+			 #{entity.cartonNo},
+			 #{entity.palletNo},
+			 #{entity.orderNo},
+			 #{entity.orderType},
+			 #{entity.workOrder},
+			 #{entity.pdlineId},
+			 #{entity.processId},
+			 #{entity.machineId},
+			 #{entity.stationNo},
+			 #{entity.remark},
+			 #{entity.instockTime},
+			 #{entity.invalidTime},
+			 #{entity.lastOutWh},
+			 #{entity.tenantId},
+			 #{entity.unit},
+			 #{entity.produceDate},
+			 #{entity.sendDate},
+			 #{entity.productName},
+			 #{entity.serialNumber},
+			 #{entity.sysLotNo},
+			 #{entity.secureDate},
+			 #{entity.jdeNo});
+
+	</insert>
+
+	<select id="selectStockTmpCount" resultType="java.lang.Integer">
+		select count(1) from wms_inspect t where t.tenant_id = #{tenantId} and inspect_type='IQC' and DATE(create_time) = DATE(NOW());
+	</select>
+
+	<select id="selectStockTmp" resultType="java.util.Map">
+		select * from wms_stock_ht t where t.reel_no = #{reelNo}
+		<if test="status != null and status != ''">
+			and STATUS = #{status}
+		</if>
+		<if test="tenantId != null and tenantId != ''">
+			and tenant_id = #{tenantId}
+		</if>
+	</select>
+
+	<insert id="insertInspectInfo" parameterType="cn.populartech.popular.warehouse.entity.WmsInspectEntity">
+		INSERT INTO `wms_inspect`
+		    (`inspect_code`,
+		     `part_id`,
+		     `inspect_type`,
+		     `inspect_process`,
+		     `status`,
+		     `notes`,
+		     `create_time`,
+		     `update_time`,
+		     `tenant_id`,
+		     `create_by`,
+		     `update_by`,
+		     `is_use`,
+		     `suggest`,
+		     `is_qualify`)
+		VALUES (#{entity.inspectCode},
+				#{entity.partId},
+				#{entity.inspectType},
+				#{entity.inspectProcess},
+				#{entity.status},
+				#{entity.notes},
+				#{entity.createTime},
+				#{entity.updateTime},
+				#{entity.tenantId},
+				#{entity.createBy},
+				#{entity.updateBy},
+				#{entity.isUse},
+				#{entity.suggest},
+				#{entity.isQualify});
+	</insert>
+
+	<insert id="insertWmsStockTable">
+		insert into wms_stock (`GROUP_ID`,
+		`REEL_NO`,
+		`PART_ID`,
+		`DATECODE`,
+		`LOT_NO`,
+		`QTY`,
+		`STATUS`,
+		`LOCATION_ID`,
+		`WAREHOUSE_ID`,
+		`UPDATE_USERID`,
+		`UPDATE_TIME`,
+		`VENDOR_ID`,
+		`STOCK_TYPE`,
+		`BOX_NO`,
+		`CARTON_NO`,
+		`PALLET_NO`,
+		`ORDER_NO`,
+		`ORDER_TYPE`,
+		`WORK_ORDER`,
+		`PDLINE_ID`,
+		`PROCESS_ID`,
+		`MACHINE_ID`,
+		`STATION_NO`,
+		`REMARK`,
+		`INSTOCK_TIME`,
+		`INVALID_TIME`,
+		`LAST_OUT_WH`,
+		`unit`,
+		`produce_Date`,
+		`send_Date`,
+		`product_name`,
+		`serial_number`,
+		`sys_lot_no`,
+		`secure_date`,
+		`jde_no`) select `GROUP_ID`,
+		`REEL_NO`,
+		`PART_ID`,
+		`DATECODE`,
+		`LOT_NO`,
+		`QTY`,
+		`STATUS`,
+		`LOCATION_ID`,
+		`WAREHOUSE_ID`,
+		`UPDATE_USERID`,
+		`UPDATE_TIME`,
+		`VENDOR_ID`,
+		`STOCK_TYPE`,
+		`BOX_NO`,
+		`CARTON_NO`,
+		`PALLET_NO`,
+		`ORDER_NO`,
+		`ORDER_TYPE`,
+		`WORK_ORDER`,
+		`PDLINE_ID`,
+		`PROCESS_ID`,
+		`MACHINE_ID`,
+		`STATION_NO`,
+		`REMARK`,
+		`INSTOCK_TIME`,
+		`INVALID_TIME`,
+		`LAST_OUT_WH`,
+		`unit`,
+		`produce_Date`,
+		`send_Date`,
+		`product_name`,
+		`serial_number`,
+		`sys_lot_no`,
+		`secure_date`,
+		`jde_no` from wms_stock_ht a where a.id in
+		<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+			#{item}
+		</foreach>
+	</insert>
+
+	<update id="delWmsStockTable">
+		update wms_stock_ht a set a.status = #{status} where a.id in
+		<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+			#{item}
+		</foreach>
+	</update>
+	
+	<delete id="delWmsStockTmpByphysicsTable">
+		delete from wms_stock_ht where id in
+		<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+			#{item}
+		</foreach>
+	</delete>
+
+	<select id="getFifoByProduceDate"  resultType="java.util.Map">
+
+		SELECT
+			t.produce_Date AS produceDate,
+			 COUNT(1) AS num
+		FROM
+			wms_stock t
+		WHERE
+			t.part_id = #{partId} and t.STATUS = 1
+		<if test="warehouseId != null and warehouseId != ''">
+			and t.warehouse_id = #{warehouseId}
+		</if>
+		GROUP BY t.produce_Date
+		ORDER BY t.produce_Date;
+	</select>
+
+	<update id="updateWarehouseAndLocation" >
+		UPDATE wms_stock
+		SET
+			WAREHOUSE_ID = #{warehouseId},
+			LOCATION_ID = #{locationId}
+		WHERE
+			PART_ID = #{partId}
+		  AND LOT_NO = #{lotNo}
+		  AND VENDOR_ID = #{vendorId}
+		  AND serial_number = #{serialNumber}
+	</update>
+
+	<insert id="insertWmsAllocateTrack">
+		insert into wms_allocate_track
+		    (
+		     stock_id,
+		     old_warehouse_id,
+		     old_location_id,
+			 new_warehouse_id,
+			 new_location_id,
+			 create_time,
+			 update_time,
+			 tenant_id,
+			 create_by,
+			 update_by,
+		     type,
+		     status
+		     )
+			VALUE
+			(
+		    #{stockId},
+		    #{oldWarehouseId},
+		    #{oldLocationId},
+		    #{newWarehouseId},
+		    #{newLocationId},
+			CURRENT_TIMESTAMP,
+		    CURRENT_TIMESTAMP,
+		    #{tenantId},
+		    #{userId},
+		    #{userId},
+		    #{type},
+		    #{status}
+			)
+	</insert>
+
+	<select id="selectWmsAllocateTrack" resultType="java.util.Map">
+		select
+		    h.part_no AS partNo,
+			h.part_desc AS partDesc,
+			a.stock_id,
+			b.WAREHOUSE_NO as oldWarehouseNo,
+			b.WAREHOUSE_NAME as oldWarehouseName,
+			c.location_NO as oldLocationNo,
+			c.location_Name as oldLocationName,
+			d.WAREHOUSE_NO as newWarehouseNo,
+			d.WAREHOUSE_NAME as newWarehouseName,
+			e.location_NO as newLocationNo,
+			e.location_Name as newLocationName,
+			a.create_time as createTime,
+			f.qty as num
+		from wms_allocate_track a
+		left join wms_warehouse b ON a.old_warehouse_id = b.warehouse_id
+		left join wms_location c ON a.old_location_id = c.location_id
+		left join wms_warehouse d ON a.new_warehouse_id = d.warehouse_id
+		left join wms_location e ON a.new_location_id = e.location_id
+		left join wms_stock f on a.stock_id = f.id
+		left join popularx.sys_part h on f.part_id = h.part_id
+		where 1=1
+		<if test="stockId != null and stockId != ''">
+			and a.stock_id = #{stockId}
+		</if>
+		<if test="partNo != null and partNo != ''">
+			and h.part_no = #{partNo}
+		</if>
+		<if test="warehouseId != null and warehouseId != ''">
+			and a.old_warehouse_id = #{warehouseId}
+		</if>
+		<if test="locationId != null and locationId != ''">
+			and a.old_location_id = #{locationId}
+		</if>
+		<if test="status != null and status != ''">
+			and a.status = #{status}
+		</if>
+		and a.type = #{type}
+		and a.create_time BETWEEN CONCAT(CURDATE(),' 00:00:00') AND CONCAT(CURDATE(),' 23:59:59')
+		order by a.create_time desc;
+	</select>
+
+	<select id="selectWmsAllocateTrackNew" resultType="java.util.Map">
+		SELECT
+			a.new_warehouse_id,
+			a.old_warehouse_id,
+			h.part_no,
+			h.part_desc as partDesc,
+			sum(f.QTY) AS num,
+			b.WAREHOUSE_NAME AS oldWarehouseName,
+			d.WAREHOUSE_NAME AS newWarehouseName
+		FROM
+			wms_allocate_track a
+				LEFT JOIN
+			wms_warehouse b ON a.old_warehouse_id = b.warehouse_id
+				LEFT JOIN
+			wms_warehouse d ON a.new_warehouse_id = d.warehouse_id
+				LEFT JOIN
+			wms_stock f ON a.stock_id = f.id
+				LEFT JOIN
+			popularx.sys_part h ON f.part_id = h.part_id
+		where a.type = 1
+		  and a.create_time BETWEEN CONCAT(CURDATE(),' 00:00:00') AND CONCAT(CURDATE(),' 23:59:59')
+		GROUP BY a.new_warehouse_id , a.old_warehouse_id , h.part_no , h.part_desc , oldWarehouseName , newWarehouseName
+	</select>
+
+	<select id="getOldLocation" resultType="java.util.Map">
+		SELECT
+			a.*, c.location_no AS locationNo, d.part_desc as partDesc
+		FROM
+			wms_stock a
+				LEFT JOIN
+			wms_location c ON a.location_id = c.location_id
+				LEFT JOIN
+			popularx.sys_part d on a.PART_ID = d.part_id
+		where a.reel_no = #{reelNo}
+	</select>
+
+	<select id="getWarehouseBean" resultType="java.util.Map">
+		select * from wms_warehouse t where t.WAREHOUSE_ID = #{warehouseId};
+	</select>
+
+	<select id="getWarehouseBeanByCode" resultType="java.util.Map">
+				select * from wms_warehouse t where t.WAREHOUSE_NO = #{warehouseNo};
+	</select>
+
+	<delete id="delStockTmpInfo">
+		delete from wms_stock_ht where id = #{id};
+	</delete>
+
+	<select id="selectStockTmpList" resultType="java.util.Map">
+		select
+			a.ID				AS    id			   ,
+			a.GROUP_ID        AS    groupId          ,
+			a.REEL_NO         AS    reelNo           ,
+			a.PART_ID         AS    partId           ,
+			a.DATECODE        AS    datecode         ,
+			a.LOT_NO          AS    lotNo            ,
+			a.QTY             AS    qty              ,
+			a.STATUS          AS    status           ,
+			a.LOCATION_ID     AS    locationId       ,
+			a.WAREHOUSE_ID    AS    warehouseId      ,
+			a.UPDATE_USERID   AS    updateUserid     ,
+			a.UPDATE_TIME     AS    updateTime       ,
+			a.VENDOR_ID       AS    vendorId         ,
+			a.STOCK_TYPE      AS    stockType        ,
+			a.BOX_NO          AS    boxNo            ,
+			a.CARTON_NO       AS    cartonNo         ,
+			a.PALLET_NO       AS    palletNo         ,
+			a.ORDER_NO        AS    orderNo          ,
+			a.ORDER_TYPE      AS    orderType        ,
+			a.WORK_ORDER      AS    workOrder        ,
+			a.PDLINE_ID       AS    pdlineId         ,
+			a.PROCESS_ID      AS    processId        ,
+			a.MACHINE_ID      AS    machineId        ,
+			a.STATION_NO      AS    stationNo        ,
+			a.REMARK          AS    remark           ,
+			a.INSTOCK_TIME    AS    instockTime      ,
+			a.INVALID_TIME    AS    invalidTime      ,
+			a.LAST_OUT_WH     AS    lastOutWh        ,
+			a.TENANT_ID       AS    tenantId         ,
+			a.unit            AS    unit             ,
+			a.produce_Date    AS    produceDate      ,
+			a.send_Date       AS    sendDate         ,
+			a.product_name    AS    productName      ,
+			a.serial_number   AS    serialNumber	 ,
+			b.part_no		  AS    partNo			 ,
+			b.part_desc		  AS    partDesc		 ,
+			c.WAREHOUSE_NO    AS	warehouseNo		 ,
+			c.WAREHOUSE_NAME  AS	warehouseName	 ,
+			d.LOCATION_NO	  AS 	locationNo		 ,
+			a.jde_no          AS    jdeNo
+		    from wms_stock_ht a
+		    left join popularx.sys_part b ON a.part_id =b.part_id
+		    left join wms_warehouse c ON c.WAREHOUSE_ID = a.WAREHOUSE_ID
+		    left join wms_location d ON d.LOCATION_ID = a.LOCATION_ID
+		    where 1 =1
+		<if test="warehouseId != null and warehouseId != ''">
+			and a.WAREHOUSE_ID = #{warehouseId}
+		</if>
+		<if test="locationId != null and locationId != ''">
+			and a.LOCATION_ID = #{locationId}
+		</if>
+		<if test="userId != null and userId != ''">
+			and a.UPDATE_USERID = #{userId}
+		</if>
+		    and a.STOCK_TYPE = #{type}
+			and a.STATUS = #{status}
+		order by a.INSTOCK_TIME desc
+	</select>
+
+	<select id="getWmsOrderList" resultType="java.util.Map">
+		select
+			o.ORDER_ID   AS   orderId ,
+			o.ORDER_NO   AS   orderNo,
+			m.ORDER_TYPE   AS   orderType,
+			o.ORDER_DESC   AS   orderDesc,
+			o.RELATION_ORDER   AS   relationOrder,
+			o.MVT   AS   mvt,
+			o.VENDOR_ID   AS   vendorId,
+			o.STATUS   AS   status,
+			o.CUSTOMS_ID   AS   customsId,
+			o.CLOSE_TIME   AS   closeTime,
+			o.ENABLED   AS   enabled,
+			o.CREATE_USERID   AS   createUserid,
+			o.CREATE_TIME   AS   createTime,
+			o.UPDATE_USERID   AS   updateUserid,
+			o.UPDATE_TIME   AS   updateTime,
+			o.TENANT_ID   AS   tenantId,
+			m.ORDER_TYPE AS	orderType,
+			m.MVT_DESC AS	mvtDesc,
+			v.vendor_code AS	vendorCode,
+			v.vendor_name AS	vendorName,
+			c.customer_name AS 	customerCode,
+			c.customer_code AS	customerName
+		from  wms_order o
+				  left join wms_order_type_link_mvt m on o.ORDER_TYPE_ID = m.ORDER_TYPE_ID
+				  left join popularx.sys_vendor v on o.VENDOR_ID = v.vendor_id
+				  left join popularx.sys_customer c on o.CUSTOMS_ID = c.customer_id
+		where  m.order_type = #{orderType}
+		<if test="status != null and status.length > 0">
+			and o.status in
+			<foreach item="item" index="index" collection="status"  open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		order by o.CREATE_TIME desc
+	</select>
+
+	<select id="getLocationByLocNo" resultType="java.util.Map">
+		select
+		WAREHOUSE_ID     AS		warehouseId,
+		LOCATION_ID      AS		locationId,
+		LOCATION_NO      AS		locationNo,
+		LOCATION_NAME    AS		locationName,
+		ENABLED          AS		enabled,
+		description    AS		locationDesc,
+		CREATE_By   AS		createUserid,
+		CREATE_TIME      AS		createTime,
+		UPDATE_By    AS		updateUserid,
+		UPDATE_TIME      AS		updateTime,
+		TENANT_ID		 AS		tenantId
+		from wms_location t where 1=1
+		<if test="locationNo != null and locationNo != ''">
+			and t.LOCATION_NO = #{locationNo}
+		</if>
+		<if test="warehouseId != null and warehouseId != ''">
+			and t.warehouse_id = #{warehouseId}
+		</if>
+	</select>
+
+	<select id="selectStockMap" resultType="java.util.Map">
+		select
+			a.ID				AS    id			   ,
+			a.GROUP_ID        AS    groupId          ,
+			a.REEL_NO         AS    reelNo           ,
+			a.PART_ID         AS    partId           ,
+			a.DATECODE        AS    datecode         ,
+			a.LOT_NO          AS    lotNo            ,
+			a.QTY             AS    qty              ,
+			a.STATUS          AS    status           ,
+			a.LOCATION_ID     AS    locationId       ,
+			a.WAREHOUSE_ID    AS    warehouseId      ,
+			a.UPDATE_USERID   AS    updateUserid     ,
+			a.UPDATE_TIME     AS    updateTime       ,
+			a.VENDOR_ID       AS    vendorId         ,
+			a.STOCK_TYPE      AS    stockType        ,
+			a.BOX_NO          AS    boxNo            ,
+			a.CARTON_NO       AS    cartonNo         ,
+			a.PALLET_NO       AS    palletNo         ,
+			a.ORDER_NO        AS    orderNo          ,
+			a.ORDER_TYPE      AS    orderType        ,
+			a.WORK_ORDER      AS    workOrder        ,
+			a.PDLINE_ID       AS    pdlineId         ,
+			a.PROCESS_ID      AS    processId        ,
+			a.MACHINE_ID      AS    machineId        ,
+			a.STATION_NO      AS    stationNo        ,
+			a.REMARK          AS    remark           ,
+			a.INSTOCK_TIME    AS    instockTime      ,
+			a.INVALID_TIME    AS    invalidTime      ,
+			a.LAST_OUT_WH     AS    lastOutWh        ,
+			a.TENANT_ID       AS    tenantId         ,
+			a.unit            AS    unit             ,
+			a.produce_Date    AS    produceDate      ,
+			a.send_Date       AS    sendDate         ,
+			a.product_name    AS    productName      ,
+			a.serial_number   AS    serialNumber	 ,
+			b.part_no		  AS    partNo			 ,
+			b.part_desc		  AS    partDesc		 ,
+			c.WAREHOUSE_NO    AS	warehouseNo		 ,
+			c.WAREHOUSE_NAME  AS	warehouseName	 ,
+			d.LOCATION_NO	  AS 	locationNo
+		from wms_stock_ht a
+				 left join popularx.sys_part b ON a.part_id =b.part_id
+				 left join wms_warehouse c ON c.WAREHOUSE_ID = a.WAREHOUSE_ID
+				 left join wms_location d ON d.LOCATION_ID = a.LOCATION_ID
+				 left join popularx.sys_vendor v on a.VENDOR_ID = v.vendor_id
+		where b.PART_NO = #{partNo}
+		  AND a.LOT_NO = #{lotNo}
+		  AND v.VENDOR_code = #{vendorNo}
+		  AND a.serial_number = #{serialNumber}
+	     order by 	a.INSTOCK_TIME desc;
+	</select>
+
+	<select id="getOrderDetail" resultType="java.util.Map">
+		select
+		    a.id AS detailId,
+			a.ORDER_ID   AS   orderId,
+			a.ORDER_NO   AS   orderNo,
+			a.ITEM_SEQ   AS   itemSeq,
+			a.PART_ID   AS   partId,
+			a.ISSUE_QTY   AS   issueQty,
+			a.ACTUAL_QTY   AS   actualQty,
+			a.WORK_ORDER   AS   workOrder,
+			a.PDLINE_ID   AS   pdlineId,
+			a.MACHINE_ID   AS   machineId,
+			a.STATION_NO   AS   stationNo,
+			a.PROCESS_ID   AS   processId,
+			a.SOURCE_WHID   AS   sourceWhid,
+			a.SOURCE_LOCID   AS   sourceLocid,
+			a.TARGET_WHID   AS   targetWhid,
+			a.TARGET_LOCID   AS   targetLocid,
+			a.REMARK   AS   remark,
+			a.ENABLED   AS   enabled,
+			a.OVERISSUE_FLAG   AS  overissueFlag,
+			a.STATUS   AS   status,
+			a.CREATE_USERID   AS   createUserid,
+			a.CREATE_TIME   AS   createTime,
+			a.UPDATE_USERID   AS   updateUserid,
+			a.UPDATE_TIME   AS   updateTime,
+			a.TENANT_ID   AS   	tenantId,
+			b.part_no AS partNo,
+			b.part_desc AS partDesc
+			from wms_order_detail a
+			left join  popularx.sys_part b ON a.part_id = b.part_id
+		where a.ORDER_ID = #{orderId}
+			order by a.CREATE_TIME desc
+	</select>
+
+	<select id="getPdOrderDetail" resultType="java.util.Map">
+		select
+		a.id   AS  detailId,
+		a.ORDER_ID   AS   orderId,
+		a.ORDER_NO   AS   orderNo,
+		a.ITEM_SEQ   AS   itemSeq,
+		a.PART_ID   AS   partId,
+		a.ISSUE_QTY   AS   issueQty,
+		a.ACTUAL_QTY   AS   actualQty,
+		a.WORK_ORDER   AS   workOrder,
+		a.PDLINE_ID   AS   pdlineId,
+		a.MACHINE_ID   AS   machineId,
+		a.STATION_NO   AS   stationNo,
+		a.PROCESS_ID   AS   processId,
+		a.SOURCE_WHID   AS   sourceWhid,
+		a.SOURCE_LOCID   AS   sourceLocid,
+		a.TARGET_WHID   AS   targetWhid,
+		a.TARGET_LOCID   AS   targetLocid,
+		a.REMARK   AS   remark,
+		a.ENABLED   AS   enabled,
+		a.OVERISSUE_FLAG   AS  overissueFlag,
+		a.STATUS   AS   status,
+		a.CREATE_USERID   AS   createUserid,
+		a.CREATE_TIME   AS   createTime,
+		a.UPDATE_USERID   AS   updateUserid,
+		a.UPDATE_TIME   AS   updateTime,
+		a.TENANT_ID   AS   	tenantId,
+		b.part_no AS partNo,
+		b.part_desc AS partDesc
+		from (SELECT
+				  t.detail_id, SUM(pd_num) AS total
+			  FROM
+				  wms_pd_tmp t
+			  WHERE
+		<if test="orderId != null">
+			t.order_id = #{orderId}
+		</if>
+		<if test="detailId != null">
+			t.detail_id = #{detailId}
+		</if>
+
+			    AND t.status = 1
+			  GROUP BY t.detail_id ) c
+		left join  wms_order_detail a on c.detail_id = a.id
+		left join  popularx.sys_part b ON a.part_id = b.part_id
+		where
+		    1=1
+		<if test="orderId != null">
+			a.ORDER_ID = #{orderId}
+		</if>
+		order by 	a.CREATE_TIME desc
+	</select>
+
+	<select id="selectPartByPartNo" resultType="java.util.Map">
+		select * from popularx.sys_part a where a.part_no = #{partNo} or
+			REPLACE(part_desc,' ','') =REPLACE(#{partNo},' ','');
+	</select>
+
+	<select id="getMaxProduceDate" resultType="java.lang.String">
+		select max(produce_Date) from wms_stock t where
+		 t.part_id = #{partId}
+		<if test="vendorId != null and vendorId !=0">
+		 and  VENDOR_ID =#{vendorId}
+		</if>
+	</select>
+
+	<select id="selectVendorByVendorNo" resultType="java.util.Map">
+		select * from popularx.sys_vendor a where a.vendor_code = #{vendorNo};
+	</select>
+
+	<select id="getOrderWarehouseList" resultType="java.util.Map">
+		select
+		    c.WAREHOUSE_ID AS warehouseId,
+			c.WAREHOUSE_NO AS warehouseNo,
+			c.WAREHOUSE_NAME AS warehouseName
+		from  wms_pd_warehouse o
+		left join wms_warehouse c ON c.WAREHOUSE_ID = o.WAREHOUSE_ID
+		where o.order_id = #{orderId}
+	</select>
+
+	<select id="getCustomerList" resultType="java.util.Map">
+		select
+			customer_id		AS	customerId,
+			customer_code	AS	customerCode,
+			customer_name	AS	customerName,
+			customer_abb	AS	customerAbb,
+			customer_addr	AS	customerAddr,
+			customer_tel	AS	customerTel,
+			customer_desc	AS	customerDesc,
+			enabled			AS	enabled,
+			create_time		AS	createTime,
+			create_userid	AS	createUserid,
+			update_time		AS	updateTime,
+			update_userid	AS	updateUserid,
+			tenant_id		AS	tenantId
+		from popularx.sys_customer t;
+	</select>
+
+	<select id="getPartByCustId" resultType="java.util.Map">
+		SELECT
+			c.customer_id AS customerId,
+			c.part_id AS partId,
+			b.part_no AS partNo,
+			b.part_desc AS partDesc,
+			c.input_num AS total,
+			d.jde_no AS jdeNo,
+			d.serial_number AS serialNumber
+		FROM
+			popularx_wms.wms_out_stock c
+				LEFT JOIN
+			popularx.sys_part b ON b.part_id = c.part_id
+				left join
+			popularx_wms.wms_stock d on c.serial_number = d.REEL_NO
+		WHERE
+			c.customer_id = #{custId}
+		  and c.status = 1
+		  and c.input_num is not null
+		order by d.produce_Date asc
+	</select>
+
+	<select id="getCustPartByCustId" resultType="java.util.Map">
+		select * from popularx.sys_customer_part t where t.customer_id = #{custId};
+	</select>
+
+	<select id="getCheckProduct" resultMap="wmsStockMap">
+		SELECT
+			* from
+			wms_stock a
+			  left join popularx.sys_part b on a.part_id = b.part_id
+			where b.part_no = #{partNo}  and status = 1
+		<if test="produceDate != null and produceDate != ''">
+			and a.produce_Date = #{produceDate}
+		</if>
+		<if test="qty != null and qty != ''">
+			and a.QTY = #{qty}
+		</if>
+		order by a.produce_Date asc
+	</select>
+
+	<select id="getCustomerPart" resultType="java.lang.String">
+		SELECT
+			a.level
+		FROM
+			popularx.sys_customer_part a
+		WHERE
+			a.customer_id = #{customerId}
+		  AND a.part_id = #{partId}
+	</select>
+
+	<select id="getInspectLevel" resultType="java.lang.String">
+		SELECT
+			a.level
+		FROM
+			popularx_wms.wms_inspect a
+				LEFT JOIN
+			popularx_wms.wms_inspect_rel b ON a.inspect_id = b.inspect_id
+		WHERE
+			b.stock_id = #{stockId}
+		  AND a.part_id = #{partId};
+	</select>
+
+	<select id="selectMaxDate" resultType="java.util.Map">
+		SELECT
+		b.*,c.part_no
+		FROM
+		popularx_wms.wms_out_stock a
+		LEFT JOIN
+		popularx_wms.wms_stock b ON a.serial_number = b.REEL_NO
+		LEFT JOIN
+		popularx.sys_part c ON b.part_id = c.part_id
+		where
+		a.out_id in
+		<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+			#{item}
+		</foreach>
+		order by b.produce_Date asc
+	</select>
+
+	<select id="selectMaxDateByStock" resultType="java.util.Map">
+		SELECT
+			a.*, c.part_no, d.LOCATION_NO, c.part_desc
+		FROM
+			popularx_wms.wms_stock a
+				LEFT JOIN
+			popularx.sys_part c ON a.part_id = c.part_id
+				LEFT JOIN
+			popularx_wms.wms_location d on a.LOCATION_ID = d.LOCATION_ID
+		WHERE
+			a.status = 1 AND a.part_id = #{partId}
+		<if test="warehouseId != null">
+			and a.WAREHOUSE_ID = #{warehouseId}
+		</if>
+		<if test="statusList != null and statusList.size() > 0">
+			and (a.lock_status is null
+			or  a.lock_status not in
+			<foreach collection="statusList" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+			)
+		</if>
+		<if test="leveList != null and leveList.size() > 0">
+			and   a.level  in
+			<foreach collection="leveList" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		<if test="warehouseList != null and warehouseList.size() > 0">
+			and a.WAREHOUSE_ID not in
+			<foreach collection="warehouseList" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		ORDER BY a.produce_Date asc
+			LIMIT 0 , #{index};
+	</select>
+
+	<select id="selectPartByPartId" resultType="java.util.Map">
+		select * from popularx.sys_part a where a.part_id = #{partId};
+	</select>
+
+	<select id="getPartByDesc" resultType="java.util.Map">
+		select * from popularx.sys_part a where
+		   1=1
+		<if test="desc != null and desc != ''">
+			and a.part_desc like concat('%',#{desc},'%')
+		</if>
+		<if test="partNo != null and partNo != ''">
+			and a.part_No = #{partNo}
+		</if>
+		;
+	</select>
+
+	<select id="getStockCountByPartId" resultType="java.util.Map">
+		select count(1) as totalCount, sum(t.qty) as totalQty from wms_stock t where t.status = 1 and t.part_id = #{partId};
+	</select>
+
+	<select id="getStockListByPartId" resultType="java.util.Map">
+		SELECT
+			*
+		FROM
+			wms_stock t
+				LEFT JOIN
+			popularx.sys_part a ON t.PART_ID = a.part_id
+				LEFT JOIN
+			popularx_wms.wms_location b ON t.LOCATION_ID = b.LOCATION_ID
+				LEFT JOIN
+			popularx_wms.wms_warehouse c ON t.WAREHOUSE_ID = c.WAREHOUSE_id
+				LEFT JOIN
+			popularx.sys_vendor d ON t.VENDOR_ID = d.vendor_id
+		WHERE
+			t.status = 1 AND t.part_id = #{partId}
+		<if test="warehouseId != null and warehouseId != ''">
+			and t.WAREHOUSE_ID = #{warehouseId}
+		</if>
+		ORDER BY t.produce_Date ASC
+			LIMIT #{curr} , #{pageSize};
+	</select>
+
+	<select id="getMachineIdByCode" resultType="java.util.Map">
+		SELECT
+			a.model_code AS modelCode, b.main_code AS mainCode
+		FROM
+			popularx_wms.wms_schedule a
+				LEFT JOIN
+			popularx.sys_machine b ON a.machine_id = b.MACHINE_ID
+		WHERE
+			a.is_produce = 1 AND b.MACHINE_CODE = #{bomCode};
+	</select>
+
+	<select id="getReCheckListByUserId" resultType="java.util.Map">
+		SELECT
+			*
+		FROM
+			popularx_wms.wms_recheck_ht a
+				LEFT JOIN
+			popularx.sys_part b ON a.part_id = b.part_id
+		where a.UPDATE_USERID = #{userId}
+		  and a.status = #{status};
+	</select>
+
+	<select id="getReCheckOrSpotCheck" resultType="java.util.Map">
+		SELECT
+			*
+		FROM
+			wms_inspect t
+				LEFT JOIN
+			popularx.sys_part a ON t.part_id = a.part_id
+		WHERE
+			t.re_check in (2,3) AND t.status = 2
+		  AND t.update_time >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH);
+	</select>
+
+	<select id="getSysDictListByDictType"  resultType="java.util.Map">
+				select item_value,label,dict_type
+				from popularx.sys_dict_item t
+		where t.dict_type = #{dictType} and  tenant_id = #{tenantId} and del_flag =0 ;
+	</select>
+
+	<select id="getCustLevelByCustId"  resultType="java.util.Map">
+				select customer_id ,part_id,level from popularx.sys_customer_part where customer_id = #{custId}
+	</select>
+
+
+	<select id="getUserRoleByCodeList"  resultType="java.util.Map">
+				SELECT
+					*
+				FROM
+					popularx.sys_user_role a,
+					popularx.sys_role b
+				WHERE
+					a.role_id = b.role_id
+					AND a.user_id = #{userId}
+		<if test="roleCodeList != null and roleCodeList.size() > 0">
+					AND b.role_code IN
+			<foreach collection="roleCodeList" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+	</select>
+
+	<update id="updateRecheckList" parameterType="java.util.Map">
+		update  popularx_wms.wms_stock set lock_status =#{paramMap.lockStatus} where  sys_lot_no = #{paramMap.sysLotNo}  and  status= #{paramMap.status}
+	</update>
+
+	<update id="updateStockList" parameterType="java.util.Map">
+		update  popularx_wms.wms_stock
+		set
+		lock_status =#{paramMap.lockStatus}
+		<if test="paramMap.produceDate != null ">
+			, produce_Date =#{paramMap.produceDate}
+		</if>
+		<if test="paramMap.level != null ">
+			, level =#{paramMap.level}
+		</if>
+		where
+		sys_lot_no = #{paramMap.sysLotNo}
+		and
+		status= #{paramMap.status}
+	</update>
+
+</mapper>

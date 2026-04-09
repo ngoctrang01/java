@@ -1,0 +1,15 @@
+cn.populartech.popular.admin.api.feign.RemoteDataScopeService
+cn.populartech.popular.admin.api.feign.RemoteClientDetailsService
+cn.populartech.popular.admin.api.feign.RemoteLogService
+cn.populartech.popular.admin.api.feign.RemoteParamService
+cn.populartech.popular.admin.api.feign.RemoteFileService
+cn.populartech.popular.admin.api.feign.RemoteTenantService
+cn.populartech.popular.admin.api.feign.RemoteTokenService
+cn.populartech.popular.admin.api.feign.RemoteUserService
+cn.populartech.popular.admin.api.feign.RemoteRoleService
+cn.populartech.popular.admin.api.feign.RemoteDeptService
+cn.populartech.popular.admin.api.feign.RemoteDictService
+cn.populartech.popular.admin.api.feign.RemoteAuditLogService
+cn.populartech.popular.admin.api.feign.RemoteMenuService
+cn.populartech.popular.admin.api.feign.RemoteRouteConfService
+cn.populartech.popular.admin.api.feign.RemoteMessageService

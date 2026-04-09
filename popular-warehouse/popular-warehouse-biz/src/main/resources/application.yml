@@ -1,0 +1,41 @@
+server:
+  port: 6062
+
+spring:
+  application:
+    name: @artifactId@
+  cloud:
+    nacos:
+      username: @nacos.username@
+      password: @nacos.password@
+      discovery:
+        server-addr: ${NACOS_HOST:popular-register}:${NACOS_PORT:8848}
+      config:
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+  config:
+    import:
+      - optional:nacos:application-@profiles.active@.yml
+      - optional:nacos:common-biz-tenant-tables-@profiles.active@.yml
+      - optional:nacos:${spring.application.name}-@profiles.active@.yml
+#  datasource:
+#    type: com.alibaba.druid.pool.DruidDataSource
+#    druid:
+#      driver-class-name: com.mysql.cj.jdbc.Driver
+#      username: ${MYSQL_USER:root}
+#      password: ${MYSQL_PWD:Popular@123}
+#      url: jdbc:mysql://${MYSQL_HOST:popular-mysql}:${MYSQL_PORT:3306}/${MYSQL_DB_WMS:popularx_wms}?characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=GMT%2B8&allowMultiQueries=true
+
+#  datasource:
+#    type: com.alibaba.druid.pool.DruidDataSource
+#    druid:
+#      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+#      username: sa
+#      password: popular@123
+#      url: jdbc:sqlserver://1.95.59.187:1433;DatabaseName=popular_wms;encrypt=true;trustServerCertificate=true
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      username: sa
+      password: shm.@125
+      url: jdbc:sqlserver://192.168.0.36:1433;DatabaseName=popular_wms;encrypt=true;trustServerCertificate=true

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOrderTrackMapper">
+
+  <resultMap id="wmsOrderTrackMap" type="cn.populartech.popular.warehouse.entity.WmsOrderTrackEntity">
+        <id property="groupId" column="GROUP_ID"/>
+        <result property="orderNo" column="ORDER_NO"/>
+        <result property="itemSeq" column="ITEM_SEQ"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="reelNo" column="REEL_NO"/>
+        <result property="panelNo" column="PANEL_NO"/>
+        <result property="boxNo" column="BOX_NO"/>
+        <result property="cartonNo" column="CARTON_NO"/>
+        <result property="palletNo" column="PALLET_NO"/>
+        <result property="qty" column="QTY"/>
+        <result property="sourceWhid" column="SOURCE_WHID"/>
+        <result property="sourceLocid" column="SOURCE_LOCID"/>
+        <result property="targetWhid" column="TARGET_WHID"/>
+        <result property="targetLocid" column="TARGET_LOCID"/>
+        <result property="datecode" column="DATECODE"/>
+        <result property="lotNo" column="LOT_NO"/>
+        <result property="status" column="STATUS"/>
+        <result property="vendorId" column="VENDOR_ID"/>
+        <result property="customerId" column="CUSTOMER_ID"/>
+        <result property="scanUserid" column="SCAN_USERID"/>
+        <result property="scanTime" column="SCAN_TIME"/>
+        <result property="commitUserid" column="COMMIT_USERID"/>
+        <result property="commitTime" column="COMMIT_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+	<select id="getWmsOrderDetailTrackPage"
+			resultType="cn.populartech.popular.warehouse.dto.WmsOrderDetailTrackPageResp">
+		select t.*,
+			   v.vendor_code,
+			   v.vendor_name,
+			   p.part_no,
+			   sl.LOCATION_NO as sourceLocNo,
+			   sl.LOCATION_NAME as sourceLocName,
+			   tl.LOCATION_NO as targetLocNo,
+			   tl.LOCATION_NAME as targetLocName,
+			   sw.WAREHOUSE_NO as sourceWhNo,
+			   sw.WAREHOUSE_NAME as sourceWhName,
+			   tw.WAREHOUSE_NO as targetWhNo,
+			   tw.WAREHOUSE_NAME as targetWhName
+		from  wms_order_track t
+				  left join popularx.sys_vendor v on t.VENDOR_ID = v.vendor_id
+				  left join popularx.sys_part p on t.PART_ID = p.part_id
+				  left join wms_location sl on t.SOURCE_LOCID = sl.LOCATION_ID
+				  left join wms_location tl on t.TARGET_LOCID = tl.LOCATION_ID
+				  left join wms_warehouse sw on t.SOURCE_WHID = sw.WAREHOUSE_ID
+				  left join wms_warehouse tw on t.TARGET_WHID = tw.WAREHOUSE_ID
+		where t.ORDER_NO = #{req.orderNo}
+		      and t.PART_ID = #{req.partId}
+-- 		req.orderSource 判断并搜索
+		<if test="req.orderSource != null">
+			and t.order_source = #{req.orderSource}
+		</if>
+
+		order by t.SCAN_TIME desc ;
+	</select>
+    <select id="getRtnoPartNoPage" resultType="cn.populartech.popular.warehouse.dto.app.AppScanPartNoPageResp">
+		select p.part_no,max(t.SCAN_TIME) SCAN_TIME from wms_order_track t
+			 left join popularx.sys_part p on t.PART_ID = p.part_id
+--     取交集
+			 inner join wms_rtno m on m.RT_NO = t.ORDER_NO
+		where t.PART_ID is not null group by p.part_no order by SCAN_TIME desc
+	</select>
+	<select id="getCommonOrderPartNoPage"
+			resultType="cn.populartech.popular.warehouse.dto.app.AppScanPartNoPageResp">
+		select p.part_no,max(t.ORDER_NO) ORDER_NO,max(t.SCAN_TIME) SCAN_TIME from wms_order_track t
+			  left join popularx.sys_part p on t.PART_ID = p.part_id
+	--     取交集
+			  inner join wms_order o on o.ORDER_NO = t.ORDER_NO
+			  left join wms_order_type_link_mvt l on l.ORDER_TYPE_ID = o.ORDER_TYPE_ID
+		where t.PART_ID is not null
+		  and l.ORDER_TYPE = #{req.orderType}
+		group by p.part_no order by SCAN_TIME desc
+	</select>
+	<select id="getRtnoOrderTrackPage"
+			resultType="cn.populartech.popular.warehouse.dto.app.AppOrderTrackPageResp">
+		select t.*,
+			   v.vendor_code,
+			   v.vendor_name,
+			   p.part_no,
+			   sl.LOCATION_NO as sourceLocNo,
+			   sl.LOCATION_NAME as sourceLocName,
+			   tl.LOCATION_NO as targetLocNo,
+			   tl.LOCATION_NAME as targetLocName,
+			   sw.WAREHOUSE_NO as sourceWhNo,
+			   sw.WAREHOUSE_NAME as sourceWhName,
+			   tw.WAREHOUSE_NO as targetWhNo,
+			   tw.WAREHOUSE_NAME as targetWhName
+		from  wms_order_track t
+				  left join popularx.sys_vendor v on t.VENDOR_ID = v.vendor_id
+				  left join popularx.sys_part p on t.PART_ID = p.part_id
+				  left join wms_location sl on t.SOURCE_LOCID = sl.LOCATION_ID
+				  left join wms_location tl on t.TARGET_LOCID = tl.LOCATION_ID
+				  left join wms_warehouse sw on t.SOURCE_WHID = sw.WAREHOUSE_ID
+				  left join wms_warehouse tw on t.TARGET_WHID = tw.WAREHOUSE_ID
+-- 		          取交集
+				  inner join wms_rtno m on m.RT_NO = t.ORDER_NO
+-- 		判断req.partNo 是否为空并查询
+		<if test="req.partNo != null and req.partNo != ''">
+			where p.part_no = #{req.partNo}
+		</if>
+
+
+		order by t.SCAN_TIME desc ;
+	</select>
+	<select id="getCommonOrderTrackPage"
+			resultType="cn.populartech.popular.warehouse.dto.app.AppOrderTrackPageResp">
+		select t.*,
+			   v.vendor_code,
+			   v.vendor_name,
+			   p.part_no,
+			   sl.LOCATION_NO as sourceLocNo,
+			   sl.LOCATION_NAME as sourceLocName,
+			   tl.LOCATION_NO as targetLocNo,
+			   tl.LOCATION_NAME as targetLocName,
+			   sw.WAREHOUSE_NO as sourceWhNo,
+			   sw.WAREHOUSE_NAME as sourceWhName,
+			   tw.WAREHOUSE_NO as targetWhNo,
+			   tw.WAREHOUSE_NAME as targetWhName
+		from  wms_order_track t
+				  left join popularx.sys_vendor v on t.VENDOR_ID = v.vendor_id
+				  left join popularx.sys_part p on t.PART_ID = p.part_id
+				  left join wms_location sl on t.SOURCE_LOCID = sl.LOCATION_ID
+				  left join wms_location tl on t.TARGET_LOCID = tl.LOCATION_ID
+				  left join wms_warehouse sw on t.SOURCE_WHID = sw.WAREHOUSE_ID
+				  left join wms_warehouse tw on t.TARGET_WHID = tw.WAREHOUSE_ID
+-- 		          取交集
+				  inner join wms_order o on o.ORDER_NO = t.ORDER_NO
+				  left join wms_order_type_link_mvt l on l.ORDER_TYPE_ID = o.ORDER_TYPE_ID
+			and l.ORDER_TYPE = #{req.orderType}
+-- 		判断req.partNo 是否为空并查询
+		<if test="req.partNo != null and req.partNo != ''">
+			where p.part_no = #{req.partNo}
+		</if>
+		order by t.SCAN_TIME desc ;
+	</select>
+</mapper>

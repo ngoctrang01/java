@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.GMaterialSolderHtMapper">
+
+  <resultMap id="gMaterialSolderHtMap" type="cn.populartech.popular.mom.entity.GMaterialSolderHt">
+                  <id property="reelNo" column="REEL_NO"/>
+                        <result property="partId" column="PART_ID"/>
+                        <result property="pdlineId" column="PDLINE_ID"/>
+                        <result property="dateCode" column="DATE_CODE"/>
+                        <result property="returnCount" column="RETURN_COUNT"/>
+                        <result property="mixMin" column="MIX_MIN"/>
+                        <result property="currentStatus" column="CURRENT_STATUS"/>
+                        <result property="currentDataetime" column="CURRENT_DATAETIME"/>
+                        <result property="currentUserid" column="CURRENT_USERID"/>
+                        <result property="lastStatus" column="LAST_STATUS"/>
+                        <result property="lastTime" column="LAST_TIME"/>
+                        <result property="lastUserid" column="LAST_USERID"/>
+                        <result property="createTime" column="CREATE_TIME"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="memo" column="MEMO"/>
+                        <result property="takeoutTime" column="TAKEOUT_TIME"/>
+                        <result property="takeoutUserid" column="TAKEOUT_USERID"/>
+                        <result property="opened" column="OPENED"/>
+                        <result property="openTime" column="OPEN_TIME"/>
+                        <result property="openUserid" column="OPEN_USERID"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+            </resultMap>
+
+		<select id="getSolderHtList" parameterType="java.lang.String" resultType="java.util.Map">
+					select REEL_NO, CURRENT_STATUS, CURRENT_DATAETIME, a.memo, b.nick_name , c.pdline_name
+
+ from g_material_solder_ht a left join sys_user b
+on a.CREATE_USERID = b.user_id
+left join   	sys_pdline c
+on  a.PDLINE_ID = c.pdline_id where   a.REEL_NO = #{reelNo}
+		</select>
+</mapper>

@@ -1,0 +1,3 @@
+cn.populartech.popular.common.sse.config.SseEmitterAutoConfiguration
+cn.populartech.popular.common.sse.config.RedisMessageDistributorConfiguration
+cn.populartech.popular.common.sse.config.LocalMessageDistributorConfiguration

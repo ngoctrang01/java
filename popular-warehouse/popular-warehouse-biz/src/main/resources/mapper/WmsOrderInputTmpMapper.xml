@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOrderInputTmpMapper">
+
+  <resultMap id="wmsOrderInputTmpMap" type="cn.populartech.popular.warehouse.entity.WmsOrderInputTmpEntity">
+        <id property="inputId" column="input_id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="locationId" column="location_id"/>
+        <result property="partId" column="part_id"/>
+        <result property="batchNum" column="batch_num"/>
+        <result property="inputNum" column="input_num"/>
+        <result property="notes" column="notes"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+  </resultMap>
+</mapper>

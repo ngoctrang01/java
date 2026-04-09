@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysClassInfoMapper">
+
+  <resultMap id="sysClassInfoMap" type="cn.populartech.popular.mom.entity.SysClassInfoEntity">
+        <id property="classCode" column="class_code"/>
+        <id property="className" column="class_name"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="classId" column="class_id"/>
+        <id property="defaultFlag" column="default_flag"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <update id="updateDefaultFlagByClassId" parameterType="java.lang.Long">
+            update sys_class_info set default_flag = 'Y' where  class_id =#{classId};
+            update sys_class_info set default_flag = 'N' where class_id != #{classId};
+      </update>
+</mapper>

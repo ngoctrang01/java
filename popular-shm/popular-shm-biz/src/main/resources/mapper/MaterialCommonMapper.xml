@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.materials.MaterialCommonMapper">
+
+    <select id="queryMaterialList" parameterType="cn.populartech.popular.mom.dto.materials.solder.MaterialsSearchReq"
+            resultType="cn.populartech.popular.mom.dto.materials.solder.MaterialSearchListResp">
+        select gm.part_id ,gm.REEL_NO as reel_no ,gms.CURRENT_STATUS as current_status,sp.part_no,spt.code as part_type
+        from g_material gm
+        left join sys_part sp on gm.PART_ID  = sp.part_id
+        left join g_material_solder gms  on gm.REEL_NO  = gms.REEL_NO
+        left join sys_part_type spt on sp.part_type = spt.id
+        where gm.REEL_NO  like  CONCAT('%',#{req.reelNo},'%') and spt.code = #{req.partType}
+        <if test="req.statusLimit != null and req.statusLimit.size() > 0">
+            and gms.CURRENT_STATUS in
+            <foreach collection="req.statusLimit" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="queryFMaterialList" parameterType="cn.populartech.popular.mom.dto.materials.solder.MaterialsSearchReq"
+            resultType="cn.populartech.popular.mom.dto.materials.solder.MaterialSearchListResp">
+        select gm.part_id ,gm.REEL_NO as reel_no ,sp.part_no,spt.code as part_type
+        from g_material gm
+        left join sys_part sp on gm.PART_ID  = sp.part_id
+        left join sys_part_type spt on sp.part_type = spt.id
+        where gm.REEL_NO  like  CONCAT('%',#{req.reelNo},'%') and spt.code = #{req.partType}
+        and gm.REEL_NO  not in (select distinct REEL_NO from g_material_solder )
+    </select>
+
+    <select id="queryPartHtList" parameterType="cn.populartech.popular.mom.dto.materials.solder.MaterialsSearchReq"
+        resultType="cn.populartech.popular.mom.dto.materials.solder.MaterialSolderProcessHistoryResp">
+        select t.* from (
+        select gms.REEL_NO as reel_no,gms.PART_ID as part_id ,gms.PDLINE_ID as pdline_id,
+        sp.pdline_name as pdline_name ,gms.CURRENT_STATUS as current_status,
+        gms.CURRENT_DATAETIME as current_datetime ,gms.MEMO  as memo,
+        gms.CURRENT_USERID as current_userid ,su.name as current_username
+        from g_material_solder gms
+        left join sys_pdline sp on gms.PDLINE_ID = sp.pdline_id
+        left join sys_user su on gms.CURRENT_USERID = su.user_id
+        where 1=1
+        <if test="req.partId != null and req.partId != '' ">
+             and gms.PART_ID = #{req.partId}
+        </if>
+        <if test="req.reelNo != null and req.reelNo != '' ">
+            and gms.REEL_NO = #{req.reelNo}
+        </if>
+        union all
+        select gms.REEL_NO as reel_no,gms.PART_ID as part_id ,gms.PDLINE_ID as pdline_id,
+        sp.pdline_name as pdline_name ,gms.CURRENT_STATUS as current_status,
+        gms.CURRENT_DATAETIME as current_datetime ,gms.MEMO  as memo,
+        gms.CURRENT_USERID as current_userid ,su.name as current_username
+        from g_material_solder_ht gms
+        left join sys_pdline sp on gms.PDLINE_ID = sp.pdline_id
+        left join sys_user su on gms.CURRENT_USERID = su.user_id
+        where 1=1
+        <if test="req.partId != null and req.partId != '' ">
+            and gms.PART_ID = #{req.partId}
+        </if>
+        <if test="req.reelNo != null and req.reelNo != '' ">
+            and gms.REEL_NO = #{req.reelNo}
+        </if>
+        ) t order by t.current_datetime desc
+    </select>
+
+    <select id="getFeederInfo" parameterType="cn.populartech.popular.mom.dto.materials.feeder.FeederQueryReq"
+            resultType="cn.populartech.popular.mom.dto.materials.feeder.FeederInfoResp">
+        select a.feeder_id ,a.feeder_no ,a.feeder_desc ,a.feeder_type_id ,b.feeder_type_desc,b.feeder_type,
+        b.max_count ,b.max_days ,a.feeder_status ,a.update_userid ,su.name as update_user_name  ,a.update_time ,
+        a.tenant_id,a.last_maintain_time ,b.max_maintain_count
+        from sys_feeder a
+        left join sys_feeder_type b on a.feeder_type_id  = b.feeder_type_id
+        left join sys_user su on a.update_userid = su.user_id
+        where a.feeder_no in
+        <foreach item="item" index="index" collection="req.feederNo"  open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="getFeederMaintainInfo" parameterType="cn.populartech.popular.mom.dto.materials.feeder.FeederMaintainQueryReq"
+            resultType="cn.populartech.popular.mom.dto.materials.feeder.FeederInfoResp">
+        select a.feeder_id ,a.feeder_no ,a.feeder_desc ,a.feeder_type_id ,b.feeder_type_desc,b.feeder_type,
+        b.max_count ,b.max_days ,a.feeder_status ,a.update_userid ,su.name as update_user_name  ,a.update_time ,
+        a.tenant_id,a.last_maintain_time ,b.max_maintain_count
+        from sys_feeder a
+        left join sys_feeder_type b on a.feeder_type_id  = b.feeder_type_id
+        left join sys_user su on a.update_userid = su.user_id
+        <where>
+            <if test="req.feederNo != null and req.feederNo != ''">
+                and a.feeder_no = #{req.feederNo}
+            </if>
+            <if test="req.feederTypeId != null ">
+                and a.feeder_type_id = #{req.feederTypeId}
+            </if>
+            <if test='req.choiceExceedMaxCount == "Y" '>
+                and a.used_count > b.max_count
+            </if>
+        </where>
+    </select>
+
+    <select id="getMaterialByReelNo" resultType="cn.populartech.popular.mom.dto.materials.solder.MaterialInfoDto">
+        SELECT a.PART_ID, a.DATECODE, a.REEL_NO, b.part_no
+        FROM G_MATERIAL a
+        left join sys_part b on a.PART_ID = b.part_id
+        WHERE a.REEL_NO = #{reelNo}
+    </select>
+
+    <update id="clearPdLine">
+        update g_material_solder set pdline_id = null where reel_no = #{reelNo}
+    </update>
+</mapper>

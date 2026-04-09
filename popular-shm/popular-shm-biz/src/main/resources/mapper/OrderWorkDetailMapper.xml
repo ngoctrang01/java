@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.OrderWorkDetailMapper">
+
+  <resultMap id="orderWorkDetailMap" type="cn.populartech.popular.mom.entity.OrderWorkDetailEntity">
+        <id property="workOrder" column="work_order"/>
+        <id property="shmNo" column="shm_no"/>
+        <id property="sizeId" column="size_id"/>
+        <id property="station" column="station"/>
+        <id property="qty" column="qty"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="modelId" column="model_id"/>
+        <id property="workId" column="work_id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getWorkInfoByWorkId" parameterType="java.lang.Long" resultType="java.util.Map">
+            SELECT
+                  b.shape_id as shapeId,
+                  e.shape_code as shapeCode,
+                  b.color_id as colorId,
+                  col.color_code as colorCode,
+                  b.size_id as sizeId,
+                  b.model_id as modelId,
+                  c.qty as modelNumber,
+                  c.model_no as modelNo,
+                  d.size_code as sizeCode,
+                  e.loss_number as lossNumber,
+                  b.qty
+            FROM
+                  order_work_info a
+                        LEFT JOIN order_work_detail b ON a.work_id = b.work_id
+                        left join model_info c on b.model_id = c.model_id
+                        left join product_size d on b.size_id = d.size_id
+                        left join product_shape e on b.shape_id= e.shape_id
+                        left join product_color col on b.color_id  = b.COLOR_ID
+            WHERE
+                  a.work_id = #{workId}
+            order by sort asc
+      </select>
+
+      <select id="getProductRecipe" resultType="java.util.Map" parameterType="java.util.Map">
+            SELECT
+                  a.shape_id ,
+                  b.SIZE_ID,
+                  b.amount
+            from
+                  product_recipe_info a
+                        LEFT JOIN product_recipe_detail b ON a.recipe_id = b.recipe_id
+            WHERE
+                  a.shape_id = #{paramMap.shapeId}
+              AND b.size_id = #{paramMap.sizeId}
+      </select>
+
+      <select id="getWorkBaseRelation" parameterType="java.lang.Long" resultType="java.util.Map">
+            SELECT
+                  order_id as orderId,
+                  detail_id as detailId,
+                  qty,
+                  work_detail_id as workDetailId,
+                  work_id as workId
+            FROM
+                  order_work_base_relation
+            WHERE
+                  work_id = #{workId} and inside_no = #{insideNo}
+      </select>
+
+      <select id="getWorkDetail" resultType="java.util.Map" parameterType="java.lang.Long">
+            SELECT
+                  work_order AS workOrder,
+                  size_id AS sizeId,
+                  station,
+                  qty,
+                  model_id AS modelId,
+                  work_id AS workId,
+                  outer_layer_no AS outerLayerNo,
+                  inside_no AS insideNo,
+                  detail_id AS detailId,
+                  a.shape_id shapeId,
+                  b.shape_code AS shapeCode,
+                  b.shape_name AS shapeName,
+                  a.color_id AS colorId,
+                  c.color_code AS colorCode,
+                  c.color_name AS colorName
+            FROM
+                  order_work_detail a
+                        LEFT JOIN product_shape b ON a.shape_id = b.shape_id
+                        LEFT JOIN product_color c ON a.color_id = c.color_id
+            where a.work_id = #{workId}
+      </select>
+</mapper>

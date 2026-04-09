@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOrderTypeLinkMvtMapper">
+
+  <resultMap id="wmsOrderTypeLinkMvtMap" type="cn.populartech.popular.warehouse.entity.WmsOrderTypeLinkMvtEntity">
+        <result property="orderTypeId" column="ORDER_TYPE_ID"/>
+        <result property="orderType" column="ORDER_TYPE"/>
+        <result property="orderTypeGroup" column="ORDER_TYPE_GROUP"/>
+        <result property="orderTypeGroupDesc" column="ORDER_TYPE_GROUP_DESC"/>
+        <result property="orderTypeDesc" column="ORDER_TYPE_DESC"/>
+        <result property="mvt" column="MVT"/>
+        <result property="mvtDesc" column="MVT_DESC"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+</mapper>

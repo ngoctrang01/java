@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.OrderBaseEvaMapper">
+
+  <resultMap id="orderBaseEvaMap" type="cn.populartech.popular.mom.entity.OrderBaseEvaEntity">
+        <id property="evaOrderId" column="eva_order_id"/>
+        <id property="customerId" column="customer_id"/>
+        <id property="custArt" column="cust_art"/>
+        <id property="poNo" column="po_no"/>
+        <id property="crd" column="crd"/>
+        <id property="matCode" column="mat_code"/>
+        <id property="colorId" column="color_id"/>
+        <id property="matPantone" column="mat_pantone"/>
+        <id property="supperName" column="supper_name"/>
+        <id property="shmNo" column="shm_no"/>
+        <id property="jhvNo" column="jhv_no"/>
+        <id property="shapeId" column="shape_id"/>
+        <id property="artId" column="art_id"/>
+        <id property="etd" column="etd"/>
+        <id property="poNo2" column="po_no2"/>
+        <id property="purchaseMonetaryUnit" column="purchase_monetary_unit"/>
+        <id property="createDate" column="create_date"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <insert id="batchInsertOrderEvaInfo" parameterType="cn.populartech.popular.mom.entity.OrderBaseEvaEntity">
+            INSERT INTO  order_base_eva  (
+            jhv_no ,shm_no ,shape_id ,color_id ,art_id ,customer_id  , qty  ,
+             order_status  ,  create_by ,create_time ,  dept_id , tenant_id ,
+            cust_art ,  po_no ,  crd , supper_name , custom_po , purchase_monetary_unit ,create_date  , po_no2 ,etd,mat_pantone)
+            VALUES
+            <foreach item="item" index="index" collection="orderEvaInfoList" separator=",">
+                  ( #{item.jhvNo},#{item.shmNo}, #{item.shapeId}, #{item.colorId}, #{item.artId}, #{item.customerId}, #{item.qty},
+                 #{item.orderStatus}, #{item.createBy}, #{item.createTime}, #{item.deptId},  #{item.tenantId},
+                  #{item.custArt},  #{item.poNo},  #{item.crd}, #{item.supperName},  #{item.customPo},  #{item.purchaseMonetaryUnit},  #{item.createDate},
+                  #{item.poNo2}, #{item.etd},#{item.matPantone}
+                  )
+            </foreach>
+      </insert>
+
+      <insert id="batchInserOrderDetailEva" parameterType="cn.populartech.popular.mom.entity.OrderDetailEvaEntity">
+            INSERT INTO  order_detail_eva  ( shm_no ,
+            size_id , qty , part_id , remarks , create_by ,create_time ,dept_id ,tenant_id  , eva_order_id  , unit_id )
+            VALUES
+            <foreach item="item" index="index" collection="detailList" separator=",">
+                  (#{item.shmNo},
+                  #{item.sizeId},  #{item.qty},  #{item.partId}, #{item.remarks}, #{item.createBy},#{item.createTime},#{item.deptId},#{item.tenantId},#{item.evaOrderId},#{item.unitId}
+                  )
+            </foreach>
+      </insert>
+
+      <update id="updateDetailEvaOrderId">
+            UPDATE a
+            SET a.eva_order_id = b.eva_order_id
+                  FROM
+          order_detail_eva a
+          LEFT JOIN order_base_eva b ON a.shm_no = b.shm_no
+            WHERE
+                  a.eva_order_id IS NULL
+      </update>
+
+    <select id="getOrderBaseEvaPage" parameterType="cn.populartech.popular.mom.entity.OrderBaseEvaEntity"
+                resultType="java.util.Map">
+        SELECT
+            a.customer_id AS customerId,
+            cus.customer_name AS customerName,
+            cus.customer_code AS customerCode,
+            a.cust_art AS custArt,
+            a.po_no AS poNo,
+            a.crd ,
+            a.etd,
+            a.mat_code AS matCode,
+            a.color_id AS colorId,
+            col.color_code AS colorCode,
+            col.color_name AS colorName,
+            a.mat_pantone AS matPantone,
+            a.supper_name AS supperName,
+            a.shm_no AS shmNo,
+            a.jhv_no AS jhvNo,
+            a.shape_id AS shapeId,
+            sha.shape_code AS shapeCode,
+            sha.shape_name AS shapeName,
+            a.art_id AS atrId,
+            art.art_code AS artCode,
+            art.art_name AS artName,
+            a.po_no2 AS poNo2,
+            a.purchase_monetary_unit AS purchaseMonetaryUnit,
+            a.CREATE_DATE AS createDate,
+            a.create_time AS createTime,
+            a.create_by AS createBy,
+            a.update_by AS updateBy,
+            a.update_time AS updateTime,
+            a.order_status AS orderStaus,
+            a.eva_order_id AS evaOrderId,
+            a.custom_po AS customPo,
+            a.qty
+        FROM
+            order_base_eva a
+                LEFT JOIN product_color col ON a.color_id = col.color_id
+                LEFT JOIN sys_customer cus ON a.customer_id = cus.customer_id
+                LEFT JOIN product_shape sha ON a.shape_id = sha.shape_id
+                LEFT JOIN product_art art ON a.art_id= art.art_id
+        where
+             1= 1
+        <if test="bean.shmNo != null and bean.shmNo != ''">
+          and  a.shm_no like concat('%', #{bean.shmNo}, '%')
+        </if>
+        <if test="bean.jhvNo != null and bean.jhvNo != ''">
+          and  a.jhv_no like concat('%', #{bean.jhvNo}, '%')
+        </if>
+        <if test="bean.shapeId != null ">
+          and  a.shape_id  =#{bean.shapeId}
+        </if>
+        <if test="bean.colorId != null ">
+          and  a.color_id  =#{bean.colorId}
+        </if>
+        <if test="bean.artId != null ">
+         and   a.art_id  =#{bean.artId}
+        </if>
+        <if test="bean.customerId != null ">
+           and  a.customer_id  =#{bean.customerId}
+        </if>
+        <if test="bean.orderStatus != null  and bean.orderStatus != ''  ">
+            and  a.order_status  =#{bean.orderStatus}
+        </if>
+        order by a.create_time desc
+    </select>
+
+
+</mapper>

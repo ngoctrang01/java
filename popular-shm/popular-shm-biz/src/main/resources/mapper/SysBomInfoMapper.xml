@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysBomInfoMapper">
+
+  <resultMap id="sysBomInfoMap" type="cn.populartech.popular.mom.entity.SysBomInfo">
+                  <id property="bomId" column="BOM_ID"/>
+                        <result property="itemPartId" column="ITEM_PART_ID"/>
+                        <result property="itemGroup" column="ITEM_GROUP"/>
+                        <result property="itemCount" column="ITEM_COUNT"/>
+                        <result property="processId" column="PROCESS_ID"/>
+                        <result property="version" column="VERSION"/>
+                        <result property="location" column="LOCATION"/>
+                        <result property="unit" column="UNIT"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="createTime" column="CREATE_TIME"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+            </resultMap>
+
+	<select id="getSysBomInfoByPage" resultType="java.util.Map" parameterType="java.util.Map">
+				SELECT
+					e.*,
+					d.process_name
+				FROM
+					(
+					SELECT
+						a.bom_id,
+						a.item_part_id,
+						a.item_group,
+						a.item_count,
+						a.process_id,
+						a.version,
+						a.LOCATION,
+						a.UNIT,
+						b.num,
+						c.part_no ,
+						c.part_spec,
+						c.part_desc
+					FROM
+						sys_bom_info a,
+						(
+						SELECT
+							min( ITEM_PART_ID ) AS item_part_id,
+							count( item_group ) AS num,
+							bom_id
+						FROM
+							sys_bom_info
+						GROUP BY
+							item_group,
+							bom_id
+						HAVING
+							bom_id = #{paramMap.bomId}
+
+						) b,
+						sys_part c
+					WHERE
+						a.bom_id = #{paramMap.bomId}
+						AND a.item_part_id = b.item_part_id
+					AND a.item_part_id = c.part_id
+					LIMIT #{paramMap.start},#{paramMap.end}) e left JOIN	sys_process d on e.process_id = d.process_id
+	</select>
+
+	<select id="getSysBomInfoNum" resultType="java.lang.Integer">
+		  SELECT
+count(*)
+FROM
+	sys_bom_info  a  ,
+ ( SELECT min( ITEM_PART_ID ) AS item_part_id, count( item_group ) AS num, bom_id FROM
+ sys_bom_info GROUP BY item_group, bom_id HAVING bom_id =  #{paramMap.bomId}
+) b
+ WHERE
+	a.bom_id = #{paramMap.bomId}
+	and  a.item_part_id = b.item_part_id
+	</select>
+
+	<select id="getBomInfoByGroupId"  resultType="java.util.Map" parameterType="java.util.Map" >
+			SELECT
+				bom_id,
+				item_part_id,
+				item_group,
+				item_count,
+				a.process_id,
+				a.version,
+				LOCATION,
+				b.part_no,
+				b.part_desc,
+				b.part_spec,
+				c.process_name
+				FROM
+					sys_bom_info a
+					LEFT JOIN sys_part b ON a.item_part_id = b.part_id
+					LEFT JOIN sys_process c ON a.process_id = c.process_id
+        		 where
+        		  	bom_id =#{paramMap.bomId}
+        		and
+        			item_group =#{paramMap.itemGroup}
+        		and
+			 		item_part_id !=#{paramMap.itemPartId}
+	</select>
+
+	<select id="getMaxItemGroup" resultType="java.lang.Integer" parameterType="java.lang.Integer">
+			select  ifnull(max(item_group),0) from  sys_bom_info  where bom_id = #{bomId}
+	</select>
+
+	<select id="getBomInfoByItemId" resultType="java.util.Map" parameterType="java.util.Map">
+			SELECT *  FROM sys_bom_info where bom_id = #{paramMap.bomId} and ITEM_PART_ID =#{paramMap.itemPartId}
+	</select>
+
+	<update id="updateBomInfo" parameterType="cn.populartech.popular.mom.entity.SysBomInfo" >
+				UPDATE sys_bom_info SET
+		<if test="sysBomInfo.itemPartId != null and sysBomInfo.itemPartId != ''">
+				 item_part_id =#{sysBomInfo.itemPartId}
+		</if>
+		<if test="sysBomInfo.processId != null and sysBomInfo.processId != ''">
+			,PROCESS_ID =#{sysBomInfo.processId}
+		</if>
+		<if test="sysBomInfo.itemCount != null and sysBomInfo.itemCount != ''">
+				,item_count =#{sysBomInfo.itemCount}
+		</if>
+		<if test="sysBomInfo.version != null and sysBomInfo.version != ''">
+				,version =#{sysBomInfo.version}
+		</if>
+		<if test="sysBomInfo.location != null and sysBomInfo.location != ''">
+				,location = #{sysBomInfo.location}
+		</if>
+		<if test="sysBomInfo.unit != null and sysBomInfo.unit != ''">
+				 ,unit = #{sysBomInfo.unit}
+		</if>
+				WHERE item_part_id = #{sysBomInfo.partId} and BOM_ID = #{sysBomInfo.bomId}
+	</update>
+</mapper>

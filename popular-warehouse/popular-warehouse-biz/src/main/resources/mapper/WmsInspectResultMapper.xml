@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsInspectResultMapper">
+
+  <resultMap id="wmsInspectResultMap" type="cn.populartech.popular.warehouse.entity.WmsInspectResultEntity">
+        <id property="resultId" column="result_id"/>
+        <result property="inspectId" column="inspect_id"/>
+        <result property="itemId" column="item_id"/>
+        <result property="status" column="status"/>
+        <result property="notes" column="notes"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+	    <result property="resultValue" column="result_value"/>
+  </resultMap>
+
+	<select id="getInspectItem" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+			*, h.inspect_id as inspectId, d.unit as itemUnit
+		FROM
+			popularx.sys_part a
+				LEFT JOIN
+			popularx.sys_part_iqc_vendor_rule b ON a.part_id = b.part_id
+				LEFT JOIN
+			popularx.sys_vendor g ON b.vendor_id = g.vendor_id
+				LEFT JOIN
+			popularx.sys_part_iqc_testtype c ON b.recid = c.recid
+				LEFT JOIN
+			popularx.sys_part_iqc_testitem d ON c.item_type_id = d.ITEM_TYPE_ID
+				AND b.recid = d.recid
+				LEFT JOIN
+			popularx.sys_test_item e ON d.item_id = e.ITEM_ID
+				LEFT JOIN
+			popularx.sys_test_item_type f ON e.ITEM_TYPE_ID = f.ITEM_TYPE_ID
+				LEFT JOIN
+			popularx_wms.wms_inspect_result g ON g.ITEM_ID = e.ITEM_ID
+				AND g.inspect_id = #{paramMap.inspectId}
+				LEFT JOIN
+			popularx_wms.wms_inspect h on h.part_id = a.part_id
+				AND h.inspect_id = #{paramMap.inspectId}
+		WHERE
+			f.ITEM_TYPE_ID IS NOT NULL
+		  AND a.part_id = #{paramMap.partNo}
+		  AND e.ENABLED = 'Y'
+		  		order by  f.ITEM_TYPE_CODE  ,e.ITEM_CODE asc
+	</select>
+
+	<select id="getItemNull" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			count(1)
+		FROM
+			popularx.sys_part a
+				LEFT JOIN
+			popularx.sys_part_iqc_vendor_rule b ON a.part_id = b.part_id
+				LEFT JOIN
+			popularx.sys_vendor g ON b.vendor_id = g.vendor_id
+				LEFT JOIN
+			popularx.sys_part_iqc_testtype c ON b.recid = c.recid
+				LEFT JOIN
+			popularx.sys_part_iqc_testitem d ON c.item_type_id = d.ITEM_TYPE_ID
+				AND b.recid = d.recid
+				LEFT JOIN
+			popularx.sys_test_item e ON d.item_id = e.ITEM_ID
+				LEFT JOIN
+			popularx.sys_test_item_type f ON e.ITEM_TYPE_ID = f.ITEM_TYPE_ID
+				LEFT JOIN
+			popularx_wms.wms_inspect_result g ON g.ITEM_ID = e.ITEM_ID
+				AND g.inspect_id = #{paramMap.inspectId}
+				LEFT JOIN
+			popularx_wms.wms_inspect h on h.part_id = a.part_id
+				AND h.inspect_id = #{paramMap.inspectId}
+		WHERE
+			f.ITEM_TYPE_ID IS NOT NULL
+		  AND a.part_id = #{paramMap.partNo}
+		  AND e.ENABLED = 'Y'
+		  and g.result_value is null
+		  and h.status = 0;
+	</select>
+
+
+	<select id="getWmsStockWIP27" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+		T.PART_NO,
+		T.PART_DESC,
+		T.PART_SPEC,
+		T.PART_TYPE,
+		T.TQTY,
+		'KG' AS UNIT,
+		PT.MAX_NUM,
+		PT.MIN_NUM,
+		CASE
+<![CDATA[
+		WHEN T.TQTY > PT.MAX_NUM THEN
+		'超库存'
+		WHEN T.TQTY < PT.MIN_NUM THEN
+		'库存不足' ELSE '库存正常'  ]]>
+		END 'STOCK_STATUS'
+		FROM
+		(
+		SELECT
+		P.PART_NO,
+		P.PART_DESC,
+		P.PART_SPEC,
+		PT.`NAME` AS PART_TYPE,
+		SUM( W.QTY ) AS TQTY
+		FROM
+		POPULARX_WMS.WMS_STOCK W
+		LEFT JOIN POPULARX.SYS_VENDOR V ON W.VENDOR_ID = V.VENDOR_ID
+		LEFT JOIN POPULARX_WMS.WMS_WAREHOUSE H ON W.WAREHOUSE_ID = H.WAREHOUSE_ID
+		LEFT JOIN POPULARX_WMS.WMS_LOCATION L ON W.LOCATION_ID = L.LOCATION_ID
+		LEFT JOIN POPULARX.SYS_PART P ON W.PART_ID = P.PART_ID
+		LEFT JOIN POPULARX.SYS_PART_TYPE PT ON P.PART_TYPE = PT.ID
+		LEFT JOIN POPULARX.SYS_USER U ON W.UPDATE_USERID = U.USER_ID
+		WHERE
+		W.STATUS IN ( 1, 3 )
+		AND H.WAREHOUSE_NO IN ( 'RM01', 'FG01', 'DC01', 'OS01' )
+		GROUP BY
+		P.PART_NO,
+		P.PART_DESC,
+		P.PART_SPEC,
+		PT.`NAME`
+		) T
+		LEFT JOIN POPULARX.SYS_PART PT ON T.PART_NO = PT.PART_NO
+		WHERE
+		PT.MAX_NUM IS NOT NULL
+		AND PT.MIN_NUM IS NOT NULL
+		<![CDATA[	AND ( T.TQTY > PT.MAX_NUM OR T.TQTY < PT.MIN_NUM ) ]]>
+		ORDER BY
+		T.PART_TYPE,
+		T.PART_DESC
+		LIMIT #{paramMap.start},#{paramMap.end}
+	</select>
+
+	<select id="getWmsStockWIP27Count" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+		count(1)
+		FROM
+		(
+		SELECT
+		P.PART_NO,
+		P.PART_DESC,
+		P.PART_SPEC,
+		PT.`NAME` AS PART_TYPE,
+		SUM( W.QTY ) AS TQTY
+		FROM
+		POPULARX_WMS.WMS_STOCK W
+		LEFT JOIN POPULARX.SYS_VENDOR V ON W.VENDOR_ID = V.VENDOR_ID
+		LEFT JOIN POPULARX_WMS.WMS_WAREHOUSE H ON W.WAREHOUSE_ID = H.WAREHOUSE_ID
+		LEFT JOIN POPULARX_WMS.WMS_LOCATION L ON W.LOCATION_ID = L.LOCATION_ID
+		LEFT JOIN POPULARX.SYS_PART P ON W.PART_ID = P.PART_ID
+		LEFT JOIN POPULARX.SYS_PART_TYPE PT ON P.PART_TYPE = PT.ID
+		LEFT JOIN POPULARX.SYS_USER U ON W.UPDATE_USERID = U.USER_ID
+		WHERE
+		W.STATUS IN ( 1, 3 )
+		AND H.WAREHOUSE_NO IN ( 'RM01', 'FG01', 'DC01', 'OS01' )
+		GROUP BY
+		P.PART_NO,
+		P.PART_DESC,
+		P.PART_SPEC,
+		PT.`NAME`
+		) T
+		LEFT JOIN POPULARX.SYS_PART PT ON T.PART_NO = PT.PART_NO
+		WHERE
+		PT.MAX_NUM IS NOT NULL
+		AND PT.MIN_NUM IS NOT NULL
+	<![CDATA[	AND ( T.TQTY > PT.MAX_NUM OR T.TQTY < PT.MIN_NUM ) ]]>
+	</select>
+
+	<select id="getWmsStockLockStatus" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+		PART_DESC,
+		PART_SPEC,
+		PART_TYPE,
+		PART_NO,
+		LOT_NO,
+		SYS_LOT_NO,
+		JDE_NO,
+		SUM( QTY ) AS TQTY,
+		UNIT,
+		PRODUCE_DATE,
+		EFFECTIVE_T,
+		WARNING_T,
+		EXPIRATION_DATE,
+		WAREHOUSE_NAME
+		FROM
+		(
+		SELECT
+		PART_DESC,
+		PART_SPEC,
+		PART_TYPE,
+		PART_NO,
+		LOT_NO,
+		SYS_LOT_NO,
+		JDE_NO,
+		QTY,
+		UNIT,
+		PRODUCE_DATE,
+		EFFECTIVE_S,
+		CASE
+<![CDATA[
+		WHEN CAST( EFFECTIVE_S AS SIGNED )< 1 THEN
+		'过期' ELSE '正常'
+		END 'EFFECTIVE_T',
+		WARNING_S,
+		CASE
+
+		WHEN WARNING_S < 1 THEN
+		'预警' ELSE '正常'
+		END 'WARNING_T',
+		EXPIRATION_DATE,
+		EFFECTIVE_DATE,
+		DATECODE,
+		SEND_DATE,
+		SERIAL_NUMBER,
+		WAREHOUSE_NAME,
+		WAREHOUSE_NO,
+		LOCATION_NAME,
+		LOCATION_NO,
+		INSTOCK_TIME,
+		TSTATUS
+		FROM
+		(
+		SELECT
+		P.PART_DESC,
+		P.PART_SPEC,
+		PT.`NAME` AS PART_TYPE,
+		P.PART_NO,
+		W.LOT_NO,
+		W.SYS_LOT_NO,
+		W.JDE_NO,
+		W.QTY,
+		'KG' AS UNIT,
+		W.PRODUCE_DATE,
+		DATEDIFF(
+		DATE_ADD( CAST( W.PRODUCE_DATE AS DATETIME ), INTERVAL P.EFFECTIVE_DATE DAY ),
+		NOW()) AS EFFECTIVE_S,
+		DATEDIFF(
+		DATE_ADD( CAST( W.PRODUCE_DATE AS DATETIME ), INTERVAL P.WARNING_DATE DAY ),
+		NOW()) AS WARNING_S,
+		DATE_ADD( CAST( W.PRODUCE_DATE AS DATETIME ), INTERVAL P.EFFECTIVE_DATE DAY ) AS EXPIRATION_DATE,
+		P.EFFECTIVE_DATE,
+		W.DATECODE,
+		W.SEND_DATE,
+		W.SERIAL_NUMBER,
+		H.WAREHOUSE_NAME,
+		H.WAREHOUSE_NO,
+		L.LOCATION_NAME,
+		L.LOCATION_NO,
+		W.INSTOCK_TIME,
+		CASE
+		W.STATUS
+		WHEN '0' THEN
+		'待检'
+		WHEN '1' THEN
+		'在库'
+		WHEN '2' THEN
+		'出库'
+		WHEN '3' THEN
+		'盘点' ELSE '其他'
+		END 'TSTATUS',
+		U.NAME AS UNAME,
+		W.UPDATE_USERID,
+		U.USER_ID,
+		W.UPDATE_TIME,
+		W.REMARK,
+		CASE
+		W.LEVEL
+		WHEN '1' THEN
+		'A '
+		WHEN '2' THEN
+		'B'
+		WHEN '3' THEN
+		'C' ELSE ''
+		END 'TLEVEL'
+		FROM
+		POPULARX_WMS.WMS_STOCK W
+		LEFT JOIN POPULARX_WMS.WMS_WAREHOUSE H ON W.WAREHOUSE_ID = H.WAREHOUSE_ID
+		LEFT JOIN POPULARX_WMS.WMS_LOCATION L ON W.LOCATION_ID = L.LOCATION_ID
+		LEFT JOIN POPULARX.SYS_PART P ON W.PART_ID = P.PART_ID
+		LEFT JOIN POPULARX.SYS_PART_TYPE PT ON P.PART_TYPE = PT.ID
+		LEFT JOIN POPULARX.SYS_USER U ON W.UPDATE_USERID = U.USER_ID
+		WHERE
+		P.EFFECTIVE_DATE <> 0
+		AND P.WARNING_DATE <> 0
+		AND H.WAREHOUSE_NO IN ( 'RM01', 'FG01', 'DC01', 'OS01' )
+		AND W.STATUS IN ( 1, 3 )
+		ORDER BY
+		P.PART_DESC,
+		P.PART_TYPE DESC
+		) T
+		WHERE
+		EFFECTIVE_S < 1
+		OR WARNING_S < 1
+		) T2
+		GROUP BY
+		PART_DESC,
+		PART_SPEC,
+		PART_TYPE,
+		PART_NO,
+		LOT_NO,
+		SYS_LOT_NO,
+		JDE_NO,
+		UNIT,
+		PRODUCE_DATE,
+		EFFECTIVE_T,
+		WARNING_T,
+		EXPIRATION_DATE,
+		WAREHOUSE_NAME
+		]]>
+			LIMIT #{paramMap.start},#{paramMap.end}
+	</select>
+
+	<select id="getWmsStockLockStatusCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+	select  count(1) from (
+		SELECT
+		1
+		FROM
+		(
+		SELECT
+		PART_DESC,
+		PART_SPEC,
+		PART_TYPE,
+		PART_NO,
+		LOT_NO,
+		SYS_LOT_NO,
+		JDE_NO,
+		QTY,
+		UNIT,
+		PRODUCE_DATE,
+		EFFECTIVE_S,
+		CASE
+<![CDATA[
+		WHEN CAST( EFFECTIVE_S AS SIGNED )< 1 THEN
+		'过期' ELSE '正常'
+		END 'EFFECTIVE_T',
+		WARNING_S,
+		CASE
+
+		WHEN WARNING_S < 1 THEN
+		'预警' ELSE '正常'
+		END 'WARNING_T',
+		EXPIRATION_DATE,
+		EFFECTIVE_DATE,
+		DATECODE,
+		SEND_DATE,
+		SERIAL_NUMBER,
+		WAREHOUSE_NAME,
+		WAREHOUSE_NO,
+		LOCATION_NAME,
+		LOCATION_NO,
+		INSTOCK_TIME,
+		TSTATUS
+		FROM
+		(
+		SELECT
+		P.PART_DESC,
+		P.PART_SPEC,
+		PT.`NAME` AS PART_TYPE,
+		P.PART_NO,
+		W.LOT_NO,
+		W.SYS_LOT_NO,
+		W.JDE_NO,
+		W.QTY,
+		'KG' AS UNIT,
+		W.PRODUCE_DATE,
+		DATEDIFF(
+		DATE_ADD( CAST( W.PRODUCE_DATE AS DATETIME ), INTERVAL P.EFFECTIVE_DATE DAY ),
+		NOW()) AS EFFECTIVE_S,
+		DATEDIFF(
+		DATE_ADD( CAST( W.PRODUCE_DATE AS DATETIME ), INTERVAL P.WARNING_DATE DAY ),
+		NOW()) AS WARNING_S,
+		DATE_ADD( CAST( W.PRODUCE_DATE AS DATETIME ), INTERVAL P.EFFECTIVE_DATE DAY ) AS EXPIRATION_DATE,
+		P.EFFECTIVE_DATE,
+		W.DATECODE,
+		W.SEND_DATE,
+		W.SERIAL_NUMBER,
+		H.WAREHOUSE_NAME,
+		H.WAREHOUSE_NO,
+		L.LOCATION_NAME,
+		L.LOCATION_NO,
+		W.INSTOCK_TIME,
+		CASE
+		W.STATUS
+		WHEN '0' THEN
+		'待检'
+		WHEN '1' THEN
+		'在库'
+		WHEN '2' THEN
+		'出库'
+		WHEN '3' THEN
+		'盘点' ELSE '其他'
+		END 'TSTATUS',
+		U.NAME AS UNAME,
+		W.UPDATE_USERID,
+		U.USER_ID,
+		W.UPDATE_TIME,
+		W.REMARK,
+		CASE
+		W.LEVEL
+		WHEN '1' THEN
+		'A '
+		WHEN '2' THEN
+		'B'
+		WHEN '3' THEN
+		'C' ELSE ''
+		END 'TLEVEL'
+		FROM
+		POPULARX_WMS.WMS_STOCK W
+		LEFT JOIN POPULARX_WMS.WMS_WAREHOUSE H ON W.WAREHOUSE_ID = H.WAREHOUSE_ID
+		LEFT JOIN POPULARX_WMS.WMS_LOCATION L ON W.LOCATION_ID = L.LOCATION_ID
+		LEFT JOIN POPULARX.SYS_PART P ON W.PART_ID = P.PART_ID
+		LEFT JOIN POPULARX.SYS_PART_TYPE PT ON P.PART_TYPE = PT.ID
+		LEFT JOIN POPULARX.SYS_USER U ON W.UPDATE_USERID = U.USER_ID
+		WHERE
+		P.EFFECTIVE_DATE <> 0
+		AND P.WARNING_DATE <> 0
+		AND H.WAREHOUSE_NO IN ( 'RM01', 'FG01', 'DC01', 'OS01' )
+		AND W.STATUS IN ( 1, 3 )
+		ORDER BY
+		P.PART_DESC,
+		P.PART_TYPE DESC
+		) T
+		WHERE
+		EFFECTIVE_S < 1
+		OR WARNING_S < 1
+		) T2
+		GROUP BY
+		PART_DESC,
+		PART_SPEC,
+		PART_TYPE,
+		PART_NO,
+		LOT_NO,
+		SYS_LOT_NO,
+		JDE_NO,
+		UNIT,
+		PRODUCE_DATE,
+		EFFECTIVE_T,
+		WARNING_T,
+		EXPIRATION_DATE,
+		WAREHOUSE_NAME
+		]]>
+		) m
+	</select>
+</mapper>

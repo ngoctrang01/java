@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOrderOutMapper">
+
+
+	<select id="selectAll" resultType="java.util.Map">
+		select o_id as outId,out_order_no as outOrderNo from wms_order_out
+	</select>
+
+	<select id="getOnthatDayCount" resultType="java.lang.Long">
+		SELECT COUNT(*) FROM wms_order_input WHERE FORMAT(create_time, 'yyyy-MM-dd')=FORMAT(GETDATE(), 'yyyy-MM-dd')
+	</select>
+</mapper>

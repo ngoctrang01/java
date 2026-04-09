@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysMacInfoMapper">
+
+  <resultMap id="sysMacInfoMap" type="cn.populartech.popular.mom.entity.SysMacInfoEntity">
+        <id property="id" column="id"/>
+        <id property="serialNumber" column="SERIAL_NUMBER"/>
+        <id property="cmei" column="CMEI"/>
+        <id property="mac" column="MAC"/>
+        <id property="stbid" column="STBID"/>
+        <id property="createUser" column="create_user"/>
+        <id property="updateUser" column="update_user"/>
+        <id property="useFlag" column="use_flag"/>
+        <id property="createTime" column="create_time"/>
+	  <id property="updateTime" column="update_time"/>
+	  <id property="descrition" column="descrition"/>
+	  <id property="zsn" column="zsn"/>
+	  <id property="fsn" column="fsn"/>
+	  <id property="pn" column="pn"/>
+        <id property="tenantId" column="tenant_id"/>
+	  <id property="machinePn" column="machine_pn"/>
+	  <id property="partPn" column="part_pn"/>
+	  <id property="mac2" column="MAC2"/>
+  </resultMap>
+
+	<insert id="insertMacInfos" parameterType="cn.populartech.popular.mom.entity.SysMacInfoEntity">
+		INSERT INTO sys_mac_info (
+		`SERIAL_NUMBER`,
+		`CMEI`,
+		`MAC`,
+		`MAC2`,
+		`STBID`,
+		`create_user`,
+		`create_time`,
+		`use_flag`,
+		`descrition`,
+		`zsn`,
+		`fsn`,
+		`pn`,
+		`machine_pn`,
+		`part_pn`,
+		`TENANT_ID`
+		)
+		values
+		<foreach item="item" index="index" collection="insertList" separator=",">
+			(  #{item.serialNumber},
+			#{item.cmei},
+			#{item.mac},
+			#{item.mac2},
+			#{item.stbid},
+			#{item.createUser},
+			#{item.createTime},
+			#{item.useFlag},
+			#{item.descrition},
+			#{item.zsn},
+			#{item.fsn},
+			#{item.pn},
+			#{item.machinePn},
+			#{item.partPn},
+			#{item.tenantId})
+		</foreach>
+	</insert>
+
+	<select id="getSysMacInfo" parameterType="java.util.Map" resultType="java.util.Map">
+				select * from sys_mac_info
+						where 1= 1
+		<if test="bean.sn != null and bean.sn != ''">
+			and SERIAL_NUMBER =#{bean.sn}
+		</if>
+
+		<if test="bean.cmei != null and bean.cmei != ''">
+			and	CMEI =#{bean.cmei}
+		</if>
+
+		<if test="bean.mac != null and bean.mac != ''">
+			and	MAC =#{bean.mac}
+		</if>
+		<if test="bean.stbid != null and bean.stbid != ''">
+			and	STBID =#{bean.stbid}
+		</if>
+		<if test="bean.zsn != null and bean.zsn != ''">
+			and	zsn =#{bean.zsn}
+		</if>
+		<if test="bean.pn != null and bean.pn != ''">
+			and	pn =#{bean.pn}
+		</if>
+		<if test="bean.machinePn != null and bean.machinePn != ''">
+			and	machine_pn =#{bean.machinePn}
+		</if>
+		<if test="bean.partPn != null and bean.partPn != ''">
+			and	part_pn =#{bean.partPn}
+		</if>
+
+	</select>
+
+
+	<select id="getSysMacInfoPage" parameterType="cn.populartech.popular.mom.dto.SysMacInfoDto" resultType="java.util.Map" >
+			SELECT
+				  a.id,
+				  a.SERIAL_NUMBER AS serialNumber,
+				  a.CMEI AS cmei,
+				  a.MAC AS mac,
+				  a.STBID AS stbid,
+				  a.descrition AS descrition,
+				  a.zsn AS zsn,
+				  a.fsn AS fsn,
+				  a.PN AS pn,
+				  a.machine_pn AS machinePn,
+				  a.part_pn AS partPn,
+				  a.MAC2 AS mac2
+				FROM
+				  sys_mac_info a
+				  LEFT JOIN g_sn_status b ON a.fsn = b.SERIAL_NUMBER
+				WHERE
+				 1 =1
+		<if test="bean.workOrder != null and bean.workOrder != ''  ">
+				and  b.WORK_ORDER = #{bean.workOrder}
+		</if>
+		<if test="bean.serialNumber != null and bean.serialNumber != ''  ">
+			and a.SERIAL_NUMBER  LIKE CONCAT('%',#{bean.serialNumber},'%')
+		</if>
+
+		<if test="bean.fsn != null and bean.fsn != ''  ">
+			and a.fsn  LIKE CONCAT('%',#{bean.fsn},'%')
+		</if>
+
+		<if test="bean.stbid != null and bean.stbid != ''  ">
+			and a.stbid  LIKE CONCAT('%',#{bean.stbid},'%')
+		</if>
+
+		<if test="bean.zsn != null and bean.zsn != ''  ">
+			and a.zsn  LIKE CONCAT('%',#{bean.zsn},'%')
+		</if>
+
+		<if test="bean.pn != null and bean.pn != ''  ">
+			and a.pn  LIKE CONCAT('%',#{bean.pn},'%')
+		</if>
+
+
+
+	</select>
+</mapper>

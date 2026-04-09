@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysPartAttrMapper">
+
+  <resultMap id="sysPartAttrMap" type="cn.populartech.popular.mom.entity.SysPartAttrEntity">
+        <id property="id" column="id"/>
+        <id property="partId" column="part_id"/>
+        <id property="attrId" column="attr_id"/>
+        <id property="attrValue" column="attr_value"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+	<delete id="deletePartAttrByPartId" parameterType="java.lang.Long">
+		delete from sys_part_attr where part_id = #{partId}
+	</delete>
+
+	<select id="getPartAttrByPartId" parameterType="java.lang.Long">
+			SELECT
+					a.attr_id AS attrId,
+					a.attr_value AS value,
+					b.attribute_name AS attrName
+				FROM
+					sys_part_attr a
+					LEFT JOIN sys_attribute_info b ON a.attr_id = b.id
+						where a.part_id = #{partId}
+	</select>
+</mapper>

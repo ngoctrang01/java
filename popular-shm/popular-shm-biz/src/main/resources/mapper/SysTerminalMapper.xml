@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysTerminalMapper">
+
+  <resultMap id="sysTerminalMap" type="cn.populartech.popular.mom.entity.SysTerminal">
+                  <id property="controlId" column="CONTROL_ID"/>
+                        <result property="terminalId" column="TERMINAL_ID"/>
+                        <result property="terminalName" column="TERMINAL_NAME"/>
+                        <result property="pdlineId" column="PDLINE_ID"/>
+                        <result property="processId" column="PROCESS_ID"/>
+                        <result property="stageId" column="STAGE_ID"/>
+                        <result property="enabled" column="ENABLED"/>
+                        <result property="tgsControl" column="TGS_CONTROL"/>
+                        <result property="machineLink" column="MACHINE_LINK"/>
+                        <result property="machineId" column="MACHINE_ID"/>
+                        <result property="smtSideType" column="SMT_SIDE_TYPE"/>
+                        <result property="createTime" column="CREATE_TIME"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+	  					<result property="terminalTime" column="TERMINAL_TIME"/>
+            </resultMap>
+
+			<select id="getTerminalByPdlineId" resultType="java.util.Map">
+				 	select *  from  sys_terminal where pdline_id = #{paramMap.pdlineId}
+			</select>
+</mapper>

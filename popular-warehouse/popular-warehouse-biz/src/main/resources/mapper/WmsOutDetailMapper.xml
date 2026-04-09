@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOutDetailMapper">
+
+	<select id="getPage" resultType="cn.populartech.popular.warehouse.dto.WmsOutDetailPageResp">
+		SELECT
+			wod.*,pc.color_name,ps.shape_name,psi.size_code,pa.art_name
+		FROM
+			wms_out_detail wod
+				LEFT JOIN popular_shm.dbo.product_color pc ON wod.color_id= pc.color_id
+				LEFT JOIN popular_shm.dbo.product_shape ps ON wod.shape_id= ps.shape_id
+				LEFT JOIN popular_shm.dbo.product_size psi ON wod.size_id= psi.size_id
+				LEFT JOIN popular_shm.dbo.product_art pa ON wod.art_id= pa.art_id
+		where wod.tenant_id=#{req.tenantId} and wod.out_id=#{req.outId}
+		<if test="req.shape != null and req.shape != ''">
+			and ps.shape_name like CONCAT('%', #{req.shape}, '%')
+		</if>
+		<if test="req.color != null and req.color != ''">
+			and pc.color_name like CONCAT('%', #{req.color}, '%')
+		</if>
+		<if test="req.sizeCode != null and req.sizeCode != ''">
+			and psi.size_code like CONCAT('%', #{req.sizeCode}, '%')
+		</if>
+		<if test="req.status != null and req.status != ''">
+			and wod.status = #{req.status}
+		</if>
+		<if test="req.enabled != null and req.enabled != ''">
+			and wod.enabled = #{req.enabled}
+		</if>
+		order by wod.create_time desc
+	</select>
+	<select id="getDetailByInputId" resultType="cn.populartech.popular.warehouse.dto.WmsOutDetailPageResp">
+		SELECT
+			wod.*,pc.color_name,ps.shape_name,psi.size_code,pa.art_name,pc.color_code,ps.shape_code,pa.art_code
+		FROM
+			wms_out_detail wod
+				LEFT JOIN popular_shm.dbo.product_color pc ON wod.color_id= pc.color_id
+				LEFT JOIN popular_shm.dbo.product_shape ps ON wod.shape_id= ps.shape_id
+				LEFT JOIN popular_shm.dbo.product_size psi ON wod.size_id= psi.size_id
+				LEFT JOIN popular_shm.dbo.product_art pa ON wod.art_id= pa.art_id
+		where  wod.out_id=#{outId}
+	</select>
+</mapper>

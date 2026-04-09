@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysPartMapper">
+
+  <resultMap id="sysPartMap" type="cn.populartech.popular.mom.entity.SysPart">
+                  <id property="partId" column="part_id"/>
+                        <result property="partNo" column="part_no"/>
+                        <result property="partType" column="part_type"/>
+                        <result property="partSpec" column="part_spec"/>
+                        <result property="partDesc" column="part_desc"/>
+                        <result property="enabled" column="enabled"/>
+                        <result property="version" column="version"/>
+                        <result property="custPartNo" column="cust_part_no"/>
+                        <result property="vendorPartNo" column="vendor_part_no"/>
+                        <result property="modelId" column="model_id"/>
+						  <result property="routeId" column="route_id"/>
+						  <result property="groupId" column="group_id"/>
+						  <result property="samplingId" column="sampling_id"/>
+                        <result property="burninTime" column="burnin_time"/>
+                        <result property="updataDate" column="updata_date"/>
+                        <result property="updateUserid" column="update_userid"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="createBy" column="create_by"/>
+	  					<result property="deptId" column="dept_id"/>
+	  					<result property="effectiveDate" column="effective_date"/>
+	  <result property="warningDate" column="warning_date"/>
+					   <result property="minNum" column="min_num"/>
+					   <result property="maxNum" column="max_num"/>
+					   <result property="unit" column="unit"/>
+	  <result property="ruleId" column="rule_id"/>
+	  <result property="templateId" column="template_id"/>
+	  <result property="pksId" column="pks_id"/>
+            </resultMap>
+
+			<select id="getAllPartByPage" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+				a.part_id AS partId,
+				a.part_no AS partNo,
+				f.name AS partType,
+				a.part_spec AS partSpec,
+				a.part_desc AS partDesc,
+				a.min_num as minNum,
+				a.max_num as maxNum,
+				a.unit_id as  unitId ,
+				a.route_id AS routeId,
+				a.group_id AS groupId,
+				a.sampling_id AS samplingId,
+				a.enabled AS enabled,
+				a.version AS version,
+				e.model_name,
+				a.cust_part_no AS custPartNo,
+				a.vendor_part_no AS vendorPartNo,
+				a.model_id AS modelId,
+				a.burnin_time AS burninTime,
+				a.dept_id,
+				c.group_name,
+				d.route_name,
+				effective_date AS effectiveDate,
+				warning_date AS warningDate,
+				c.GROUP_NAME AS ruleName,
+				h.GROUP_NAME AS templateName,
+				art.art_code as artCode,
+				size.size_code as sizeCode,
+				col.color_code as colorCode,
+				sha.shape_code as shapeCode,
+				un.unit_code as unitCode
+				FROM
+				sys_part a
+				LEFT JOIN sys_rule_group c ON a.rule_id = c.GROUP_ID
+				LEFT JOIN sys_route d ON a.route_id = d.ROUTE_ID
+				LEFT JOIN sys_model e on a.model_id =e.model_id
+				left join sys_part_type  f on a.part_type = f.part_type_id
+				left join sys_template_group h on a.template_id = h.GROUP_ID
+				left join product_art art on  a.art_id = art.art_id
+				left join product_size size on a.size_id = size.size_id
+				left join product_color col on a.color_id = col.color_id
+				left join product_shape sha on a.shape_id = sha.shape_id
+				left join sys_unit un on a.unit_id = un.unit_id
+				WHERE
+			a.tenant_id = #{paramMap.tenantId}
+			<if test="paramMap.partNo != null and paramMap.partNo != ''  ">
+				and	a.part_no LIKE CONCAT('%',#{paramMap.partNo},'%')
+			</if>
+			<if test="paramMap.partType != null and paramMap.partType != ''  ">
+				AND a.part_type  =#{paramMap.partType}
+			</if>
+
+				<if test="paramMap.partDesc != null and paramMap.partDesc != ''  ">
+					AND a.part_desc LIKE CONCAT('%',#{paramMap.partDesc},'%')
+				</if>
+			<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+				AND a.enabled = #{paramMap.enabled}
+			</if>
+				<if test="paramMap.modelId != null   ">
+					AND a.model_id = #{paramMap.modelId}
+				</if>
+				order by  updata_date desc
+		</select>
+
+	<select id="getPartCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			count(*)
+		FROM
+		sys_part a
+		WHERE
+		a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.partNo != null and paramMap.partNo != ''  ">
+			and	a.part_no LIKE CONCAT('%',#{paramMap.partNo},'%')
+		</if>
+		<if test="paramMap.partType != null and paramMap.partType != ''  ">
+			AND a.part_type LIKE CONCAT('%',#{paramMap.partType},'%')
+		</if>
+		<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+			AND a.enabled = #{paramMap.enabled}
+		</if>
+	</select>
+
+	<insert id="insertSysParts" parameterType="cn.populartech.popular.mom.entity.SysPart">
+		INSERT INTO sys_part (
+		`part_no`,
+		`part_spec`,
+		`part_desc`,
+		 `TENANT_ID`
+		)
+		values
+
+	</insert>
+</mapper>

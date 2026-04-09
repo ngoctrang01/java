@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsDocumentDetailMapper">
+
+  <resultMap id="wmsDocumentDetailMap" type="cn.populartech.popular.warehouse.entity.WmsDocumentDetailEntity">
+        <id property="id" column="id"/>
+        <id property="documentId" column="document_id"/>
+        <id property="partId" column="part_id"/>
+        <id property="number" column="number"/>
+        <id property="unit" column="unit"/>
+        <id property="notes" column="notes"/>
+        <id property="createId" column="create_id"/>
+        <id property="updateId" column="update_id"/>
+        <id property="updateTime" column="update_time"/>
+	  <id property="channelCode" column="channel_code"/>
+	  <id property="freeItem5" column="free_Item5"/>
+	  <id property="freeItem6" column="free_Item6"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+	<select id="getWmsDocumentDetailPage" resultType="java.util.Map">
+		SELECT
+		a.id,
+		a.document_id as documentId,
+		a.part_id as partId ,
+		a.number,
+		a.unit,
+		a.notes,
+		a.free_Item5 as freeItem5 ,
+		a.free_Item6 as freeItem6,
+		b.document_no as documentNo,
+		c.part_desc as partName,
+		c.part_no as partNo,
+		(select sum(qty) from wms_stock where part_id = a.part_id and order_no = a.document_id and WAREHOUSE_ID =a.channel_code) as qty,
+		(select IFNULL( sum(stock.qty),0) from wms_out_stock ou , wms_stock stock where ou.serial_number =stock.reel_no and ou.order_id = a.document_id and ou.status =2 and ou.part_id = a.part_id and stock.WAREHOUSE_ID =a.channel_code) as outqty,
+		e.WAREHOUSE_NAME  as channelName,
+		a.channel_code as channelCode
+		FROM
+		wms_document_detail a
+		LEFT JOIN wms_document_info b ON a.document_id = b.id
+		LEFT JOIN popularx.sys_part c ON a.part_id = c.part_id
+		left join wms_warehouse e on a.channel_code =e.WAREHOUSE_ID
+			where
+		1=1
+			<if test="req.documentId != null and req.documentId != 0">
+				and a.document_id =#{req.documentId}
+			</if>
+			and  a.tenant_id = #{req.tenantId}
+	</select>
+</mapper>

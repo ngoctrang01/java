@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.StageProcessInfoMapper">
+
+  <resultMap id="stageProcessInfoMap" type="cn.populartech.popular.mom.entity.StageProcessInfoEntity">
+        <id property="stageId" column="stage_id"/>
+        <id property="processId" column="process_id"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="id" column="id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getStageProcessInfoPage" parameterType="cn.populartech.popular.mom.entity.StageProcessInfoEntity"
+       resultType="java.util.Map">
+          SELECT
+          a.id,
+          b.process_id AS processId,
+          b.process_name AS processName,
+          b.process_code AS processCode,
+          b.process_desc AS processDesc,
+          a.stage_id AS stageId,
+          a.create_by as createBy,
+          a.create_time as createTime,
+          a.update_by as updateBy,
+          a.update_time as updateTime,
+          c.stage_name AS stageName,
+          c.stage_code as stageCode,
+          a.machine_id as machineId
+          FROM
+          stage_process_info a
+          LEFT JOIN sys_process b ON a.process_id = b.process_id
+          LEFT JOIN sys_stage c ON a.stage_id = c.stage_id
+          where 1=1  and  a.tenant_id = #{bean.tenantId}
+            <if test="bean.stageId != null and bean.stageId != 0  ">
+                and  a.stage_id = #{bean.stageId}
+            </if>
+
+            <if test="bean.processId != null and bean.processId != 0  ">
+               and   a.process_id =#{bean.processId}
+            </if>
+            order by a.create_time desc
+
+      </select>
+</mapper>

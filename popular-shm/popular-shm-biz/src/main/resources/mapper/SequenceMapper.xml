@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SequenceMapper">
+
+  <resultMap id="sequenceMap" type="cn.populartech.popular.mom.entity.SequenceEntity">
+        <id property="name" column="name"/>
+        <result property="currentValue" column="current_value"/>
+        <result property="incrementVal" column="increment_val"/>
+        <result property="partId" column="part_id"/>
+        <result property="sequencecol" column="sequencecol"/>
+        <result property="ruleGroupId" column="rule_group_id"/>
+        <result property="ruleId" column="rule_id"/>
+  </resultMap>
+
+
+	<select id="getSequence" parameterType="java.lang.String" resultType="java.util.Map">
+        select current_value,increment_val  from  sequence where name = #{seqName}
+	</select>
+
+    <update id="updateSequence"  parameterType="java.util.Map">
+        update sequence set current_value =#{map.seq}  where name = #{map.seqName}
+    </update>
+</mapper>

@@ -1,0 +1,9 @@
+cn.populartech.popular.common.data.cache.RedisTemplateConfiguration
+cn.populartech.popular.common.data.cache.RedisMessageConfiguration
+cn.populartech.popular.common.data.cache.RedisCacheManagerConfiguration
+cn.populartech.popular.common.data.cache.RedisCacheAutoConfiguration
+cn.populartech.popular.common.data.tenant.PopularTenantConfigProperties
+cn.populartech.popular.common.data.tenant.TenantContextHolderFilter
+cn.populartech.popular.common.data.tenant.PopularTenantConfiguration
+cn.populartech.popular.common.data.mybatis.MybatisPlusConfiguration
+cn.populartech.popular.common.data.resolver.TenantKeyStrResolver

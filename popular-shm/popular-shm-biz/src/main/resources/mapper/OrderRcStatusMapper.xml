@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.OrderRcStatusMapper">
+
+  <resultMap id="orderRcStatusMap" type="cn.populartech.popular.mom.entity.OrderRcStatusEntity">
+        <id property="workNo" column="work_no"/>
+        <id property="partId" column="part_id"/>
+        <id property="routeId" column="route_id"/>
+        <id property="pdlineId" column="pdline_id"/>
+        <id property="stageId" column="stage_id"/>
+        <id property="processId" column="process_id"/>
+        <id property="termianlId" column="termianl_id"/>
+        <id property="status" column="status"/>
+        <id property="bomId" column="bom_id"/>
+        <id property="shNo" column="sh_no"/>
+        <id property="colorId" column="color_id"/>
+        <id property="artId" column="art_id"/>
+        <id property="sizeId" column="size_id"/>
+        <id property="okQty" column="ok_qty"/>
+        <id property="ngQty" column="ng_qty"/>
+        <id property="unit" column="unit"/>
+        <id property="shapeId" column="shape_id"/>
+        <id property="deptIt" column="dept_it"/>
+        <id property="serialNumber" column="serial_number"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getOrderRcStatusPage" parameterType="cn.populartech.popular.mom.entity.OrderRcStatusEntity"
+              resultType="java.util.Map">
+            SELECT
+                  a.work_order AS workOrder,
+                  a.size_id AS sizeId,
+                  b.size_code AS sizeCode,
+                  a.color_id AS colorId,
+                  c.color_code AS colorCode,
+                  c.color_name AS colorName,
+                  a.shape_id AS shapeId,
+                  d.shape_code AS shapeCode,
+                  d.shape_name AS shapeName,
+                  a.package_qty AS packageQty,
+                  a.code_type AS codeType,
+                  a.status,
+                  a.serial_number as serialNumber
+            FROM
+                  order_rc_status a
+                        LEFT JOIN product_size b ON a.size_id = b.size_id
+                        LEFT JOIN product_color c ON a.color_id = c.color_id
+                        LEFT JOIN product_shape d ON a.shape_id = d.shape_id
+            where  1=1
+          <if test="bean.workOrder != null and bean.workOrder != ''">
+             and   a.work_order = #{bean.workOrder}
+          </if>
+          <if test="bean.effectiveDate != null and bean.effectiveDate != ''">
+             and a.effective_Date = #{bean.effectiveDate}
+          </if>
+          <if test="bean.machineId != null">
+            and  a.machine_id = #{bean.machineId}
+          </if>
+          <if test="bean.shiftId != null ">
+             and a.shift_id = #{bean.shiftId}
+          </if>
+            <if test="bean.codeType != null and bean.codeType != ''">
+                and a.code_type =#{bean.codeType}
+            </if>
+            order by a.create_time desc
+      </select>
+
+      <update id="updateRcStatus" parameterType="java.util.Map">
+            update order_Rc_status set status = #{status} where
+                serial_number in
+            <foreach collection="list" index="index" item="item"
+                     separator="," open="(" close=")">
+                  #{item.serialNumber}
+            </foreach>
+      </update>
+
+      <select id="getWmsInputOrderByWorkOrder" parameterType="java.lang.String"
+                  resultType="java.util.Map">
+            select  * from  popular_wms.dbo.wms_order_input where work_order = #{workOder}
+      </select>
+
+      <select id="getWmsInputDetailById" parameterType="java.lang.Long"
+              resultType="java.util.Map" >
+            select *  from popular_wms.dbo.wms_input_detail where input_id =#{inputId}
+      </select>
+
+      <insert id="insertInputOrder" parameterType="cn.populartech.popular.mom.dto.WmsOrderInputDto"
+              useGeneratedKeys="true" keyProperty="inputId">
+            insert into popular_wms.dbo.wms_order_input
+                (input_order_no,work_order,enabled,status,create_by,create_time,dept_id,tenant_id)
+            values (#{bean.inputOrderNo},#{bean.workOrder},#{bean.enabled},
+                    #{bean.status},#{bean.createBy},#{bean.createTime},#{bean.deptId},#{bean.tenantId})
+      </insert>
+
+    <insert id="insertOrderDetail" parameterType="cn.populartech.popular.mom.dto.WmsInputDetailDto">
+        insert into popular_wms.dbo.wms_input_detail
+            (input_order_no,shape_id,color_id,size_id,input_qty,create_by,
+                create_time,dept_id,tenant_id ,input_id,enabled,status)
+        values (#{bean.inputOrderNo},#{bean.shapeId},#{bean.colorId},#{bean.sizeId},#{bean.inputQty},#{bean.createBy},
+                #{bean.createTime},#{bean.deptId},#{bean.tenantId},#{bean.inputId},#{bean.enabled},#{bean.status})
+
+    </insert>
+
+    <update id="updateOrderWorkInfoStatus" >
+            update order_work_info set work_status = #{status} where work_id = #{workId}
+    </update>
+</mapper>

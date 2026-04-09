@@ -1,0 +1,7 @@
+cn.populartech.popular.common.core.config.AsyncConfiguration
+cn.populartech.popular.common.core.config.JacksonConfiguration
+cn.populartech.popular.common.core.config.MessageSourceConfiguration
+cn.populartech.popular.common.core.config.RestTemplateConfiguration
+cn.populartech.popular.common.core.config.ImmutableConfiguration
+cn.populartech.popular.common.core.util.SpringContextHolder
+

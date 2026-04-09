@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysParttemplateTerminalMapper">
+
+  <resultMap id="sysParttemplateTerminalMap" type="cn.populartech.popular.mom.entity.SysParttemplateTerminalEntity">
+        <id property="id" column="id"/>
+        <result property="templateId" column="template_id"/>
+        <result property="pdlineId" column="pdline_id"/>
+        <result property="stageId" column="stage_id"/>
+        <result property="processId" column="process_id"/>
+        <result property="terminalId" column="terminal_id"/>
+        <result property="tenantId" column="TENANT_ID"/>
+        <result property="deptId" column="dept_id"/>
+  </resultMap>
+	<select id="getSysParttemplateTerminalPage" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.entity.SysParttemplateTerminalEntity">
+				select a. id ,
+		a.pdline_id as pdlineId , a.stage_id as stageId ,  a.process_id as processId , a.terminal_id as terminalId , a.TENANT_ID as tenantId ,
+		b.pdline_name as pdlineName,
+		c.stage_name as stageName ,
+		d.process_name as  processName,
+		e.TERMINAL_NAME as  terminalName,
+		f.template_name as templateName
+		from
+		sys_parttemplate_terminal a
+		left join sys_pdline b
+		on  a.pdline_id =b.pdline_id
+		left join
+		sys_stage  c
+		on
+		a.stage_id =c.stage_id
+		left join
+		sys_process d
+		on a.process_id =d.process_id
+		left join
+		sys_terminal e
+		on a.terminal_id =e.TERMINAL_ID
+		left join
+		sys_part_template f
+		on a.template_id =f.id
+		where 1=1
+		<if test="sysPartTemplate.templateId != null and sysPartTemplate.templateId != 0">
+			and a.template_id  =#{sysPartTemplate.templateId}
+		</if>
+	</select>
+</mapper>

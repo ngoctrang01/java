@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.populartech.popular.mom.mapper.GSnStatusMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.populartech.popular.mom.entity.GSnStatus">
+        <result column="WORK_ORDER" property="workOrder" />
+        <result column="SERIAL_NUMBER" property="serialNumber" />
+        <result column="PART_ID" property="partId" />
+        <result column="VERSION" property="version" />
+        <result column="ROUTE_ID" property="routeId" />
+        <result column="PDLINE_ID" property="pdlineId" />
+        <result column="STAGE_ID" property="stageId" />
+        <result column="PROCESS_ID" property="processId" />
+        <result column="TERMINAL_ID" property="terminalId" />
+        <result column="NEXT_PROCESS" property="nextProcess" />
+        <result column="CURRENT_STATUS" property="currentStatus" />
+        <result column="WORK_FLAG" property="workFlag" />
+        <result column="IN_PROCESS_TIME" property="inProcessTime" />
+        <result column="OUT_PROCESS_TIME" property="outProcessTime" />
+        <result column="IN_PDLINE_TIME" property="inPdlineTime" />
+        <result column="OUT_PDLINE_TIME" property="outPdlineTime" />
+        <result column="ENC_CNT" property="encCnt" />
+        <result column="BOX_NO" property="boxNo" />
+        <result column="CARTON_NO" property="cartonNo" />
+        <result column="PALLET_NO" property="palletNo" />
+        <result column="CONTAINER" property="container" />
+        <result column="QC_NO" property="qcNo" />
+        <result column="QC_RESULT" property="qcResult" />
+        <result column="CUSTOMER_ID" property="customerId" />
+        <result column="WARRANTY" property="warranty" />
+        <result column="REWORK_NO" property="reworkNo" />
+        <result column="EMP_ID" property="empId" />
+        <result column="SHIPPING_ID" property="shippingId" />
+        <result column="CUSTOMER_SN" property="customerSn" />
+        <result column="WIP_PROCESS" property="wipProcess" />
+        <result column="WIP_QTY" property="wipQty" />
+        <result column="PANEL_NO" property="panelNo" />
+        <result column="RP_ROUTE" property="rpRoute" />
+        <result column="RC_NO" property="rcNo" />
+        <result column="HOLD_FLAG" property="holdFlag" />
+        <result column="TENANT_ID" property="tenantId" />
+        <result column="SEPARATE" property="separate" />
+        <result column="print_num" property="printNum" />
+        <result column="print_time" property="printTime" />
+    </resultMap>
+    <select id="getGSnReworkRespVoListBySnList"
+            resultType="cn.populartech.popular.mom.VO.rework.GSnReworkRespVo">
+        select
+            a.SERIAL_NUMBER ,
+            a.WORK_ORDER,
+            a.PART_ID,
+            b.part_no ,
+            b.model_id,
+            c.model_name,
+            a.PDLINE_ID,
+            d.pdline_name,
+            a.WIP_PROCESS ,
+            e.process_name wip_process_name,
+            a.PROCESS_ID ,
+            f.process_name ,
+            a.TERMINAL_ID ,
+            g.TERMINAL_NAME,
+            a.PALLET_NO ,
+            a.CARTON_NO ,
+            a.BOX_NO ,
+            a.OUT_PDLINE_TIME
+        from
+            g_sn_status a
+                left join sys_part b on
+                a.PART_ID = b.part_id
+                left join sys_model c on
+                b.model_id = c.model_id
+                left join sys_pdline d on
+                a.PDLINE_ID = d.pdline_id
+                left join sys_process e on
+                a.WIP_PROCESS = e.process_id
+                left join sys_process f on
+                a.PROCESS_ID = e.process_id
+                left join sys_terminal g on
+                a.TERMINAL_ID = g.TERMINAL_ID
+        <where>
+            a.SERIAL_NUMBER in
+            <foreach collection="list" item="sn" open="(" separator="," close=")">
+            #{sn}
+        </foreach>
+        </where>
+    </select>
+
+</mapper>

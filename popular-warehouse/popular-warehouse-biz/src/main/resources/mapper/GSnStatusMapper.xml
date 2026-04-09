@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.GSnStatusMapper">
+
+  <resultMap id="gSnStatusMap" type="cn.populartech.popular.warehouse.entity.GSnStatusEntity">
+        <result property="workOrder" column="WORK_ORDER"/>
+        <result property="serialNumber" column="SERIAL_NUMBER"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="version" column="VERSION"/>
+        <result property="routeId" column="ROUTE_ID"/>
+        <result property="pdlineId" column="PDLINE_ID"/>
+        <result property="stageId" column="STAGE_ID"/>
+        <result property="processId" column="PROCESS_ID"/>
+        <result property="terminalId" column="TERMINAL_ID"/>
+        <result property="nextProcess" column="NEXT_PROCESS"/>
+        <result property="currentStatus" column="CURRENT_STATUS"/>
+        <result property="workFlag" column="WORK_FLAG"/>
+        <result property="inProcessTime" column="IN_PROCESS_TIME"/>
+        <result property="outProcessTime" column="OUT_PROCESS_TIME"/>
+        <result property="inPdlineTime" column="IN_PDLINE_TIME"/>
+        <result property="outPdlineTime" column="OUT_PDLINE_TIME"/>
+        <result property="encCnt" column="ENC_CNT"/>
+        <result property="boxNo" column="BOX_NO"/>
+        <result property="cartonNo" column="CARTON_NO"/>
+        <result property="palletNo" column="PALLET_NO"/>
+        <result property="container" column="CONTAINER"/>
+        <result property="qcNo" column="QC_NO"/>
+        <result property="qcResult" column="QC_RESULT"/>
+        <result property="customerId" column="CUSTOMER_ID"/>
+        <result property="warranty" column="WARRANTY"/>
+        <result property="reworkNo" column="REWORK_NO"/>
+        <result property="empId" column="EMP_ID"/>
+        <result property="shippingId" column="SHIPPING_ID"/>
+        <result property="customerSn" column="CUSTOMER_SN"/>
+        <result property="wipProcess" column="WIP_PROCESS"/>
+        <result property="wipQty" column="WIP_QTY"/>
+        <result property="panelNo" column="PANEL_NO"/>
+        <result property="rpRoute" column="RP_ROUTE"/>
+        <result property="rcNo" column="RC_NO"/>
+        <result property="holdFlag" column="HOLD_FLAG"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+</mapper>

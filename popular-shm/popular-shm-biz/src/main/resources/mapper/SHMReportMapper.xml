@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SHMReportMapper">
+
+    <select id="getOrderInfoList" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.dto.ReportQueryDto">
+        SELECT
+        a.order_no  as orderNo,
+        a.order_id as orderId,
+        a.jhv_no as jhvNo,
+        a.shm_no as shmNo ,
+        a.shape_id  as shapeId,
+        b.shape_code as itemCode,
+        a.art_id  as artId,
+        c.art_code as art,
+        a.qty AS qty,
+        a.estimated_time  as etd,
+        a.plan_week AS planWeek
+        FROM
+        order_base_info a
+        left join product_shape b on a.shape_id = b.shape_id
+        left join product_art c on a.art_id = c.art_id
+        where 1=1
+        <if test="bean.shmNo != null and bean.shmNo != ''">
+            and a.shm_no like CONCAT(CONCAT('%', #{bean.shmNo}), '%')
+        </if>
+
+        <if test="bean.jhvNo != null and bean.jhvNo != ''">
+            and a.jhv_no like CONCAT(CONCAT('%', #{bean.jhvNo}), '%')
+        </if>
+
+        <if test="bean.shapeId != null and bean.shapeId != 0 ">
+            and a.shape_id  = #{bean.shapeId})
+        </if>
+
+        <if test="bean.colorId != null and bean.colorId != 0 ">
+            and a.color_id  = #{bean.colorId})
+        </if>
+
+        <if test="bean.etdStart != null ">
+            and a.estimated_time   <![CDATA[ >= ]]>  #{bean.etdStart}
+        </if>
+
+        <if test="bean.etdEnd != null ">
+            and a.estimated_time   <![CDATA[ <= ]]>  #{bean.etdEnd}
+        </if>
+
+        <if test="bean.planStart != null ">
+            and a.plan_week   <![CDATA[ >= ]]>  #{bean.planStart}
+        </if>
+
+        <if test="bean.planEnd != null ">
+            and a.plan_week   <![CDATA[ <= ]]>  #{bean.planEnd}
+        </if>
+        order by  a.create_time desc
+    </select>
+
+    <select id="getOrderDetailByOrderId" parameterType="java.lang.Long" resultType="java.util.Map">
+        SELECT
+            a.order_id as orderId,
+            a.size_id AS sizeId,
+            a.detail_id as detailId,
+            a.qty,
+            ISNULL( a.in_stock_qty, 0 ) AS inStockQty,
+            b.size_code AS sizeCode,
+            b.sort
+        FROM
+            order_base_detail a
+                LEFT JOIN product_size b ON a.size_id = b.SIZE_ID
+        WHERE
+            a.order_id = #{orderId}
+
+    </select>
+    
+    <select id="getInsertTimeByOrderId" resultType="java.util.Map" parameterType="java.lang.Long">
+        select DISTINCT instock_time from order_instock_log where order_id =#{orderId}
+    </select>
+
+    <select id="getinstockNumByDate" parameterType="java.util.Map" resultType="java.lang.Integer">
+        select isnull(sum(instock_qty),0) from order_instock_log where detail_id = #{bean.detailId} and instock_time =#{bean.insertTime}
+    </select>
+
+
+    <select id="getOrderWork" parameterType="cn.populartech.popular.mom.dto.ReportQueryDto" resultType="java.lang.Integer">
+        SELECT
+            sta.stage_code as stageCode,
+            mac.machine_code as machineCode,
+            shift.shift_code as shiftCode,
+            sha.shape_code as shapeCode,
+            col.color_code as colorCode,
+            a.effective_date as effectiveDate
+        FROM
+            order_work_info a
+                LEFT JOIN sys_shift_info shift ON a.shift_id = shift.shift_id
+                LEFT JOIN product_shape sha ON a.shape_id = sha.shape_id
+                LEFT JOIN product_color col ON a.color_id = col.color_id
+                LEFT JOIN machine_info mac ON a.machine_id = mac.machine_id
+                LEFT JOIN sys_stage sta ON mac.stage_id = sta.stage_id
+        WHERE
+                1 =1
+        <if test="bean.shapeId != null and bean.shapeId != 0 ">
+            and a.shape_id  = #{bean.shapeId})
+        </if>
+
+        <if test="bean.colorId != null and bean.colorId != 0 ">
+            and a.color_id  = #{bean.colorId})
+        </if>
+        <if test="bean.shiftId != null and bean.shiftId != 0 ">
+            and a.shift_id  = #{bean.shiftId})
+        </if>
+        <if test="bean.machineId != null and bean.machineId != 0 ">
+            and a.machine_id  = #{bean.machineId})
+        </if>
+        <if test="bean.stageId != null and bean.stageId != 0 ">
+            and mac.stage_id  = #{bean.stageId})
+        </if>
+
+        <if test="bean.effectiveDateStart != null ">
+            and a.effective_date   <![CDATA[ >= ]]>  #{bean.effectiveDateStart}
+        </if>
+
+        <if test="bean.effectiveDateEnd != null ">
+            and a.effective_date   <![CDATA[ <= ]]>  #{bean.effectiveDateEnd}
+        </if>
+
+    </select>
+
+</mapper>

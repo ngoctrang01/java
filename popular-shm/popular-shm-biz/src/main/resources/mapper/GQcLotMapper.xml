@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.populartech.popular.mom.mapper.GQcLotMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.populartech.popular.mom.entity.GQcLot">
+        <result column="qc_lotno" property="qcLotno" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="lot_size" property="lotSize" />
+        <result column="sampling_size" property="samplingSize" />
+        <result column="pass_qty" property="passQty" />
+        <result column="fail_qty" property="failQty" />
+        <result column="qc_result" property="qcResult" />
+        <result column="ng_cnt" property="ngCnt" />
+        <result column="route_id" property="routeId" />
+        <result column="pdline_id" property="pdlineId" />
+        <result column="stage_id" property="stageId" />
+        <result column="process_id" property="processId" />
+        <result column="terminal_id" property="terminalId" />
+        <result column="customer_id" property="customerId" />
+        <result column="part_id" property="partId" />
+        <result column="work_order" property="workOrder" />
+        <result column="reject_reason" property="rejectReason" />
+        <result column="shift" property="shift" />
+        <result column="shift_date" property="shiftDate" />
+        <result column="reject_process_id" property="rejectProcessId" />
+        <result column="sampling_plan_id" property="samplingPlanId" />
+        <result column="insp_empid" property="inspEmpid" />
+        <result column="lot_memo" property="lotMemo" />
+        <result column="qc_type" property="qcType" />
+        <result column="enabled" property="enabled" />
+        <result column="sampling_level" property="samplingLevel" />
+        <result column="clear_sn_qty" property="clearSnQty" />
+        <result column="waive_no" property="waiveNo" />
+        <result column="pallet_receive_time" property="palletReceiveTime" />
+    </resultMap>
+    <select id="pageList" resultType="cn.populartech.popular.mom.VO.gQcLot.GQcLotPageRespVo">
+        select lot.*,part.part_no part_no,process.process_name process_name, plan.SAMPLING_TYPE sampling_type
+        from g_qc_lot lot
+        left join sys_part part on lot.part_id = part.part_id
+        left join sys_process process on lot.process_id = process.process_id
+        left join sys_qc_sampling_plan plan on lot.sampling_plan_id = plan.SAMPLING_ID
+        left join sys_part_iqc_vendor_rule iqc on lot.part_id = iqc.PART_ID
+        left join sys_qc_sampling_rule rule on iqc.SAMPLING_RULE_ID = rule_id
+        <where>
+        1= 1  and  qc_result ='n/a'
+            <if test="req.partId != null and req.partId != ''">
+                AND part.part_id = #{req.partId}
+            </if>
+            <if test="req.processId != null and req.processId != ''">
+                AND process.process_id = #{req.processId}
+            </if>
+        </where>
+        order by lot.start_time desc
+        LIMIT #{offset}, #{req.pageSize}
+    </select>
+
+	<update id="updateGSnStatusQcNo" parameterType="java.util.Map">
+			update g_sn_status set QC_NO =#{map.qcLotNo} where WORK_ORDER =#{map.workOrder} and  wip_process =  #{map.nextProcessId}
+
+	</update>
+
+	<update id="updatePassQty" parameterType="java.lang.String">
+			update g_qc_lot  set pass_qty =pass_qty+1 where qc_lotno = #{qcLotNo}
+	</update>
+
+	<update id="updateFailQty" parameterType="java.lang.String">
+			update g_qc_lot set fail_qty =fail_qty+1 where  qc_lotno = #{qcLotNo}
+	</update>
+</mapper>

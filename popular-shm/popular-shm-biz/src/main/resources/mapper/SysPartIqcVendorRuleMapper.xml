@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysPartIqcVendorRuleMapper">
+
+  <resultMap id="sysPartIqcVendorRuleMap" type="cn.populartech.popular.mom.entity.SysPartIqcVendorRuleEntity">
+        <id property="recid" column="RECID"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="vendorId" column="VENDOR_ID"/>
+        <result property="samplingRuleId" column="SAMPLING_RULE_ID"/>
+        <result property="defaultFlag" column="DEFAULT_FLAG"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+    <select id="getPage" resultType="cn.populartech.popular.mom.dto.SysPartIqcVendorRulePageResp">
+		select a.*,b.part_no, b.part_desc,c.vendor_code, c.vendor_name, d.SAMPLING_RULE_NAME, e.process_name,f.SAMPLING_TYPE
+		from  sys_part_iqc_vendor_rule a
+		left join sys_part b on a.PART_ID = b.part_id
+		left join sys_vendor c on a.VENDOR_ID = c.vendor_id
+		left join sys_qc_sampling_rule d  on a.SAMPLING_RULE_ID = d.SAMPLING_RULE_ID
+		left join sys_process e on a.PROCESS_ID = e.process_id
+		left join sys_qc_sampling_plan f on a.SAMPLING_ID = f.SAMPLING_ID
+		where 1=1
+		<if test="req.partNo != null and req.partNo != ''">
+			and b.part_desc like concat('%',#{req.partNo},'%')
+		</if>
+		<if test="req.vendorCode != null and req.vendorCode != ''">
+			and c.vendor_code like concat('%',#{req.vendorCode},'%')
+		</if>
+		<if test="req.vendorName != null and req.vendorName != ''">
+			and c.vendor_name like concat('%',#{req.vendorName},'%')
+		</if>
+		<if test="req.enabled != null and req.enabled != ''">
+			and a.ENABLED = #{req.enabled}
+		</if>
+		and a.tenant_id = #{req.tenantId}
+		order by UPDATE_TIME desc
+	</select>
+</mapper>

@@ -1,0 +1,3 @@
+cn.populartech.popular.flow.task.api.feign.RemoteFlowTaskService
+cn.populartech.popular.flow.task.api.feign.RemoteFlowEngineService
+cn.populartech.popular.flow.task.api.feign.RemoteFlowApiFlowService

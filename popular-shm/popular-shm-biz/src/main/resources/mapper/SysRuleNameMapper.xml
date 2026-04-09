@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysRuleNameMapper">
+
+  <resultMap id="sysRuleNameMap" type="cn.populartech.popular.mom.entity.SysRuleName">
+                  <id property="ruleId" column="RULE_ID"/>
+                        <result property="ruleType" column="RULE_TYPE"/>
+                        <result property="ruleName" column="RULE_NAME"/>
+                        <result property="ruleDesc" column="RULE_DESC"/>
+                        <result property="enabled" column="ENABLED"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="cretaeTime" column="CRETAE_TIME"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+            </resultMap>
+
+		<select id="getFieldName"  resultType="java.util.Map">
+				select  distinct  field_name ,field_id from  sys_rule_field
+				<if test="fieldName!= null and fieldName != ''">
+					where field_name like  concat('%',#{fieldName},'%')
+				</if>
+		</select>
+
+		<select id="getFunctionFix"  resultType="java.util.Map">
+				select distinct  function_fix ,field_id from  sys_rule_field
+				 where
+				 1=1
+			<if test="fieldName!= null and fieldName != ''">
+				AND field_name like  concat('%',#{fieldName},'%')
+			</if>
+		</select>
+
+		<select id="getRuleNameByRoleType" resultType="java.util.Map" parameterType="java.util.Map">
+				select * from  sys_rule_name  where  rule_type = #{paramMap.typeId} and tenant_id = #{paramMap.tenantId}
+		</select>
+
+		<select id="getRuleNameCodeByRuleId" resultType="java.util.Map">
+					select * from sys_rule_param where   parame_name = 'Barcoded Code' and parame_item = 'Code' and rule_id = #{ruleId}
+		</select>
+
+		<select id="getSysRuleNamePage" resultType="java.util.Map" parameterType="java.util.Map">
+				SELECT
+						a.rule_id AS ruleId,
+						a.rule_type AS ruleType,
+						a.rule_name AS ruleName,
+						a.rule_desc AS ruleDesc,
+						a.create_by as createBy,
+						a.create_time as createTime,
+						a.update_by as updateBy,
+						a.update_Time as updateTime,
+						a.enabled,
+						b.TYPE_NAME
+					FROM
+						sys_rule_name a
+							LEFT JOIN sys_rule_type b ON a.RULE_TYPE = b.TYPE_ID
+					WHERE
+			1=1 and a.tenant_id = #{paramMap.tenantId}
+			<if test="paramMap.ruleName != null and paramMap.ruleName != ''  ">
+				and	a.rule_name LIKE CONCAT('%',#{paramMap.ruleName},'%')
+			</if>
+
+			<if test="paramMap.ruleType != null and paramMap.ruleType != ''  ">
+				and	a.rule_type =#{paramMap.ruleType}
+			</if>
+			<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+				and	a.enabled =#{paramMap.enabled}
+			</if>
+			order by  a.create_time desc
+		</select>
+
+		<select id="getSysPageCount" resultType="java.lang.Integer" parameterType="java.util.Map">
+			SELECT
+			COUNT(*)
+			FROM
+			sys_rule_name a
+			LEFT JOIN sys_rule_type b ON a.RULE_TYPE = b.TYPE_ID
+			WHERE
+			1=1 and a.tenant_id = #{paramMap.tenantId}
+			<if test="paramMap.ruleName != null and paramMap.ruleName != ''  ">
+				and	a.rule_name LIKE CONCAT('%',#{paramMap.ruleName},'%')
+			</if>
+
+			<if test="paramMap.ruleType != null and paramMap.ruleType != ''  ">
+				and	a.rule_type =#{paramMap.ruleType}
+			</if>
+			<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+				and	a.enabled =#{paramMap.enabled}
+			</if>
+		</select>
+</mapper>

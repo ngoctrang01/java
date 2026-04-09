@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOrderInputMapper">
+
+
+	<select id="getUserByUserName" resultType="java.util.Map" parameterType="java.lang.String">
+		SELECT
+			*
+		FROM
+			popularx.sys_user
+		WHERE
+			username = #{userName}
+	</select>
+	<select id="selectAll" resultType="java.util.Map">
+		select input_id as inputId,input_order_no as inputOrderNo from wms_order_input
+	</select>
+</mapper>

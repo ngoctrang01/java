@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsDocumentInfoMapper">
+
+  <resultMap id="wmsDocumentInfoMap" type="cn.populartech.popular.warehouse.entity.WmsDocumentInfoEntity">
+        <id property="id" column="id"/>
+        <id property="documentNo" column="document_no"/>
+        <id property="documentType" column="document_type"/>
+        <id property="year" column="year"/>
+        <id property="month" column="month"/>
+        <id property="description" column="description"/>
+        <id property="vendorId" column="vendor_id"/>
+        <id property="purchCode" column="purch_code"/>
+        <id property="salespersonName" column="salesperson_name"/>
+        <id property="creator" column="creator"/>
+        <id property="deliveryPlace" column="delivery_place"/>
+        <id property="deliveryDate" column="delivery_date"/>
+        <id property="closeFlag" column="close_flag"/>
+        <id property="createUser" column="create_user"/>
+        <id property="updateUser" column="update_user"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+	  <id property="customerId" column="customer_id"/>
+	  <id property="logisticsMethod" column="logistics_method"/>
+	  <id property="logisticsNumber" column="logistics_number"/>
+	  <id property="stockType" column="stock_type"/>
+	  <id property="deliveryNumber" column="delivery_number"/>
+	  <id property="documentData" column="document_data"/>
+  </resultMap>
+
+	<select id="getWmsDocumentInfoPage" resultType="java.util.Map">
+		SELECT
+		a.id,
+		a.document_no AS documentNo,
+		a.document_type AS documentType,
+		a.year,
+		a.month,
+		a.description,
+		a.customer_id as customerId,
+		a.vendor_id AS vendorId,
+		a.purch_code AS purchCode,
+		a.salesperson_name AS salespersonName,
+		a.creator,
+		a.delivery_place AS deliveryPlace,
+		a.delivery_date AS deliveryDate,
+		a.close_flag AS closeFlag,
+		b.vendor_name AS vendorName,
+		e.customer_name as customerName,
+		a.logistics_method as logisticsMethod,
+		a.logistics_number as logisticsNumber,
+		a.stock_type as stockType,
+		a.delivery_number as deliveryNumber,
+		a.document_data as documentData
+		FROM
+		wms_document_info a
+		LEFT JOIN popularx.sys_vendor b ON a.vendor_id = b.vendor_id
+		left join popularx.sys_customer e on a.customer_id =e.customer_id
+			where
+				1=1
+				<if test="req.documentType != null and req.documentType != ''">
+					and a.document_type =#{req.documentType}
+				</if>
+		<if test="req.documentNo != null and req.documentNo != ''">
+			and a.document_no like concat('%', #{req.documentNo},'%')
+		</if>
+		<if test="req.purchCode != null and req.purchCode != ''">
+			and a.purch_code like concat('%', #{req.purchCode},'%')
+		</if>
+		<if test="req.vendorId != null and req.vendorId != ''">
+			and a.vendor_id =#{req.vendorId}
+		</if>
+		<if test="req.year != null and req.year != ''">
+			and a.year =#{req.year}
+		</if>
+		<if test="req.month != null and req.month != ''">
+			and a.month =#{req.month}
+		</if>
+		<if test="req.closeFlag != null and req.closeFlag != ''">
+			and a.close_flag =#{req.closeFlag}
+		</if>
+		<if test="req.customerId != null and req.customerId != 0">
+			and a.customer_id =#{req.customerId}
+		</if>
+		<if test="req.creator != null and req.creator != ''">
+			and a.creator  like concat('%', #{req.creator},'%')
+		</if>
+		<if test="req.documentData != null and req.documentData != ''">
+			and a.document_data  like concat('%', #{req.documentData},'%')
+		</if>
+		and  a.tenant_id = #{req.tenantId}
+
+		order by a.create_time desc
+	</select>
+
+
+	<select id="getVendorByCode"  parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT
+				vendor_id,vendor_code,vendor_name
+			FROM
+				popularx.sys_vendor
+			WHERE
+				vendor_code = #{paramMap.vendorCode}
+				AND tenant_id = #{paramMap.tenantId}
+	</select>
+
+	<select id="getCustomerByCode"  parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT
+					customer_id,customer_code,customer_name
+				FROM
+					popularx.sys_customer
+				WHERE
+					customer_code = #{paramMap.customerCode}
+					AND tenant_id = #{paramMap.tenantId}
+	</select>
+
+	<select id="getPartByCode"  parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+					part_id,
+					part_no,
+					part_spec,
+					part_desc
+				FROM
+					popularx.sys_part
+				WHERE
+					part_spec = #{paramMap.partCode}
+					AND tenant_id =#{paramMap.tenantId}
+	</select>
+
+
+	<select id="getPartNumberByCode"  parameterType="java.util.Map" resultType="java.util.Map">
+							SELECT
+				count( a.part_id ) AS num,
+				(
+				SELECT
+					sum( outqty )
+				FROM
+					(
+					SELECT
+						aa.number - (
+						SELECT
+							count(*)
+						FROM
+							popularx_wms.wms_out_stock ou,
+							popularx_wms.wms_stock stock
+						WHERE
+							ou.serial_number = stock.reel_no
+							AND ou.order_id = aa.document_id
+							AND ou.part_id = aa.part_id
+							AND stock.WAREHOUSE_ID = aa.channel_code
+						) AS outqty
+					FROM
+						popularx_wms.wms_document_detail aa
+						LEFT JOIN popularx_wms.wms_document_info bb ON aa.document_id = bb.id
+					WHERE
+						aa.channel_code = a.WAREHOUSE_ID
+						AND aa.part_id = a.part_id
+						AND bb.document_type = 2
+						AND bb.close_flag = 0
+					) k
+				) AS outQty
+			FROM
+				popularx_wms.wms_stock a
+			WHERE
+				a.tenant_id = 25
+			and a.WAREHOUSE_ID =#{paramMap.warehouseId} and a.part_id = #{paramMap.partId}
+			and a.status = 1
+	</select>
+
+</mapper>

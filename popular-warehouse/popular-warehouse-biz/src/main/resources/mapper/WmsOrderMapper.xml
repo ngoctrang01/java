@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOrderMapper">
+
+	<resultMap id="wmsOrderMap" type="cn.populartech.popular.warehouse.entity.WmsOrder">
+		<id property="orderId" column="ORDER_ID"/>
+		<result property="orderNo" column="ORDER_NO"/>
+		<result property="orderType" column="ORDER_TYPE"/>
+		<result property="orderDesc" column="ORDER_DESC"/>
+		<result property="relationOrder" column="RELATION_ORDER"/>
+		<result property="mvt" column="MVT"/>
+		<result property="vendorId" column="VENDOR_ID"/>
+		<result property="status" column="STATUS"/>
+		<result property="customsId" column="CUSTOMS_ID"/>
+		<result property="closeTime" column="CLOSE_TIME"/>
+		<result property="enabled" column="ENABLED"/>
+		<result property="createUserid" column="CREATE_USERID"/>
+		<result property="createTime" column="CREATE_TIME"/>
+		<result property="updateUserid" column="UPDATE_USERID"/>
+		<result property="updateTime" column="UPDATE_TIME"/>
+		<result property="tenantId" column="TENANT_ID"/>
+		<result property="locationId" column="LOCATION_ID"/>
+		<result property="warehouseId" column="WAREHOUSE_ID"/>
+		<result property="pdType" column="pd_type" />
+	</resultMap>
+
+	<select id="fixTypeCodeOnly" resultType="cn.populartech.popular.warehouse.entity.WmsOrder">
+		select *  from wms_order where TENANT_ID = #{tenantId} and ORDER_NO = #{code}
+	</select>
+
+	<select id="getWmsOrderList" resultMap="wmsOrderDtoMap" parameterType="cn.populartech.popular.warehouse.entity.WmsOrderDto">
+		SELECT W.*,S.VENDOR_CODE,S.VENDOR_NAME FROM WMS_ORDER W
+		LEFT JOIN SYS_VENDOR S ON W.VENDOR_ID = S.VENDOR_ID
+		WHERE w.TENANT_ID = #{tenantId} and w.ORDER_TYPE = #{orderType}
+
+		<if test="wmsOrder.orderNo != null and wmsOrder.orderNo != '' ">
+			and w.ORDER_NO like concat('%', #{wmsOrder.orderNo},'%')
+		</if>
+
+		<if test="wmsOrder.relationOrder != null and wmsOrder.relationOrder != '' ">
+			and w.RELATION_ORDER like concat('%', #{wmsOrder.relationOrder},'%')
+		</if>
+
+		<if test="wmsOrder.vendorId != null and wmsOrder.vendorId != '' ">
+			and w.VENDOR_ID = #{wmsOrder.vendorId}
+		</if>
+		<if test="wmsOrder.enabled != null and wmsOrder.enabled != '' ">
+			and w.ENABLED = #{wmsOrder.enabled}
+		</if>
+		<if test="wmsOrder.status != null and wmsOrder.status != '' ">
+			and w.STATUS = #{wmsOrder.status}
+		</if>
+
+
+
+		order by w.CREATE_TIME desc
+		limit #{page}, #{pageSize};
+
+	</select>
+
+	<select id="getWmsOrderTotal" resultType="java.lang.Integer">
+		SELECT count(1) FROM WMS_ORDER W LEFT JOIN SYS_VENDOR S ON W.VENDOR_ID = S.VENDOR_ID WHERE w.TENANT_ID = #{tenantId} and w.ORDER_TYPE = #{orderType}
+		<if test="wmsOrder.orderNo != null and wmsOrder.orderNo != '' ">
+			and w.ORDER_NO like concat('%', #{wmsOrder.orderNo},'%')
+		</if>
+
+		<if test="wmsOrder.relationOrder != null and wmsOrder.relationOrder != '' ">
+			and w.RELATION_ORDER like concat('%', #{wmsOrder.relationOrder},'%')
+		</if>
+
+		<if test="wmsOrder.vendorId != null and wmsOrder.vendorId != '' ">
+			and w.VENDOR_ID = #{wmsOrder.vendorId}
+		</if>
+		<if test="wmsOrder.enabled != null and wmsOrder.enabled != '' ">
+			and w.ENABLED = #{wmsOrder.enabled}
+		</if>
+		<if test="wmsOrder.status != null and wmsOrder.status != '' ">
+			and w.STATUS = #{wmsOrder.status}
+		</if>
+
+	</select>
+
+
+	<resultMap id="wmsOrderDtoMap" type="cn.populartech.popular.warehouse.entity.WmsOrderDto">
+		<id property="orderId" column="ORDER_ID"/>
+		<result property="orderNo" column="ORDER_NO"/>
+		<result property="orderType" column="ORDER_TYPE"/>
+		<result property="orderDesc" column="ORDER_DESC"/>
+		<result property="relationOrder" column="RELATION_ORDER"/>
+		<result property="mvt" column="MVT"/>
+		<result property="vendorId" column="VENDOR_ID"/>
+		<result property="status" column="STATUS"/>
+		<result property="customsId" column="CUSTOMS_ID"/>
+		<result property="closeTime" column="CLOSE_TIME"/>
+		<result property="enabled" column="ENABLED"/>
+		<result property="createUserid" column="CREATE_USERID"/>
+		<result property="createTime" column="CREATE_TIME"/>
+		<result property="updateUserid" column="UPDATE_USERID"/>
+		<result property="updateTime" column="UPDATE_TIME"/>
+		<result property="tenantId" column="TENANT_ID"/>
+	</resultMap>
+
+	<select id="getPage" resultType="cn.populartech.popular.warehouse.dto.WmsOrderPageResp">
+		select o.*, m.ORDER_TYPE,m.MVT_DESC,v.vendor_name,v.vendor_code, c.customer_name,c.customer_code
+		from  wms_order o
+		left join wms_order_type_link_mvt m on o.ORDER_TYPE_ID = m.ORDER_TYPE_ID
+		left join popularx.sys_vendor v on o.VENDOR_ID = v.vendor_id
+		left join popularx.sys_customer c on o.CUSTOMS_ID = c.customer_id
+		where  m.order_type = #{req.orderType}
+		<if test="req.type != null">
+			and o.TYPE = #{req.type}
+		</if>
+
+		<if test="req.orderTypeId != null ">
+			and o.ORDER_TYPE_ID = #{req.orderTypeId}
+		</if>
+		<if test="req.partId != null ">
+			and o.order_id in (select order_id from wms_order_detail where part_id in (#{req.partId}))
+		</if>
+
+		<if test="req.orderNo != null and req.orderNo != '' ">
+			and o.ORDER_NO like concat('%', #{req.orderNo},'%')
+		</if>
+
+		<if test="req.relationOrder != null and req.relationOrder != '' ">
+			and o.RELATION_ORDER like concat('%', #{req.relationOrder},'%')
+		</if>
+
+		<if test="req.vendorId != null ">
+			and o.VENDOR_ID = #{req.vendorId}
+		</if>
+
+		<if test="req.vendorCode != null and req.vendorCode != '' ">
+			and v.VENDOR_CODE like concat('%', #{req.vendorCode},'%')
+		</if>
+
+		<if test="req.vendorName != null and req.vendorName != '' ">
+			and v.VENDOR_NAME like concat('%', #{req.vendorName},'%')
+		</if>
+
+		<if test="req.status != null and req.status != '' ">
+			and o.STATUS = #{req.status}
+		</if>
+
+		<if test="req.enabled != null and req.enabled != '' ">
+			and o.ENABLED = #{req.enabled}
+		</if>
+
+		<if test="req.statusIn != null and req.statusIn.size() > 0">
+			and o.STATUS in
+			<foreach collection="req.statusIn" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+
+		<if test="req.customsId != null ">
+			and o.CUSTOMS_ID = #{req.customsId}
+		</if>
+
+		<if test="req.customerCode != null and req.customerCode != '' ">
+			and c.customer_code like concat('%', #{req.customerCode},'%')
+		</if>
+
+		<if test="req.customerName != null and req.customerName != '' ">
+			and c.customer_name like concat('%', #{req.customerName},'%')
+		</if>
+			and  o.tenant_id = #{req.tenantId}
+		order by o.CREATE_TIME desc ;
+	</select>
+
+	<select id="selectGroupByDetail" resultType="java.util.Map">
+		SELECT
+		t.LOT_NO,
+		t.PART_ID,
+		SUM(t.qty) AS totalNum,
+		t.WAREHOUSE_ID,
+		t.jde_no
+		FROM
+		wms_stock t
+		where 1=1 and t.status = 1
+		<if test="wasIds != null and wasIds.length > 0">
+			and warehouse_id in
+			<foreach item="item" index="index" collection="wasIds"  open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		<if test="array != null and array.length > 0">
+			and part_id in
+			<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		GROUP BY t.WAREHOUSE_ID, t.PART_ID , t.LOT_NO, t.jde_no;
+	</select>
+
+	<insert id="insertPdTmp" >
+		insert into wms_pd_tmp (order_id, stock_id, status, create_time, update_time, tenant_id, create_by, update_by, detail_id)
+		SELECT
+		#{orderId},
+		t.id,
+		0,
+		CURRENT_TIMESTAMP,
+		CURRENT_TIMESTAMP,
+		t.tenant_id,
+		#{createUserid},
+		#{createUserid},
+		#{detailId}
+		FROM
+		wms_stock t
+		where 1=1
+		<if test="array != null and array.length > 0">
+			and id in
+			<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+	</insert>
+
+	<insert id="insertPdWarehouse" >
+		insert into wms_pd_warehouse (order_id, warehouse_id) values
+		<if test="array != null and array.length > 0">
+			<foreach item="item" index="index" collection="array" separator=",">
+				(#{orderId},#{item})
+			</foreach>
+		</if>
+	</insert>
+
+	<insert id="insertPdLocation" >
+		insert into wms_pd_location (order_id, location_id) values
+		<if test="array != null and array.length > 0">
+			<foreach item="item" index="index" collection="array" separator=",">
+				(#{orderId},#{item})
+			</foreach>
+		</if>
+	</insert>
+
+	<delete id="delPdWarehouse" >
+		delete from wms_pd_warehouse where order_id = #{orderId};
+	</delete>
+
+	<delete id="delPdLocation" >
+		delete from wms_pd_location where order_id = #{orderId};
+	</delete>
+
+	<delete id="deleteDetail" parameterType="java.lang.Integer">
+		delete from wms_order_detail where order_id = #{orderId}
+	</delete>
+
+	<delete id="deletePdTmp" parameterType="java.lang.Integer">
+		delete from wms_pd_tmp where order_id = #{orderId}
+	</delete>
+
+
+	<select id="getWmsOrderDetail" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+		a.id,
+		a.part_id as partId,
+		b.part_no as partNo,
+		b.part_desc as partDesc,
+		a.order_no as lotNo,
+		a.ISSUE_QTY as issueQty,
+		a.ACTUAL_QTY as actualQty,
+		d.warehouse_no as warehouseNo,
+		e.location_no as locationNo,
+		a.remark,
+		a.status,
+		a.WORK_ORDER as workOrder,
+		a.warehouse_id as warehouseId,
+		a.warehouse_id as thWarehouseId,
+		a.warehouse_no as thWarehouseNo,
+		d.warehouse_name as thWarehouseName
+		FROM
+		popularx_wms.wms_order_detail a
+		left join popularx.sys_part b on a.part_id = b.part_id
+		left join wms_warehouse d on d.warehouse_id = a.warehouse_id
+		left join wms_location e on e.location_id = a.location_id
+		WHERE
+		a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.orderId != null and paramMap.orderId != ''  ">
+			and	a.order_id = #{paramMap.orderId}
+		</if>
+		<if test="paramMap.partNo != null and paramMap.partNo != ''  ">
+			and	b.part_no like concat('%', #{paramMap.partNo},'%')
+		</if>
+		<if test="paramMap.warehouseName != null and paramMap.warehouseName != ''  ">
+			and	d.warehouse_name = like concat('%', #{paramMap.warehouseName},'%')
+		</if>
+		<if test="paramMap.status != null">
+			and	a.status = #{paramMap.status}
+		</if>
+
+		LIMIT #{paramMap.start},#{paramMap.end}
+	</select>
+
+	<select id="getWmsOrderDetailCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+		count(1)
+		from
+		popularx_wms.wms_order_detail a
+		left join popularx.sys_part b on a.part_id = b.part_id
+		left join wms_warehouse d on d.warehouse_id = a.warehouse_id
+		left join wms_location e on e.location_id = a.location_id
+		WHERE
+		a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.orderId != null and paramMap.orderId != ''  ">
+			and	a.order_id = #{paramMap.orderId}
+		</if>
+		<if test="paramMap.partNo != null and paramMap.partNo != ''  ">
+			and	b.part_no like concat('%', #{paramMap.partNo},'%')
+		</if>
+		<if test="paramMap.warehouseName != null and paramMap.warehouseName != ''  ">
+			and	d.warehouse_name = like concat('%', #{paramMap.warehouseName},'%')
+		</if>
+		<if test="paramMap.status != null">
+			and	a.status = #{paramMap.status}
+		</if>
+	</select>
+
+	<update id="updateStock" parameterType="java.util.Map">
+		update wms_stock set qty = #{paramMap.qty}
+		where part_id = #{paramMap.partId} and serial_number = #{paramMap.serialNumber} and lot_no = #{paramMap.lotNo}
+	</update>
+
+</mapper>

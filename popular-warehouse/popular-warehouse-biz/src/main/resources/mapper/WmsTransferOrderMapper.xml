@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsTransferOrderMapper">
+
+  <resultMap id="wmsTransferOrderMap" type="cn.populartech.popular.warehouse.entity.WmsTransferOrderEntity">
+        <id property="id" column="id"/>
+        <id property="inWarehouser" column="in_warehouser"/>
+        <id property="outWarehouser" column="out_warehouser"/>
+        <id property="status" column="status"/>
+        <id property="createUser" column="create_user"/>
+        <id property="updateUser" column="update_user"/>
+        <id property="description" column="description"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+	  <id property="transferNo" column="transfer_no"/>
+	  <id property="transferDate" column="transfer_date"/>
+	  <id property="examineUser" column="examine_user"/>
+  </resultMap>
+
+	<select id="getWmsTransferOrderPage" resultType="java.util.Map">
+		SELECT
+		a.id,
+		a.in_warehouser,
+		a.out_warehouser,
+		a.transfer_no as transferNo,
+		a.transfer_date as transferDate,
+		a.examine_user as examineUser,
+		a.STATUS,
+		a.create_user,
+		a.description,
+		b.WAREHOUSE_NAME AS inWarehouserName,
+		c.WAREHOUSE_NAME AS outWarehouserNaem,
+		d.NAME
+		FROM
+		wms_transfer_order a
+		LEFT JOIN wms_warehouse b ON a.in_warehouser = b.WAREHOUSE_ID
+		LEFT JOIN wms_warehouse c ON a.out_warehouser = c.WAREHOUSE_ID
+		LEFT JOIN popularx.sys_user d ON a.create_user = d.user_id
+		where
+		1=1
+
+		<if test="req.transferNo != null and req.transferNo != ''">
+			and a.transfer_no like concat('%', #{req.transferNo},'%')
+		</if>
+		<if test="req.status != null and req.status != ''">
+			and a.STATUS = #{req.status}
+		</if>
+
+		and  a.tenant_id = #{req.tenantId}
+
+	</select>
+</mapper>

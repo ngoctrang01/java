@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.HuaQiRemoteMapper">
+
+	<select id="getPartInfoByCode" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+					part_id AS partId,
+					part_no AS partNo,
+					part_desc AS partName
+				FROM
+					popularx.sys_part
+				WHERE
+					part_no = #{paramMap.partNo}
+					AND tenant_id = #{paramMap.tenantId}
+	</select>
+
+
+	<select id="getDocumentListByType" parameterType="java.util.Map" resultType="java.util.Map">
+						SELECT
+						a.*,
+						b.vendor_name,
+						c.customer_name,
+						c.customer_id
+						FROM
+						wms_document_info a
+						LEFT JOIN popularx.sys_vendor b ON a.VENDOR_ID = b.VENDOR_ID
+						left join popularx.sys_customer c on a.customer_id =c.customer_id
+					WHERE
+						document_type =#{paramMap.documentType}
+						AND close_flag =0
+					<if test="paramMap.documentNo != null and paramMap.documentNo != '' ">
+							and  document_no like concat('%', #{paramMap.documentNo},'%')
+					</if>
+					AND a.tenant_id = #{paramMap.tenantId}
+	</select>
+
+	<select id="getDocumentDetailList" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT
+						a.part_id,
+						a.number,
+						b.part_desc,
+						c.WAREHOUSE_ID as warehouseId,
+						c.WAREHOUSE_NAME as warehouseName
+					FROM
+						wms_document_detail a
+						LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+						left join popularx_wms.wms_warehouse c on  a.channel_code =c.WAREHOUSE_ID
+				WHERE
+					a.document_id = #{paramMap.documentId}
+	</select>
+
+	<select id="getStrockCountByPartAndDocunetId" parameterType="java.util.Map" resultType="java.lang.Integer">
+			select IFNULL(sum(qty),0) from wms_stock_ht where part_id = #{paramMap.partId} and order_no = #{paramMap.documentId} and WAREHOUSE_ID=#{paramMap.warehouseId}
+	</select>
+
+
+	<select id="getOutCountByPartAndDocunetId" parameterType="java.util.Map" resultType="java.lang.Integer">
+				select IFNULL( sum(qty), 0) from wms_out_stock ou , wms_stock stock where ou.serial_number =stock.reel_no
+				and ou.order_id =#{paramMap.documentId} and ou.part_id =#{paramMap.partId} and stock.WAREHOUSE_ID =#{paramMap.warehouseId}
+	</select>
+
+	<select id="getLocationIdByWarehouse" parameterType="java.lang.Integer" resultType="java.util.Map">
+			select WAREHOUSE_ID ,LOCATION_ID,LOCATION_NO  from wms_location where WAREHOUSE_ID =#{warehouserId}
+	</select>
+
+	<insert id="insertStockHtList" useGeneratedKeys="true" keyProperty="id" parameterType="cn.populartech.popular.warehouse.entity.WmsStockHtEntity">
+		INSERT INTO `wms_stock_ht` (
+		                         `REEL_NO`,
+		                         `PART_ID`,
+		                         `QTY`,
+		                         `STATUS`,
+		                         `LOCATION_ID`,
+		                         `WAREHOUSE_ID`,
+		                         `STOCK_TYPE`,
+		                         `ORDER_NO`,
+		                         `INSTOCK_TIME`,      `VENDOR_ID`,  `TENANT_ID`
+								    )
+
+		values
+			<foreach item="item" index="index" collection="entityList" separator=",">
+				(  #{item.reelNo},
+				#{item.partId},
+				#{item.qty},
+				#{item.status},
+				#{item.locationId},
+				#{item.warehouseId},
+				#{item.stockType},
+				#{item.orderNo},
+				#{item.instockTime},
+				#{item.vendorId},
+				#{item.tenantId})
+			</foreach>
+	</insert>
+
+	<insert id="insertStockByDocumentId" parameterType="java.lang.String">
+			INSERT INTO wms_stock ( `REEL_NO`, `PART_ID`, `QTY`, `STATUS`, `LOCATION_ID`, `WAREHOUSE_ID`, `STOCK_TYPE`, `ORDER_NO`,
+			 `INSTOCK_TIME`, `VENDOR_ID`,`TENANT_ID` )
+			SELECT
+						REEL_NO,
+						PART_ID,
+						QTY,
+						1,
+						LOCATION_ID,
+						WAREHOUSE_ID,
+						STOCK_TYPE,
+						ORDER_NO,
+						INSTOCK_TIME,
+						VENDOR_ID,
+						TENANT_ID
+						FROM
+							wms_stock_ht
+						WHERE
+							order_no = #{documentId} and status = 0
+	</insert>
+
+	<update id="updateStockHtByDocumentId" parameterType="java.lang.String">
+		update wms_stock_ht set status = 2 where order_no= #{documentId}
+	</update>
+
+	<delete id="deleStockHtIn" parameterType="java.util.Map">
+		delete from wms_stock_ht where order_no= #{paramMap.documentId} and reel_No=#{paramMap.serialNumber} and status = 0
+	</delete>
+
+
+	<delete id="deleStockOut" parameterType="java.util.Map">
+		delete from wms_out_stock where order_id =  #{paramMap.documentId} and serial_number =#{paramMap.serialNumber} and status = 1
+	</delete>
+
+
+	<select id="getStockByReelNo" parameterType="java.lang.String" resultType="java.util.Map">
+			select * from  wms_stock_ht where reel_No = #{reelNo}
+	</select>
+
+	<select id="getAfterStockByReelNo" parameterType="java.lang.String" resultType="java.util.Map">
+		select * from  wms_stock_ht where reel_No = #{reelNo} and STOCK_TYPE ='AFTERIN'
+	</select>
+
+	<select id="getWmsOutStockByOrderId" resultType="java.util.Map" parameterType="java.lang.Integer">
+		select order_id,serial_number from wms_out_stock    where order_id =#{documentId}  and status = 1
+	</select>
+
+	<select id="getQcResultByQcNo" resultType="java.util.Map" parameterType="java.lang.String">
+		select qc_lotno as qcLotNo,qc_result as qcResult  from popularx.g_qc_lot where qc_lotno = #{qcNo}
+	</select>
+
+	<update id="updateStockByReelNo" parameterType="java.lang.String">
+		update wms_stock set status = 2 where REEL_NO =#{reelNo}
+	</update>
+
+	<update id="updatOutStockByReenNo" parameterType="java.util.Map">
+		update wms_out_stock set status = 2 where order_id = #{paramMap.documentId} and serial_number =#{paramMap.reelNo}
+	</update>
+
+	<select id="getAccessoryDetail" parameterType="java.util.Map"  resultType="java.util.Map">
+			SELECT     a.id,
+						a.qty,
+						a.reel_no,
+						a.part_id,
+						b.vendor_id,
+						a.warehouse_id,
+						e.warehouse_name,
+						a.location_id,
+						d.location_name,
+						b.vendor_name,
+						c.part_desc
+					FROM
+						wms_stock_ht a
+						LEFT JOIN popularx.sys_vendor b ON a.VENDOR_ID = b.vendor_id
+						LEFT JOIN popularx.sys_part c ON a.part_id = c.part_id
+						left join popularx_wms.wms_warehouse e on a.WAREHOUSE_ID =e.WAREHOUSE_ID
+						left join popularx_wms.wms_location d on a.LOCATION_ID =d.LOCATION_ID
+				WHERE
+					a.tenant_id = #{paramMap.tenantId} and a.STOCK_TYPE =#{paramMap.stockType} and a.status=0
+	</select>
+
+	<update id="updateWmsStockHtById" parameterType="java.lang.Integer">
+		update wms_stock_ht  set status = 1 where id = #{id}
+	</update>
+
+	<select id="getSalesStockHtList" parameterType="java.lang.String">
+			SELECT
+				a.part_id,
+				count( a.part_id )  as num,
+				b.part_desc,
+				c.vendor_name,
+				c.vendor_id,
+				d.customer_name
+			FROM
+				wms_stock_ht a
+				LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+				left join popularx.sys_vendor c  on  a.VENDOR_ID =c.vendor_id
+				left join popularx.sys_customer d on a.jde_no = d.customer_id
+			WHERE
+				a.ORDER_NO = #{palletNo}
+				AND a.STATUS = 0
+			GROUP BY
+				a.part_id,
+				c.vendor_name,
+				c.vendor_id,
+					d.customer_name
+	</select>
+
+	<select id="getAfterSalesStock" parameterType="java.lang.String">
+			SELECT
+					a.part_id,
+					count( a.part_id ) as num,
+					a.VENDOR_ID,
+					b.part_desc  ,
+					c.vendor_name
+				FROM
+					wms_stock a
+					LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+					left join popularx.sys_vendor c on a.VENDOR_ID =c.VENDOR_ID
+				WHERE
+					a.ORDER_NO = #{palletNo}
+					AND a.STATUS = 1
+					and a.lock_status ='1'
+				GROUP BY
+					a.part_id,a.VENDOR_ID
+	</select>
+
+	<update id="updateStockByOrderNo" parameterType="java.lang.String">
+		update wms_stock set status = 2 , lock_status ='0', UPDATE_TIME =SYSDATE() where ORDER_NO =#{orederNo}
+	</update>
+
+	<update id="clonePallet" parameterType="java.lang.String">
+		update wms_stock set lock_status = '1' where ORDER_NO =#{palletNo}
+	</update>
+
+	<select id="getTransferInfo" parameterType="java.lang.Integer" resultType="java.util.Map">
+			SELECT
+				a.id,
+				transfer_id,
+				in_channal,
+				out_channal,
+				c.WAREHOUSE_NAME AS inChannalName,
+				d.WAREHOUSE_NAME AS outChannelName,
+				a.part_id,
+				b.part_desc as partName,
+				num
+			FROM
+				wms_transfer_orderdetail a
+				left join  popularx.sys_part b on a.part_id = b.part_id
+					LEFT JOIN wms_warehouse c ON a.in_channal = c.WAREHOUSE_ID
+				LEFT JOIN wms_warehouse d ON a.out_channal = d.WAREHOUSE_ID
+			WHERE
+				transfer_id =#{transferId}
+	</select>
+
+	<select id="getTransfeCountByPartId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+				SELECT
+					count(*)
+				FROM
+					wms_transfer_stock
+				WHERE
+				1=1
+		<if test="paramMap.transferId != null and paramMap.transferId != 0 ">
+				and	transfer_id = #{paramMap.transferId}
+		</if>
+		<if test="paramMap.transferId != null and paramMap.transferId != 0 ">
+			and	detail_id = #{paramMap.detailId}
+		</if>
+		<if test="paramMap.outOrderId != null and paramMap.outOrderId != 0 ">
+			and out_order_id = #{paramMap.outOrderId}
+			and	detail_id = #{paramMap.warehouseId}
+		</if>
+					AND part_id =  #{paramMap.partId}
+	</select>
+
+	<insert id="insertTransfStock" parameterType="java.util.Map">
+		INSERT INTO wms_transfer_stock ( transfer_id, reel_no, STATUS, create_time, oper_id, part_id,out_order_id,detail_id )
+VALUES
+	(#{paramMap.transfer_id},#{paramMap.reel_no},#{paramMap.status},#{paramMap.create_time},#{paramMap.oper_id},#{paramMap.part_id},#{paramMap.out_order_id},#{paramMap.detail_id})
+	</insert>
+
+	<delete id="deleteTransfer" parameterType="java.util.Map">
+		delete from wms_transfer_stock
+		where
+		1=1
+		<if test="paramMap.transfer_id != null and paramMap.transfer_id != 0 ">
+		 AND 	transfer_id = #{paramMap.transfer_id}
+		</if>
+		<if test="paramMap.out_order_id != null and paramMap.out_order_id != 0 ">
+		 AND 	out_order_id = #{paramMap.out_order_id}
+		</if>
+		 and reel_no =#{paramMap.reel_no}
+	</delete>
+
+	<update id="updateTransfStock" parameterType="java.util.Map">
+					UPDATE wms_stock
+						SET WAREHOUSE_ID = #{paramMap.warehouserId} ,
+						LOCATION_ID = #{paramMap.locationId},
+						ORDER_NO =#{paramMap.orderNo}
+			<if test="paramMap.stockType != null and paramMap.stockType != '' ">
+				,	STOCK_TYPE = #{paramMap.stockType}
+			</if>
+						where
+						reel_no in (
+						SELECT
+							REEL_NO
+						FROM
+							wms_transfer_stock
+						WHERE
+							transfer_id = #{paramMap.transferId}
+							and  part_id = #{paramMap.partId}
+							and status = 0
+							AND detail_id = #{paramMap.detailId}
+							)
+	</update>
+
+	<update id="updateTransOrderStaus" parameterType="java.lang.Integer">
+			update wms_transfer_order set status = "1" where id = #{transferId}
+	</update>
+
+	<select id="getOtherOutInfo" parameterType="java.lang.Integer" resultType="java.util.Map">
+				SELECT
+					a.order_id AS orderId,
+					a.part_id AS partId,
+					a.ISSUE_QTY AS qty,
+					b.part_desc AS partName,
+					COALESCE(a.WAREHOUSE_ID,0) as warehouseId,
+					c.WAREHOUSE_NAME as warehouseName
+				FROM
+					wms_order_detail a
+					LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+					left join popularx_wms.wms_warehouse c on a.WAREHOUSE_ID =c.WAREHOUSE_ID
+				WHERE
+				order_id = #{orderId}
+	</select>
+
+	<update id="updateStockStaus" parameterType="java.lang.Integer">
+				update wms_stock set status = 2 where REEL_NO in (
+						select reel_no from wms_transfer_stock where out_order_id =#{orderId}
+					)
+	</update>
+
+	<update id="updateWmsOrderStatus" parameterType="java.lang.Integer">
+		update wms_order set STATUS ='2' where order_id = #{orderId}
+	</update>
+
+	<select id="getTransferDetailByWarehouse" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+				id,
+			transfer_id,
+			in_channal,
+			out_channal,
+			part_id,
+			num,
+			(select count(*) from wms_transfer_stock where transfer_id =a.transfer_id and detail_id =a.id) as transferNum
+		FROM
+			wms_transfer_orderdetail a
+		WHERE
+			transfer_id =#{paramMap.transfer_id}
+			AND in_channal =#{paramMap.in_channal}
+			AND out_channal =#{paramMap.out_channal}
+				and part_id = #{paramMap.partId}
+	</select>
+	
+	<select id="getTransferByReelNo" resultType="java.util.Map" parameterType="java.util.Map" >
+			select  * from  wms_transfer_stock
+			where
+			transfer_id =#{paramMap.transferId}
+			and reel_no =#{paramMap.reelNo}
+	</select>
+
+	<select id="queryPartNumber" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT
+					count( 1 ) as number,
+					b.part_desc as partName,
+					w.WAREHOUSE_NAME  as warehouserName
+				FROM
+					wms_stock a
+					LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+					LEFT JOIN popularx_wms.wms_warehouse w ON a.WAREHOUSE_ID = w.WAREHOUSE_ID
+				WHERE
+					a.tenant_id = 25
+		<if test="paramMap.warehouserId != null and paramMap.warehouserId != 0 ">
+					AND a.WAREHOUSE_ID = #{paramMap.warehouserId}
+		</if>
+		<if test="paramMap.partId != null and paramMap.partId != 0 ">
+					AND a.part_id = #{paramMap.partId}
+		</if>
+				GROUP BY
+					b.part_desc,
+					w.WAREHOUSE_NAME
+
+	</select>
+
+	<select id="getGmaterialByReelNo" parameterType="java.lang.String" >
+		 select a.part_id as partId ,a.reel_qty as qty ,a.lot as lot  from  popularx.g_material a where  reel_no = #{serialNumber}
+	</select>
+
+	<select id="getGSnStatusByReelNo" parameterType="java.lang.String" resultType="java.util.Map">
+		select a.part_id as partId ,qc_no as qcNo ,wip_qty as qty from popularx.g_sn_status a  where SERIAL_NUMBER =#{serialNumber}
+
+	</select>
+
+
+
+</mapper>

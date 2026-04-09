@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysAttributeTypeMapper">
+
+  <resultMap id="sysAttributeTypeMap" type="cn.populartech.popular.mom.entity.SysAttributeTypeEntity">
+        <id property="id" column="id"/>
+        <id property="typeName" column="type_name"/>
+        <id property="createUser" column="create_user"/>
+        <id property="updateUser" column="update_user"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+	  <id property="typeCode" column="type_code"/>
+	  <id property="typeDesc" column="type_desc"/>
+
+  </resultMap>
+</mapper>

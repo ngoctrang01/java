@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysProcessMapper">
+
+  <resultMap id="sysProcessMap" type="cn.populartech.popular.mom.entity.SysProcess">
+                  <id property="processId" column="process_id"/>
+                        <result property="processName" column="process_name"/>
+                        <result property="processCode" column="process_code"/>
+                        <result property="processDesc" column="process_desc"/>
+                        <result property="stageId" column="stage_id"/>
+	  						<result property="operateId" column="operate_id"/>
+                        <result property="enabled" column="enabled"/>
+
+                        <result property="createTime" column="create_time"/>
+                        <result property="createUserid" column="create_userid"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="updateUserid" column="update_userid"/>
+                        <result property="tenantId" column="tenant_id"/>
+	  <result property="warehouseId" column="warehouse_id"/>
+	  <result property="prodWarehouseId" column="prod_warehouse_id"/>
+            </resultMap>
+
+		<select id="getProcessByStageId" resultType="cn.populartech.popular.mom.entity.SysProcess">
+				select *  from sys_process where  stage_id = #{stageId} and enabled ='Y'
+		</select>
+
+	<select id="getProcessByStageIdnew" resultType="cn.populartech.popular.mom.entity.SysProcess">
+		select a.*  from sys_process a left join stage_process_info b on  a.process_id =b.process_id   where  b.stage_id = #{stageId} and a.enabled ='Y'
+	</select>
+
+	<select id="getSysProcessByProcessId" resultType="cn.populartech.popular.mom.entity.SysProcess">
+				select *  from  sys_process where process_id =#{processId}
+	</select>
+
+	<select id="getSysProcessByPage" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+						a.process_id as processId,
+						a.process_name as processName,
+						a.process_code as processCode,
+						a.process_desc as processDesc ,
+						a.stage_id as stageId,
+						a.operate_id as operateId,
+						a.enabled,
+						b.stage_name as stageName,
+						c.TYPE_NAME as typeName
+				FROM
+					sys_process a
+					LEFT JOIN sys_stage b ON a.stage_id = b.stage_id
+					LEFT JOIN sys_operate_type c ON a.operate_id = c.OPERATE_ID
+				where
+					1=1
+		<if test="paramMap.stageId != null and paramMap.stageId != ''">
+				and a.stage_id =#{paramMap.stageId}
+		</if>
+				and a.tenant_id =#{paramMap.tenantId}
+				order by a.create_time desc
+	</select>
+
+
+	<select id="getSysProcessByPageNew" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+			a.process_id as processId,
+			a.process_name as processName,
+			a.process_code as processCode,
+			a.process_desc as processDesc ,
+			a.operate_id as operateId,
+			a.enabled,
+			a.create_by as createBy,
+			a.create_time as createTime,
+			a.update_by as updateBy,
+			a.update_time as updatetime
+		FROM
+			sys_process a
+		where
+		1=1
+		and a.tenant_id =#{paramMap.tenantId}
+		order by a.create_time desc
+	</select>
+	
+	<select id="getPageCount" resultType="java.lang.Integer" parameterType="java.util.Map">
+		SELECT COUNT(*)
+		FROM
+		sys_process a
+		LEFT JOIN sys_stage b ON a.stage_id = b.stage_id
+		LEFT JOIN sys_operate_type c ON a.operate_id = c.OPERATE_ID
+		left join popularx_wms.wms_warehouse w on a.warehouse_id = w.warehouse_id
+		where
+		1=1
+		<if test="paramMap.stageId != null and paramMap.stageId != ''">
+			and a.stage_id =#{paramMap.stageId}
+		</if>
+		and a.tenant_id =#{paramMap.tenantId}
+
+	</select>
+
+	<select id="getProcessByPdlineId" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+						a.*
+					FROM
+						sys_process a
+						LEFT JOIN sys_terminal b
+						 ON a.process_id = b.process_id
+					WHERE
+					1=1 and a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.pdlineId != null and paramMap.pdlineId != ''">
+				and		b.PDLINE_ID = #{paramMap.pdlineId}
+		</if>
+		<if test="paramMap.processName != null and paramMap.processName != ''">
+						AND a.process_name LIKE  CONCAT('%',#{paramMap.processName},'%')
+						OR a.process_id = #{paramMap.processName}
+		</if>
+
+	</select>
+
+
+	<select id="getTerminalByProcess" parameterType="java.lang.Integer" resultType="java.util.Map">
+						SELECT
+					a.TERMINAL_ID,
+					a.TERMINAL_NAME
+				FROM
+					sys_terminal a
+					LEFT JOIN sys_pdline b ON a.PDLINE_ID = b.pdline_id
+					LEFT JOIN sys_process c ON a.process_id = c.process_id
+					LEFT JOIN sys_operate_type d ON c.operate_id = d.OPERATE_ID
+				WHERE
+					b.pdline_id =#{pdlineId}
+					AND d.type_name = 'Pakeage'
+
+	</select>
+
+
+
+</mapper>

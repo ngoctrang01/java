@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysFactoryMapper">
+
+  <resultMap id="sysFactoryMap" type="cn.populartech.popular.mom.entity.SysFactory">
+                  <id property="factoryId" column="FACTORY_ID"/>
+                        <result property="factoryCode" column="FACTORY_CODE"/>
+                        <result property="factoryName" column="FACTORY_NAME"/>
+                        <result property="factoryDesc" column="FACTORY_DESC"/>
+                        <result property="enabled" column="ENABLED"/>
+                        <result property="createBy" column="CREATE_BY"/>
+                        <result property="createTime" column="CREATE_TIME"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+	  <result property="deptId" column="dept_id"/>
+            </resultMap>
+
+	<select id="getSysFactoryPage" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+					factory_id AS factoryId,
+					factory_code AS factoryCode,
+					FACTORY_NAME AS factoryName,
+		description AS description,
+					enabled, dept_id
+				FROM
+					sys_factory a
+					where 1=1
+		<if test="paramMap.factoryCode != null and paramMap.factoryCode != ''  ">
+			and	a.factory_code LIKE CONCAT('%',#{paramMap.factoryCode},'%')
+		</if>
+		<if test="paramMap.factoryName != null and paramMap.factoryName != ''  ">
+			and	a.FACTORY_NAME LIKE CONCAT('%',#{paramMap.factoryName},'%')
+		</if>
+		<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+			and	a.enabled = #{paramMap.enabled}
+		</if>
+		 and 	a.tenant_id = #{paramMap.tenantId}
+		order by create_time desc
+	</select>
+</mapper>

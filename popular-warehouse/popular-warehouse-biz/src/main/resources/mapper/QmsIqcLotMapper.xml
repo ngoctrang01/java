@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.QmsIqcLotMapper">
+
+  <resultMap id="qmsIqcLotMap" type="cn.populartech.popular.warehouse.entity.QmsIqcLotEntity">
+        <id property="id" column="id"/>
+        <result property="lotNo" column="LOT_NO"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="version" column="VERSION"/>
+        <result property="vendorId" column="VENDOR_ID"/>
+        <result property="poNo" column="PO_NO"/>
+        <result property="rtId" column="RT_ID"/>
+        <result property="rtSeq" column="RT_SEQ"/>
+        <result property="samplingId" column="SAMPLING_ID"/>
+        <result property="lotSize" column="LOT_SIZE"/>
+        <result property="passQty" column="PASS_QTY"/>
+        <result property="failQty" column="FAIL_QTY"/>
+        <result property="qcResult" column="QC_RESULT"/>
+        <result property="criticalQty" column="CRITICAL_QTY"/>
+        <result property="majorQty" column="MAJOR_QTY"/>
+        <result property="minorQty" column="MINOR_QTY"/>
+        <result property="status" column="STATUS"/>
+        <result property="startTime" column="START_TIME"/>
+        <result property="endTime" column="END_TIME"/>
+        <result property="lotMemo" column="LOT_MEMO"/>
+        <result property="inspType" column="INSP_TYPE"/>
+        <result property="holdFlag" column="HOLD_FLAG"/>
+        <result property="holdTime" column="HOLD_TIME"/>
+        <result property="stockinQty" column="STOCKIN_QTY"/>
+        <result property="stockinTime" column="STOCKIN_TIME"/>
+        <result property="receiveQty" column="RECEIVE_QTY"/>
+        <result property="datecode" column="DATECODE"/>
+        <result property="lot" column="LOT"/>
+        <result property="lotLevel" column="LOT_LEVEL"/>
+        <result property="exceptionMemo" column="EXCEPTION_MEMO"/>
+        <result property="mrbMemo" column="MRB_MEMO"/>
+        <result property="createuserId" column="CREATEUSER_ID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateuserId" column="UPDATEUSER_ID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+	<select id="page" resultType="cn.populartech.popular.warehouse.dto.QmsIqcLotPageResp">
+		select l.*,p.part_no,v.vendor_name,v.vendor_code from qms_iqc_lot l
+			  left join popularx.sys_part p on l.PART_ID = p.part_id
+			  left join popularx.sys_vendor v on l.VENDOR_ID = v.vendor_id
+		where  1=1
+-- 			vendorName
+		<if test="req.vendorName != null and req.vendorName != ''">
+			and v.vendor_name like concat('%',#{req.vendorName},'%')
+		</if>
+-- 		partNo
+		<if test="req.partNo != null and req.partNo != ''">
+			and p.part_no like concat('%',#{req.partNo},'%')
+		</if>
+
+		ORDER BY l.CREATE_TIME desc
+	</select>
+</mapper>

@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.WmsMaterialRecordMapper">
+
+  <resultMap id="wmsMaterialRecordMap" type="cn.populartech.popular.mom.entity.WmsMaterialRecordEntity">
+        <id property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="partId" column="part_id"/>
+        <result property="lotNo" column="lot_no"/>
+        <result property="partLotNo" column="part_lot_no"/>
+        <result property="num" column="num"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+	  <result property="bomId" column="bom_id"/>
+	  <result property="status" column="status"/>
+	  <result property="reelNo" column="reel_no"/>
+	  <result property="processId" column="process_id"/>
+	  <result property="orderNo" column="order_no"/>
+	  <result property="machineCode" column="machine_code"/>
+  </resultMap>
+
+	<resultMap id="wmsStockMap" type="cn.populartech.popular.mom.entity.WmsStockEntity">
+		<id property="id" column="id"/>
+		<result property="reelNo" column="REEL_NO"/>
+		<result property="groupId" column="GROUP_ID"/>
+		<result property="partId" column="PART_ID"/>
+		<result property="datecode" column="DATECODE"/>
+		<result property="lotNo" column="LOT_NO"/>
+		<result property="qty" column="QTY"/>
+		<result property="status" column="STATUS"/>
+		<result property="locationId" column="LOCATION_ID"/>
+		<result property="warehouseId" column="WAREHOUSE_ID"/>
+		<result property="updateUserid" column="UPDATE_USERID"/>
+		<result property="updateTime" column="UPDATE_TIME"/>
+		<result property="vendorId" column="VENDOR_ID"/>
+		<result property="stockType" column="STOCK_TYPE"/>
+		<result property="boxNo" column="BOX_NO"/>
+		<result property="cartonNo" column="CARTON_NO"/>
+		<result property="palletNo" column="PALLET_NO"/>
+		<result property="orderNo" column="ORDER_NO"/>
+		<result property="orderType" column="ORDER_TYPE"/>
+		<result property="workOrder" column="WORK_ORDER"/>
+		<result property="pdlineId" column="PDLINE_ID"/>
+		<result property="processId" column="PROCESS_ID"/>
+		<result property="machineId" column="MACHINE_ID"/>
+		<result property="stationNo" column="STATION_NO"/>
+		<result property="remark" column="REMARK"/>
+		<result property="instockTime" column="INSTOCK_TIME"/>
+		<result property="invalidTime" column="INVALID_TIME"/>
+		<result property="lastOutWh" column="LAST_OUT_WH"/>
+		<result property="tenantId" column="TENANT_ID"/>
+		<result property="unit" column="unit"/>
+		<result property="produceDate" column="produce_Date"/>
+		<result property="sendDate" column="send_Date"/>
+		<result property="serialNumber" column="serial_number"/>
+		<result property="productName" column="product_name"/>
+		<result property="jdeNo" column="jde_no"/>
+		<result property="lockStatus" column="lock_status" />
+	</resultMap>
+
+	<select id="getProcessList" resultType="java.util.Map">
+		SELECT
+			a.process_id AS processId,
+			a.process_name AS processName,
+			a.process_code AS processCode,
+			a.process_desc AS processDesc,
+			a.stage_id AS stageId,
+			a.operate_id AS operateId,
+			a.enabled AS enabled,
+			a.create_time AS createTime,
+			a.create_userid AS createUserid,
+			a.update_time AS updateTime,
+			a.update_userid AS updateUserid,
+			a.tenant_id AS tenantId,
+			b.type_name AS typeName,
+			a.warehouse_id AS warehouseId,
+			a.prod_warehouse_id AS prodWarehouseId
+		FROM
+			popularx.sys_process a
+				LEFT JOIN
+			popularx.sys_operate_type b ON a.operate_id = b.OPERATE_ID
+			where a.enabled = 'Y'
+	</select>
+
+	<select id="getBomInfoList" resultType="java.util.Map">
+		SELECT
+			a.bom_id AS bomId,
+			a.bom_code AS bomCode,
+			a.bom_name AS bomName,
+			a.part_id AS partId,
+			a.version AS version,
+			a.bom_type AS bomType,
+			a.remark AS remark,
+			a.enabled AS enabled,
+			b.part_no AS partNo,
+			b.part_desc AS partDesc,
+			a.part_id AS partId
+		FROM
+			popularx.sys_bom a
+				LEFT JOIN
+			popularx.sys_part b ON a.part_id = b.part_id
+		WHERE
+			a.part_id = #{partId}
+		and a.bom_type = #{bomType};
+	</select>
+
+	<select id="getMachineIdByCode" resultType="java.util.Map">
+		SELECT
+			a.model_code AS modelCode, b.main_code AS mainCode
+		FROM
+			popularx_wms.wms_schedule a
+				LEFT JOIN
+			popularx.sys_machine b ON a.machine_id = b.MACHINE_ID
+		WHERE
+			a.is_produce = 1 AND b.MACHINE_CODE = #{bomCode};
+	</select>
+
+	<select id="getSysBomInfo"  resultType="java.util.Map">
+			select a.bom_id,
+				 a.item_part_id,
+				 a.item_group,
+				 a.item_count,
+				 a.process_id,
+				 a.VERSION,
+				 a.LOCATION,
+				 a.UNIT,
+				 b.part_no,
+				 b.part_desc AS partDesc,
+				 b.part_id ,
+				 c.process_name from  popularx.sys_bom_info a left join popularx.sys_part b on
+			a.item_part_id =b.part_id
+			left join popularx.sys_process c
+			on  a.process_id = c.process_id
+			where  a.bom_id = #{bomId}
+	</select>
+
+	<select id="getBomInfoByGroupId" resultType="java.util.Map">
+		select bom_id ,item_part_id ,item_group,item_count,a.process_id,a.VERSION,LOCATION,b.part_no,b.part_desc,c.process_name, b.part_id, b.part_desc AS partDesc  from  popularx.sys_bom_info a
+																															   left join  popularx.sys_part b on  a.item_part_id = b.part_id  left join  popularx.sys_process c on a.process_id = c.process_id
+
+		where  bom_id =#{bomId} and  item_group =#{itemGroup} and
+			item_part_id !=#{itemPartId}
+	</select>
+
+	<select id="selectPartByPartNo" resultType="java.util.Map">
+		select * from popularx.sys_part a where a.part_no = #{partNo};
+	</select>
+
+	<select id="selectPartByPartId" resultType="java.util.Map">
+		select * from popularx.sys_part a where a.part_id = #{partId};
+	</select>
+
+	<update id="updateByRelNo">
+		update popularx_wms.wms_stock b set b.status = #{status}, b.qty = #{qty} where b.reel_no  = #{relNo};
+	</update>
+
+	<select id="getRecordHisList" resultType="java.util.Map">
+		SELECT
+			b.part_no AS productPartNo,
+			b.part_desc AS productPartDesc,
+			c.part_no AS materialPartNo,
+			c.part_desc AS materialPartDesc,
+			a.lot_no AS productLotNo,
+			a.part_lot_no AS materialLotNo,
+			a.num,
+			a.reel_no AS reelNo,
+			a.create_time AS createTime
+		FROM
+			popularx_wms.wms_material_record a
+				LEFT JOIN
+			popularx.sys_part b ON a.product_id = b.part_id
+				LEFT JOIN
+			popularx.sys_part c ON a.part_id = c.part_id
+		WHERE
+			a.status = 2 AND a.tenant_id = #{tenantId}
+		order by a.create_time desc;
+	</select>
+
+	<insert id="insertStockInfo" useGeneratedKeys="true" keyProperty="id" parameterType="cn.populartech.popular.mom.entity.WmsStockEntity">
+		INSERT INTO `popularx_wms.wms_stock_ht` (`GROUP_ID`,
+									`REEL_NO`,
+									`PART_ID`,
+									`DATECODE`,
+									`LOT_NO`,
+									`QTY`,
+									`STATUS`,
+									`LOCATION_ID`,
+									`WAREHOUSE_ID`,
+									`UPDATE_USERID`,
+									`UPDATE_TIME`,
+									`VENDOR_ID`,
+									`STOCK_TYPE`,
+									`BOX_NO`,
+									`CARTON_NO`,
+									`PALLET_NO`,
+									`ORDER_NO`,
+									`ORDER_TYPE`,
+									`WORK_ORDER`,
+									`PDLINE_ID`,
+									`PROCESS_ID`,
+									`MACHINE_ID`,
+									`STATION_NO`,
+									`REMARK`,
+									`INSTOCK_TIME`,
+									`INVALID_TIME`,
+									`LAST_OUT_WH`,
+									`TENANT_ID`,
+									`unit`,
+									`produce_Date`,
+									`send_Date`,
+									`product_name`,
+									`serial_number`)
+		VALUES
+			(#{entity.groupId},
+			 #{entity.reelNo},
+			 #{entity.partId},
+			 #{entity.datecode},
+			 #{entity.lotNo},
+			 #{entity.qty},
+			 #{entity.status},
+			 #{entity.locationId},
+			 #{entity.warehouseId},
+			 #{entity.updateUserid},
+			 #{entity.updateTime},
+			 #{entity.vendorId},
+			 #{entity.stockType},
+			 #{entity.boxNo},
+			 #{entity.cartonNo},
+			 #{entity.palletNo},
+			 #{entity.orderNo},
+			 #{entity.orderType},
+			 #{entity.workOrder},
+			 #{entity.pdlineId},
+			 #{entity.processId},
+			 #{entity.machineId},
+			 #{entity.stationNo},
+			 #{entity.remark},
+			 #{entity.instockTime},
+			 #{entity.invalidTime},
+			 #{entity.lastOutWh},
+			 #{entity.tenantId},
+			 #{entity.unit},
+			 #{entity.produceDate},
+			 #{entity.sendDate},
+			 #{entity.productName},
+			 #{entity.serialNumber});
+
+	</insert>
+
+	<select id="selectStockTmp" resultType="java.util.Map">
+		select * from popularx_wms.wms_stock_ht t where t.reel_no = #{reelNo} and STATUS = 0;
+	</select>
+
+	<select id="selectVendorByVendorNo" resultType="java.util.Map">
+		select * from popularx.sys_vendor a where a.vendor_code = #{vendorNo};
+	</select>
+
+	<select id="selectStockByReelNo" resultMap="wmsStockMap">
+		select * from popularx_wms.wms_stock a where a.reel_no = #{relNo};
+	</select>
+
+	<select id="selectStockById" resultMap="wmsStockMap">
+		select * from popularx_wms.wms_stock a where a.id = #{id};
+	</select>
+
+	<insert id="insertSplitStockInfo" useGeneratedKeys="true" keyProperty="id" parameterType="cn.populartech.popular.mom.entity.WmsStockEntity">
+		INSERT INTO `wms_stock` (`GROUP_ID`,
+												 `REEL_NO`,
+												 `PART_ID`,
+												 `DATECODE`,
+												 `LOT_NO`,
+												 `QTY`,
+												 `STATUS`,
+												 `LOCATION_ID`,
+												 `WAREHOUSE_ID`,
+												 `UPDATE_USERID`,
+												 `UPDATE_TIME`,
+												 `VENDOR_ID`,
+												 `STOCK_TYPE`,
+												 `BOX_NO`,
+												 `CARTON_NO`,
+												 `PALLET_NO`,
+												 `ORDER_NO`,
+												 `ORDER_TYPE`,
+												 `WORK_ORDER`,
+												 `PDLINE_ID`,
+												 `PROCESS_ID`,
+												 `MACHINE_ID`,
+												 `STATION_NO`,
+												 `REMARK`,
+												 `INSTOCK_TIME`,
+												 `INVALID_TIME`,
+												 `LAST_OUT_WH`,
+												 `TENANT_ID`,
+												 `unit`,
+												 `produce_Date`,
+												 `send_Date`,
+												 `product_name`,
+												 `serial_number`,
+								 				 `sys_lot_no`,
+								 				 `jde_no`
+								 				 )
+		VALUES
+			(#{entity.groupId},
+			 #{entity.reelNo},
+			 #{entity.partId},
+			 #{entity.datecode},
+			 #{entity.lotNo},
+			 #{entity.qty},
+			 #{entity.status},
+			 #{entity.locationId},
+			 #{entity.warehouseId},
+			 #{entity.updateUserid},
+			 #{entity.updateTime},
+			 #{entity.vendorId},
+			 #{entity.stockType},
+			 #{entity.boxNo},
+			 #{entity.cartonNo},
+			 #{entity.palletNo},
+			 #{entity.orderNo},
+			 #{entity.orderType},
+			 #{entity.workOrder},
+			 #{entity.pdlineId},
+			 #{entity.processId},
+			 #{entity.machineId},
+			 #{entity.stationNo},
+			 #{entity.remark},
+			 #{entity.instockTime},
+			 #{entity.invalidTime},
+			 #{entity.lastOutWh},
+			 #{entity.tenantId},
+			 #{entity.unit},
+			 #{entity.produceDate},
+			 #{entity.sendDate},
+			 #{entity.productName},
+			 #{entity.serialNumber},
+			 #{entity.sysLotNo},
+			 #{entity.jdeNo});
+
+	</insert>
+
+	<update id="updateSplitStockInfo">
+		update popularx_wms.wms_stock a set a.remark = '标签拆分', a.status = 2 where a.id = #{id};
+	</update>
+
+	<select id="getProcessById" resultType="java.util.Map">
+		SELECT
+		a.*
+		FROM
+		popularx.sys_process a
+		WHERE
+		a.process_id = #{processId}
+	</select>
+
+	<select id="getMachineByCode" resultType="java.util.Map">
+		SELECT
+			a.*
+		FROM
+			popularx.sys_machine a
+		WHERE
+			a.MACHINE_CODE = #{machineCode}
+	</select>
+
+	<select id="getFifoByProduceDate"  resultType="java.util.Map">
+
+		SELECT
+		t.produce_Date AS produceDate,
+		COUNT(1) AS num
+		FROM
+		popularx_wms.wms_stock t
+		WHERE
+		t.part_id = #{partId} and t.STATUS = 1
+		<if test="warehouseId != null and warehouseId != ''">
+			and t.warehouse_id = #{warehouseId}
+		</if>
+		GROUP BY t.produce_Date
+		ORDER BY t.produce_Date;
+	</select>
+
+	<select id="getWarehouseById" resultType="java.util.Map">
+		select * from popularx_wms.wms_warehouse t where t.WAREHOUSE_ID = #{warehouseId};
+	</select>
+
+	<select id="selectMaxDate" resultType="java.util.Map">
+		SELECT
+		b.*,c.part_no
+		FROM
+		popularx_wms.wms_material_record a
+		LEFT JOIN
+		popularx_wms.wms_stock b ON a.reel_no = b.REEL_NO
+		LEFT JOIN
+		popularx.sys_part c ON b.part_id = c.part_id
+		where
+		    a.id in
+		<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+			#{item}
+		</foreach>
+		order by b.produce_Date asc
+	</select>
+
+	<select id="selectMaxDateByStock" resultType="java.util.Map">
+		SELECT
+			a.*, c.part_no, d.LOCATION_NO
+		FROM
+			popularx_wms.wms_stock a
+				LEFT JOIN
+			popularx.sys_part c ON a.part_id = c.part_id
+				LEFT JOIN
+			popularx_wms.wms_location d on a.LOCATION_ID = d.LOCATION_ID
+		WHERE
+			a.status = 1 AND a.part_id = #{partId}
+		<if test="warehouseId != null and warehouseId != ''">
+			and a.warehouse_id = #{warehouseId}
+		</if>
+		<if test="statusList != null and statusList.size() > 0">
+			and (a.lock_status is null or a.lock_status not in
+			<foreach collection="statusList" item="item" index="index" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+			)
+		</if>
+		ORDER BY a.produce_Date asc
+			LIMIT 0 , #{index};
+	</select>
+
+	<select id="selectRecordCount" resultType="java.lang.Integer">
+		select count(1) from popularx_wms.wms_material_record t where t.tenant_id = #{tenantId} and DATE(create_time) = DATE(NOW());
+	</select>
+
+	<select id="getSysDictListByDictType"  resultType="java.util.Map">
+				select item_value,label,dict_type
+				from popularx.sys_dict_item t
+		where t.dict_type = #{dictType} and  tenant_id = #{tenantId} and del_flag =0 ;
+	</select>
+
+	<select id="getWarehouseBean" resultType="java.util.Map">
+		select * from wms_warehouse t where t.WAREHOUSE_ID = #{warehouseId};
+	</select>
+
+</mapper>

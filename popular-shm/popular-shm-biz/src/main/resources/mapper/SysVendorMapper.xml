@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysVendorMapper">
+
+  <resultMap id="sysVendorMap" type="cn.populartech.popular.mom.entity.SysVendor">
+                  <id property="vendorId" column="vendor_id"/>
+                        <result property="vendorCode" column="vendor_code"/>
+                        <result property="vendorName" column="vendor_name"/>
+                        <result property="vendorAbb" column="vendor_abb"/>
+                        <result property="vendorDesc" column="vendor_desc"/>
+                        <result property="vendorTel" column="vendor_tel"/>
+                        <result property="vendorAddr" column="vendor_addr"/>
+                        <result property="vendorEmail" column="vendor_email"/>
+                        <result property="enabled" column="enabled"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="createUserid" column="create_userid"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="updateUserid" column="update_userid"/>
+                        <result property="tenantId" column="tenant_id"/>
+            </resultMap>
+
+	<select id="getVenDor" resultType="java.util.HashMap">
+		select vendor_id as id, vendor_name as name  from sys_vendor where enabled = 'Y' and tenant_id = #{tenantId}
+	</select>
+
+	<select id="getSysVendorPage" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT
+				vendor_id AS vendorId,
+				vendor_code AS vendorCode,
+				vendor_name AS vendorName,
+				vendor_abb AS vendorAbb,
+				vendor_desc AS vendorDesc,
+				vendor_tel AS vendorTel,
+				vendor_addr AS vendorAddr,
+				vendor_email AS vendorEmail,
+				enabled,
+				dept_id
+			FROM
+				sys_vendor a
+				where  1=1
+		<if test="paramMap.vendorCode != null and paramMap.vendorCode != ''  ">
+			and	a.vendor_code LIKE CONCAT('%',#{paramMap.vendorCode},'%')
+		</if>
+		<if test="paramMap.vendorName != null and paramMap.vendorName != ''  ">
+			and	a.vendor_name LIKE CONCAT('%',#{paramMap.vendorName},'%')
+		</if>
+		<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+			and	a.enabled = #{paramMap.enabled}
+		</if>
+		and 	a.tenant_id = #{paramMap.tenantId}
+
+	</select>
+
+	<insert id="insertSysVendirs" parameterType="cn.populartech.popular.mom.entity.SysVendor">
+		INSERT INTO sys_vendor (
+		`vendor_code`,
+		`vendor_name`,
+		`TENANT_ID`
+		)
+		values
+		<foreach item="item" index="index" collection="insertList" separator=",">
+			(  #{item.vendorCode},
+			#{item.vendorName},
+			#{item.tenantId})
+		</foreach>
+	</insert>
+</mapper>

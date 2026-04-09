@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsChannelDetailsMapper">
+
+  <resultMap id="wmsChannelDetailsMap" type="cn.populartech.popular.warehouse.entity.WmsChannelDetailsEntity">
+        <id property="id" column="id"/>
+        <id property="channelId" column="channel_id"/>
+        <id property="partId" column="part_id"/>
+        <id property="amount" column="amount"/>
+        <id property="createUser" column="create_user"/>
+        <id property="updateUser" column="update_user"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="delFlag" column="del_flag"/>
+  </resultMap>
+
+	<select id="getWmsChannelDetailsPage"  resultType="java.util.Map" >
+						SELECT
+				a.amount,
+				a.id,
+				b.channel_name AS channelName,
+				c.part_desc AS partName,
+				c.part_no AS partNo
+			FROM
+				wms_channel_details a
+				LEFT JOIN wms_channel_info b ON a.channel_id = b.id
+				LEFT JOIN popularx.sys_part c ON a.part_id = c.part_id
+				where
+				1=1
+
+		<if test="req.channelId != null and req.channelId != 0">
+			and a.channel_id =#{req.channelId}
+		</if>
+
+		<if test="req.partId != null and req.partId != 0">
+			and a.part_id =#{req.partId}
+		</if>
+
+	</select>
+</mapper>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.populartech.popular.mom.mapper.GPackBoxMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.populartech.popular.mom.entity.GPackBox">
+        <result column="WORK_ORDER" property="workOrder" />
+        <result column="PART_ID" property="partId" />
+        <result column="BOX_NO" property="boxNo" />
+        <result column="CLOSE_FLAG" property="closeFlag" />
+        <result column="TERMINAL_ID" property="terminalId" />
+        <result column="CREATE_EMP_ID" property="createEmpId" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="PKSPEC_ID" property="pkspecId" />
+        <result column="CLOSE_EMP_ID" property="closeEmpId" />
+        <result column="CLOSE_TIME" property="closeTime" />
+        <result column="OPEN_TIME" property="openTime" />
+        <result column="OPEN_EMP_ID" property="openEmpId" />
+        <result column="OPEN_MEMO" property="openMemo" />
+        <result column="TENANT_ID" property="tenantId" />
+    </resultMap>
+
+</mapper>

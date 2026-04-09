@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.OrderBaseDetailMapper">
+
+  <resultMap id="orderBaseDetailMap" type="cn.populartech.popular.mom.entity.OrderBaseDetailEntity">
+        <id property="shmNo" column="shm_no"/>
+        <id property="sizeId" column="size_id"/>
+        <id property="qty" column="qty"/>
+        <id property="partId" column="part_id"/>
+        <id property="remarks" column="remarks"/>
+  </resultMap>
+
+    <select id="getOrderBaseDetailPage" parameterType="cn.populartech.popular.mom.entity.OrderBaseDetailEntity" resultType="java.util.Map">
+        SELECT
+            a.shm_no shmNo,
+            a.qty,
+            a.size_id AS sizeId,
+            a.detail_id AS detailId,
+            b.size_name as sizeName,
+            b.size_code AS sizeCode
+        FROM
+            order_base_detail a
+                LEFT JOIN product_size b ON a.size_id = b.size_id
+        WHERE
+            a.order_id =#{bean.orderId}
+        order by a.create_time desc
+    </select>
+</mapper>

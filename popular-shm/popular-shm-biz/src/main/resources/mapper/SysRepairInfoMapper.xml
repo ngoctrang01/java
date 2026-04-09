@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysRepairInfoMapper">
+
+  <resultMap id="sysRepairInfoMap" type="cn.populartech.popular.mom.entity.SysRepairInfoEntity">
+        <id property="id" column="id"/>
+        <id property="serialNumber" column="serial_number"/>
+        <id property="desctription" column="desctription"/>
+        <id property="repairUser" column="repair_user"/>
+        <id property="repairTime" column="repair_time"/>
+        <id property="updateUser" column="update_user"/>
+        <id property="udpateTime" column="udpate_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+	<select id="getSysRepairInfoPage" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.entity.SysRepairInfoEntity">
+				SELECT
+						id,
+						SERIAL_NUMBER AS serialNumber,
+						desctription,
+						repair_user AS repairUser,
+						repair_time AS repairTime ,
+						b.username,
+						  return_time as returnTime ,   tracking_number as trackingNumber,
+						  customer_name  as customerName,  fsn   , sn ,  return_resson  as returnResson ,
+						  quality_result as qualityResult,   amount,
+		send_time  as sendTime,  send_order AS sendOrder,    remark
+					FROM
+						sys_repair_info a
+						left join
+						popularx.sys_user  b on a.repair_user =b.user_id
+					where
+					 1= 1
+				<if test="bean.fsn != null and bean.fsn != ''">
+					and a.fsn like  CONCAT(CONCAT('%', #{bean.fsn}), '%')
+				 </if>
+		<if test="bean.customerName != null and bean.customerName != ''">
+			and a.customer_name like  CONCAT(CONCAT('%', #{bean.customerName}), '%')
+		</if>
+
+		<if test="bean.trackingNumber != null and bean.trackingNumber != ''">
+			and a.tracking_number like  CONCAT(CONCAT('%', #{bean.trackingNumber}), '%')
+		</if>
+		<if test="bean.qualityResult != null and bean.qualityResult != ''">
+			and a.quality_result like  CONCAT(CONCAT('%', #{bean.qualityResult}), '%')
+		</if>
+		<if test="bean.returnTime != null ">
+			and a.return_time = #{bean.returnTime }
+		</if>
+
+		<if test="bean.repairTime != null ">
+			and a.repair_time = #{bean.repairTime }
+		</if>
+
+		<if test="bean.repairUser != null and bean.repairUser != 0">
+			and a.repair_user =#{bean.repairUser}
+		</if>
+		order by repair_time desc
+	</select>
+
+
+	<select id="export" resultType="cn.populartech.popular.mom.VO.SysRepairInfoVo" parameterType="cn.populartech.popular.mom.entity.SysRepairInfoEntity">
+		SELECT
+		repair_time AS repairTime ,
+		b.username,
+		return_time as returnTime ,   tracking_number as trackingNumber,
+		customer_name  as customerName,  fsn   , sn ,  return_resson  as returnResson ,
+		quality_result as qualityResult,   amount,
+		send_time  as sendTime,  send_order AS sendOrder,    remark,
+		desctription
+		FROM
+		sys_repair_info a
+		left join
+		popularx.sys_user  b on a.repair_user =b.user_id
+		where
+		1= 1
+		<if test="bean.fsn != null and bean.fsn != ''">
+			and a.fsn like  CONCAT(CONCAT('%', #{bean.fsn}), '%')
+		</if>
+		<if test="bean.customerName != null and bean.customerName != ''">
+			and a.customer_name like  CONCAT(CONCAT('%', #{bean.customerName}), '%')
+		</if>
+
+		<if test="bean.trackingNumber != null and bean.trackingNumber != ''">
+			and a.tracking_number like  CONCAT(CONCAT('%', #{bean.trackingNumber}), '%')
+		</if>
+		<if test="bean.qualityResult != null and bean.qualityResult != ''">
+			and a.quality_result like  CONCAT(CONCAT('%', #{bean.qualityResult}), '%')
+		</if>
+		<if test="bean.returnTime != null ">
+			and a.return_time = #{bean.returnTime }
+		</if>
+
+		<if test="bean.repairTime != null ">
+			and a.repair_time = #{bean.repairTime }
+		</if>
+
+		<if test="bean.repairUser != null and bean.repairUser != 0">
+			and a.repair_user =#{bean.repairUser}
+		</if>
+		order by repair_time desc
+	</select>
+</mapper>

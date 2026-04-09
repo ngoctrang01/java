@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.daemon.quartz.mapper.RestSquenceMapper">
+
+	<update id="restSquence">
+			update popularx.sequence set  current_value = 0 where  name !='seq_defect'
+	</update>
+
+	<select id="selectKeyParts" resultType="java.util.Map">
+			SELECT
+				a.SERIAL_NUMBER,
+				a.work_order,
+				a.ITEM_PART_ID,
+				a.ITEM_PART_SN,
+				b.part_desc
+			FROM
+				popularx.g_sn_keyparts a
+					LEFT JOIN popularx.sys_part b ON a.item_part_id = b.PART_ID
+			where a.tenant_id = 100
+			  and a.sys_flag is null
+				limit 0,200
+	</select>
+
+	<insert id="insertPartView" parameterType="java.util.Map">
+		INSERT INTO `popularx`.`part_view`
+		    (`SERIAL_NUMBER`, `WORK_ORDER`, `ITEM_PART_ID`, `ITEM_PART_SN`, `part_desc`, `systime`)
+VALUES
+		<foreach item="item" index="index" collection="list" separator=",">
+			(#{item.SERIAL_NUMBER},#{item.work_order},#{item.ITEM_PART_ID},
+			 #{item.ITEM_PART_SN},#{item.part_desc},#{item.systime})
+		</foreach>
+
+	</insert>
+
+	<update id="updateGsnkeyparts" parameterType="java.util.ArrayList">
+			update  popularx.g_sn_keyparts set sys_flag =1 where
+		ITEM_PART_SN in
+		<foreach collection="list" index="index" item="item"
+				 separator="," open="(" close=")">
+			#{item.ITEM_PART_SN}
+		</foreach>
+	</update>
+
+</mapper>

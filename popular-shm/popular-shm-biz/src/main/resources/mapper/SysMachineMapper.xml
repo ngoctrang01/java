@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysMachineMapper">
+
+  <resultMap id="sysMachineMap" type="cn.populartech.popular.mom.entity.SysMachineEntity">
+        <id property="machineId" column="MACHINE_ID"/>
+        <result property="machineCode" column="MACHINE_CODE"/>
+        <result property="machineDesc" column="MACHINE_DESC"/>
+        <result property="machineLoc" column="MACHINE_LOC"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="maxUsedCount" column="MAX_USED_COUNT"/>
+        <result property="usedCount" column="USED_COUNT"/>
+        <result property="machineTypeId" column="MACHINE_TYPE_ID"/>
+        <result property="tenantId" column="TENANT_ID"/>
+	  <result property="mainCode" column="MAIN_CODE"/>
+	  <result property="abbreCode" column="ABBRE_CODE"/>
+  </resultMap>
+
+	<select id="getsysMachinePage" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+						MACHINE_ID AS machineId,
+						machine_code AS machineCode,
+						machine_desc AS machineDesc,
+						machine_loc AS machineLoc,
+						a.enabled,
+						MAX_USED_COUNT AS maxUsedCount,
+						used_count AS usedCount,
+						a.MACHINE_TYPE_ID AS machineTypeId,
+						b.MACHINE_TYPE_NAME AS machineTypeName,
+						MAIN_CODE AS mainCode,
+						ABBRE_CODE as abbreCode
+				FROM
+						sys_machine a
+				LEFT JOIN sys_machine_type b ON a.MACHINE_TYPE_ID = b.MACHINE_TYPE_ID
+				where 1=1
+		<if test="paramMap.machineCode != null and paramMap.machineCode != ''">
+			and a.machine_code like  CONCAT(CONCAT('%', #{paramMap.machineCode}), '%')
+		</if>
+		and a.tenant_id =#{paramMap.tenantId}
+	</select>
+</mapper>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysModelMapper">
+
+  <resultMap id="sysModelMap" type="cn.populartech.popular.mom.entity.SysModel">
+                  <id property="modelId" column="model_id"/>
+                        <result property="modelName" column="model_name"/>
+                        <result property="modelType" column="model_type"/>
+                        <result property="modelDesc" column="model_desc"/>
+                        <result property="modelPesc" column="model_pesc"/>
+                        <result property="customerId" column="customer_id"/>
+                        <result property="enabled" column="enabled"/>
+                        <result property="burninTime" column="burnin_time"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="createUserid" column="create_userid"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="updateUserid" column="update_userid"/>
+	  					<result property="routeId" column="route_id"/>
+	  					<result property="samplingId" column="sampling_id"/>
+	 					 <result property="ruleId" column="rule_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+	  <result property="pksId" column="pks_id"/>
+            </resultMap>
+
+		<select id="getAllSysModel" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT
+				a.model_id AS modelId,
+				a.model_name AS modelName,
+				a.model_type AS modelType,
+				a.model_desc AS modelDesc,
+				a.model_pesc AS modelPesc,
+				a.customer_id AS customerId,
+				a.rule_id AS routeId,
+				a.sampling_id AS samplingId,
+				a.burnin_time AS burninTime,
+				a.create_time AS createTime,
+				a.enabled,
+				b.customer_name,
+				c.group_name,
+				d.route_name
+			FROM
+						sys_model a
+						LEFT JOIN sys_customer b ON a.customer_id = b.customer_id
+						LEFT JOIN sys_rule_group c ON a.rule_id = c.GROUP_ID
+						LEFT JOIN sys_route d ON a.route_id = d.ROUTE_ID
+					WHERE
+					 a.tenant_id = #{paramMap.tenantId}
+			<if test="paramMap.modelName != null and paramMap.modelName != ''  ">
+					and	a.model_name LIKE CONCAT('%',#{paramMap.modelName},'%')
+			</if>
+			<if test="paramMap.modelType != null and paramMap.modelType != ''  ">
+				  		AND a.model_type LIKE CONCAT('%',#{paramMap.modelType},'%')
+			</if>
+			<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+						AND a.enabled = #{paramMap.enabled}
+			</if>
+			<if test="paramMap.modelId != null   ">
+				AND a.model_id = #{paramMap.modelId}
+			</if>
+
+			LIMIT #{paramMap.start},#{paramMap.end}
+		</select>
+
+	<select id="getSysmodelCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			count(*)
+		FROM
+		sys_model a
+		WHERE
+		a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.modelName != null and paramMap.modelName != ''  ">
+			and	a.model_name LIKE CONCAT('%',#{paramMap.modelName},'%')
+		</if>
+		<if test="paramMap.modelType != null and paramMap.modelType != ''  ">
+			AND a.model_type LIKE CONCAT('%',#{paramMap.modelType},'%')
+		</if>
+		<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+			AND a.enabled = #{paramMap.enabled}
+		</if>
+	</select>
+</mapper>

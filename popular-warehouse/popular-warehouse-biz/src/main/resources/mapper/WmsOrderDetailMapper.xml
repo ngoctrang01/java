@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOrderDetailMapper">
+
+  <resultMap id="wmsOrderDetailMap" type="cn.populartech.popular.warehouse.entity.WmsOrderDetail">
+                  <id property="id" column="ID"/>
+                        <result property="orderId" column="ORDER_ID"/>
+                        <result property="orderNo" column="ORDER_NO"/>
+                        <result property="itemSeq" column="ITEM_SEQ"/>
+                        <result property="partId" column="PART_ID"/>
+                        <result property="issueQty" column="ISSUE_QTY"/>
+                        <result property="actualQty" column="ACTUAL_QTY"/>
+                        <result property="workOrder" column="WORK_ORDER"/>
+                        <result property="pdlineId" column="PDLINE_ID"/>
+                        <result property="machineId" column="MACHINE_ID"/>
+                        <result property="stationNo" column="STATION_NO"/>
+                        <result property="processId" column="PROCESS_ID"/>
+                        <result property="sourceWhid" column="SOURCE_WHID"/>
+                        <result property="sourceLocid" column="SOURCE_LOCID"/>
+                        <result property="targetWhid" column="TARGET_WHID"/>
+                        <result property="targetLocid" column="TARGET_LOCID"/>
+                        <result property="remark" column="REMARK"/>
+                        <result property="enabled" column="ENABLED"/>
+                        <result property="overissueFlag" column="OVERISSUE_FLAG"/>
+                        <result property="status" column="STATUS"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="createTime" column="CREATE_TIME"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+	  <result property="warehouseId" column="WAREHOUSE_ID"/>
+	  <result property="warehouseNo" column="WAREHOUSE_NO"/>
+	  <result property="warehouseName" column="WAREHOUSE_NAME"/>
+	  <result property="locationId" column="LOCATION_ID"/>
+            </resultMap>
+
+
+
+	<select id="getWmsOrderDetailList" resultMap="wmsOrderDetailDtoMap" parameterType="cn.populartech.popular.warehouse.entity.WmsOrderDetailDto">
+		select wod.*,sp.PART_NO,sp.PART_TYPE,
+		       (SELECT LOCATION_NAME FROM WMS_LOCATION WHERE LOCATION_ID = wod.SOURCE_LOCID) as sourceLocationName,
+		       (SELECT LOCATION_NO FROM WMS_LOCATION WHERE LOCATION_ID = wod.SOURCE_LOCID) as sourceLocationNo,
+			   (SELECT LOCATION_NAME FROM WMS_LOCATION WHERE LOCATION_ID = wod.TARGET_LOCID) as targetLocationName,
+			   (SELECT LOCATION_NO FROM WMS_LOCATION WHERE LOCATION_ID = wod.TARGET_LOCID) as targetLocationNo
+		from wms_order_detail wod
+		    left join sys_part sp on wod.PART_ID = sp.PART_ID
+		where wod.TENANT_ID = #{tenantId}
+
+		<if test="wmsOrderDetailDto.partNo != null and wmsOrderDetailDto.partNo != '' ">
+			and sp.PART_NO like concat('%', #{wmsOrderDetailDto.partNo},'%')
+		</if>
+		<if test="wmsOrderDetailDto.status != null">
+			and wod.STATUS = #{wmsOrderDetailDto.status}
+		</if>
+
+		order by wod.CREATE_TIME desc
+		limit #{page}, #{pageSize};
+	</select>
+
+	<select id="getWmsOrderDetailTotal" resultType="java.lang.Integer">
+		select count(1) from wms_order_detail wod left join sys_part sp on wod.PART_ID = sp.PART_ID
+		where wod.TENANT_ID = #{tenantId}
+
+		<if test="wmsOrderDetailDto.partNo != null and wmsOrderDetailDto.partNo != '' ">
+			and sp.PART_NO like concat('%', #{wmsOrderDetailDto.partNo},'%')
+		</if>
+
+		<if test="wmsOrderDetailDto.status != null">
+			and wod.STATUS = #{wmsOrderDetailDto.status}
+		</if>
+
+	</select>
+
+    <resultMap id="wmsOrderDetailDtoMap" type="cn.populartech.popular.warehouse.entity.WmsOrderDetailDto">
+		<id property="id" column="ID"/>
+		<result property="orderId" column="ORDER_ID"/>
+		<result property="orderNo" column="ORDER_NO"/>
+		<result property="itemSeq" column="ITEM_SEQ"/>
+		<result property="partId" column="PART_ID"/>
+		<result property="issueQty" column="ISSUE_QTY"/>
+		<result property="actualQty" column="ACTUAL_QTY"/>
+		<result property="workOrder" column="WORK_ORDER"/>
+		<result property="pdlineId" column="PDLINE_ID"/>
+		<result property="machineId" column="MACHINE_ID"/>
+		<result property="stationNo" column="STATION_NO"/>
+		<result property="processId" column="PROCESS_ID"/>
+		<result property="sourceWhid" column="SOURCE_WHID"/>
+		<result property="sourceLocid" column="SOURCE_LOCID"/>
+		<result property="targetWhid" column="TARGET_WHID"/>
+		<result property="targetLocid" column="TARGET_LOCID"/>
+		<result property="remark" column="REMARK"/>
+		<result property="enabled" column="ENABLED"/>
+		<result property="overissueFlag" column="OVERISSUE_FLAG"/>
+		<result property="status" column="STATUS"/>
+		<result property="createUserid" column="CREATE_USERID"/>
+		<result property="createTime" column="CREATE_TIME"/>
+		<result property="updateUserid" column="UPDATE_USERID"/>
+		<result property="updateTime" column="UPDATE_TIME"/>
+		<result property="tenantId" column="TENANT_ID"/>
+		<result property="warehouseId" column="WAREHOUSE_ID"/>
+		<result property="warehouseNo" column="WAREHOUSE_NO"/>
+		<result property="warehouseName" column="WAREHOUSE_NAME"/>
+		<result property="locationId" column="LOCATION_ID"/>
+	</resultMap>
+
+	<select id="getPage" resultType="cn.populartech.popular.warehouse.dto.WmsOrderDetailPageResp">
+		select d.*,
+			   p.part_no,
+			   sl.LOCATION_NO as sourceLocNo,
+			   sl.LOCATION_NAME as sourceLocName,
+			   tl.LOCATION_NO as targetLocNo,
+			   tl.LOCATION_NAME as targetLocName,
+			   sw.WAREHOUSE_NO as sourceWhNo,
+			   sw.WAREHOUSE_NAME as sourceWhName,
+			   tw.WAREHOUSE_NO as targetWhNo,
+			   tw.WAREHOUSE_NAME as targetWhName
+		from  wms_order_detail d
+				  left join popularx.sys_part p on d.PART_ID = p.part_id
+				  left join wms_location sl on d.SOURCE_LOCID = sl.LOCATION_ID
+				  left join wms_location tl on d.TARGET_LOCID = tl.LOCATION_ID
+				  left join wms_warehouse sw on d.SOURCE_WHID = sw.WAREHOUSE_ID
+				  left join wms_warehouse tw on d.TARGET_WHID = tw.WAREHOUSE_ID
+		where d.ORDER_ID = #{req.orderId}
+-- 		精确查询partId
+		<if test="req.partId != null and req.partId != '' ">
+			and d.PART_ID = #{req.partId}
+		</if>
+-- 		模糊查询partNo
+		<if test="req.partNo != null and req.partNo != '' ">
+			and p.PART_NO like concat('%', #{req.partNo},'%')
+		</if>
+-- 		status
+		<if test="req.status != null">
+			and d.STATUS = #{req.status}
+		</if>
+-- 		sourceWhid
+		<if test="req.sourceWhid != null  ">
+			and d.SOURCE_WHID = #{req.sourceWhid}
+		</if>
+-- 		sourceWhNo
+		<if test="req.sourceWhNo != null and req.sourceWhNo != '' ">
+			and sw.WAREHOUSE_NO like concat('%', #{req.sourceWhNo},'%')
+		</if>
+-- 		sourceWhName
+		<if test="req.sourceWhName != null and req.sourceWhName != '' ">
+			and sw.WAREHOUSE_NAME like concat('%', #{req.sourceWhName},'%')
+		</if>
+
+-- 		targetWhid
+		<if test="req.targetWhid != null  ">
+			and d.TARGET_WHID = #{req.targetWhid}
+		</if>
+-- 		targetWhNo
+		<if test="req.targetWhNo != null and req.targetWhNo != '' ">
+			and tw.WAREHOUSE_NO like concat('%', #{req.targetWhNo},'%')
+		</if>
+-- 		targetWhName
+		<if test="req.targetWhName != null and req.targetWhName != '' ">
+			and tw.WAREHOUSE_NAME like concat('%', #{req.targetWhName},'%')
+		</if>
+-- 		sourceLocid
+		<if test="req.sourceLocid != null  ">
+			and d.SOURCE_LOCID = #{req.sourceLocid}
+		</if>
+-- 		sourceLocNo
+		<if test="req.sourceLocNo != null and req.sourceLocNo != '' ">
+			and sl.LOCATION_NO like concat('%', #{req.sourceLocNo},'%')
+		</if>
+-- 		sourceLocName
+		<if test="req.sourceLocName != null and req.sourceLocName != '' ">
+			and sl.LOCATION_NAME like concat('%', #{req.sourceLocName},'%')
+		</if>
+-- 		targetLocid
+		<if test="req.targetLocid != null  ">
+			and d.TARGET_LOCID = #{req.targetLocid}
+		</if>
+-- 		targetLocNo
+		<if test="req.targetLocNo != null and req.targetLocNo != '' ">
+			and tl.LOCATION_NO like concat('%', #{req.targetLocNo},'%')
+		</if>
+-- 		targetLocName
+		<if test="req.targetLocName != null and req.targetLocName != '' ">
+			and tl.LOCATION_NAME like concat('%', #{req.targetLocName},'%')
+		</if>
+
+
+-- 		enabled
+		<if test="req.enabled != null">
+			and d.ENABLED = #{req.enabled}
+		</if>
+
+		order by ITEM_SEQ  ;
+
+	</select>
+
+
+</mapper>

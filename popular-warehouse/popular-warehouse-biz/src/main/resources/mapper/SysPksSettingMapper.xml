@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.SysPksSettingMapper">
+
+  <resultMap id="sysPksSettingMap" type="cn.populartech.popular.warehouse.entity.SysPksSettingEntity">
+        <id property="id" column="id"/>
+        <result property="pdlineId" column="pdline_id"/>
+        <result property="terminalId" column="terminal_id"/>
+        <result property="boxModel" column="box_model"/>
+        <result property="caseModel" column="case_model"/>
+        <result property="boardModel" column="board_model"/>
+        <result property="packAction" column="pack_action"/>
+        <result property="packBase" column="pack_base"/>
+        <result property="description" column="description"/>
+        <result property="updateUserid" column="update_userid"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+	<select id="getSysPksSettingPage" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+		a.id AS id,
+		a.pdline_id AS pdlineId,
+		a.terminal_id AS terminalId,
+		a.box_model AS boxModel,
+		a.case_model AS caseModel,
+		a.board_model AS boardModel,
+		a.pack_action AS packAction,
+		a.pack_base AS packBase,
+		a.description AS description,
+		a.create_time AS createTime,
+		a.create_by AS createBy,
+		a.update_time AS updateTime,
+		a.update_userid AS updateUserid,
+		b.pdline_name AS pdlineName,
+		c.TERMINAL_NAME AS terminalName
+		FROM
+		sys_pks_setting a
+		LEFT JOIN popularx.sys_pdline b ON a.pdline_id = b.PDLINE_ID
+		LEFT JOIN popularx.sys_terminal c ON a.terminal_id = c.terminal_id
+		WHERE
+		1=1
+		<if test="paramMap.pdlineId != null and paramMap.pdlineId != 0">
+			and a.pdline_id = #{paramMap.pdlineId}
+		</if>
+		<if test="paramMap.terminalId != null and paramMap.terminalId != 0">
+			AND a.terminal_id = #{paramMap.terminalId}
+		</if>
+	</select>
+</mapper>

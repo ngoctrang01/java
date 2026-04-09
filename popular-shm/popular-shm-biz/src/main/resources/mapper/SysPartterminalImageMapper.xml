@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysPartterminalImageMapper">
+
+  <resultMap id="sysPartterminalImageMap" type="cn.populartech.popular.mom.entity.SysPartterminalImageEntity">
+        <id property="id" column="id"/>
+        <result property="temterminId" column="temTermin_id"/>
+        <result property="fileId" column="file_id"/>
+        <result property="imageId" column="image_id"/>
+        <result property="tenantId" column="TENANT_ID"/>
+        <result property="deptId" column="dept_id"/>
+  </resultMap>
+	<select id="getSysPartterminalImagePage" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.entity.SysPartterminalImageEntity" >
+					SELECT
+						a.id,
+					a.temTermin_id as temterminId,
+					a.file_id as fileId,
+					a.image_id as imageId,
+					a.TENANT_ID as tenantId,
+					a.dept_id as deptId,
+					c.file_name as fileName,
+					d.img_name as imgNmae,
+					d.img_url as imgUrl
+					FROM
+						sys_partterminal_image a
+						LEFT JOIN popularx.sys_parttemplate_terminal b ON a.temTermin_id = b.terminal_id
+						LEFT JOIN sys_sop_file c ON a.file_id = c.id
+						LEFT JOIN sys_sopfile_detail d ON a.image_id = d.id
+						where 1=1
+						and a.TENANT_ID =#{sysPartterminalImage.tenantId}
+		<if test="sysPartterminalImage.temterminId != null and sysPartterminalImage.temterminId != 0">
+		and a.temTermin_id = #{sysPartterminalImage.temterminId}
+		</if>
+	</select>
+</mapper>

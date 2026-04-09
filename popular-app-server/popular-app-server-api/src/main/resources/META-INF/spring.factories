@@ -1,0 +1,2 @@
+cn.populartech.popular.common.feign.PopularFeignAutoConfiguration=\
+  cn.populartech.popular.app.api.feign.RemoteAppUserService

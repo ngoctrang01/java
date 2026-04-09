@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsStockSplitTrackMapper">
+
+  <resultMap id="wmsStockSplitTrackMap" type="cn.populartech.popular.warehouse.entity.WmsStockSplitTrackEntity">
+        <id property="id" column="id"/>
+        <result property="parentReelNo" column="parent_reel_no"/>
+        <result property="reelNo" column="reel_no"/>
+        <result property="splitIndex" column="split_index"/>
+        <result property="createUserid" column="create_userid"/>
+        <result property="createTime" column="create_time"/>
+        <result property="tenantId" column="tenant_id"/>
+  </resultMap>
+</mapper>

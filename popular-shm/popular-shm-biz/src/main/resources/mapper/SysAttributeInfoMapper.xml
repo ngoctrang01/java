@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysAttributeInfoMapper">
+
+  <resultMap id="sysAttributeInfoMap" type="cn.populartech.popular.mom.entity.SysAttributeInfoEntity">
+        <id property="id" column="id"/>
+        <id property="attributeCode" column="attribute_code"/>
+        <id property="attributeName" column="attribute_name"/>
+        <id property="attributeType" column="attribute_type"/>
+        <id property="createUser" column="create_user"/>
+        <id property="updateUser" column="update_user"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+	  <id property="defaultValue" column="default_value"/>
+  </resultMap>
+	<select id="getSysAttributeInfoPage" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT
+			a.id ,
+				attribute_code as attributeCode,
+				attribute_name as attributeName,
+				attribute_type as  attributeType,
+				default_value as defaultValue,
+				a.create_time as createTime,
+				a.create_by as createBy,
+				a.update_by as updateBy,
+				a.update_time as updateTime,
+				b.type_name  as typeName
+			FROM
+				sys_attribute_info a
+				LEFT JOIN sys_attribute_type b ON a.attribute_type = b.type_id
+			where  1=1
+		<if test="paramMap.attributeCode != null and paramMap.attributeCode != ''">
+			and a.attribute_code like  CONCAT(CONCAT('%', #{paramMap.attributeCode}), '%')
+		</if>
+		<if test="paramMap.attributeName != null and paramMap.attributeName != ''">
+			and a.attribute_name like  CONCAT(CONCAT('%', #{paramMap.attributeName}), '%')
+		</if>
+		<if test="paramMap.attributeType != null and paramMap.attributeType != ''">
+			and a.attribute_type = #{paramMap.attributeType}
+		</if>
+			and a.tenant_id = #{paramMap.tenantId}
+			order by a.create_time desc
+
+	</select>
+
+	<select id="getAttributeList" resultType="java.util.Map" parameterType="java.util.Map">
+				SELECT
+						*
+					FROM
+						sys_attribute_info a
+						LEFT JOIN sys_attribute_type b ON a.attribute_type = b.type_id
+					WHERE
+						( a.attribute_name LIKE  CONCAT(CONCAT('%', #{paramMap.attributeName}), '%')
+						 		OR a.id = #{paramMap.attributeName})
+						AND b.type_code =#{paramMap.typeCode}
+						and a.tenant_id = #{paramMap.tenantId}
+	</select>
+</mapper>

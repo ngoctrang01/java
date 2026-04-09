@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.popular.mapper.SysSopfileDetailMapper">
+
+  <resultMap id="sysSopfileDetailMap" type="cn.populartech.popular.mom.entity.SysSopfileDetailEntity">
+        <id property="id" column="id"/>
+        <result property="fileId" column="file_id"/>
+        <result property="serialNumber" column="serial_number"/>
+        <result property="imgUrl" column="img_url"/>
+        <result property="createBy" column="CREATE_BY"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+        <result property="remarks" column="remarks"/>
+        <result property="deptId" column="dept_id"/>
+	  <result property="imgName" column="img_name"/>
+  </resultMap>
+</mapper>

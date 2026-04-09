@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsRtItemMapper">
+
+  <resultMap id="wmsRtItemMap" type="cn.populartech.popular.warehouse.entity.WmsRtItemEntity">
+        <id property="id" column="id"/>
+        <result property="rtId" column="RT_ID"/>
+        <result property="rtSeq" column="RT_SEQ"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="partVersion" column="PART_VERSION"/>
+        <result property="datecode" column="DATECODE"/>
+        <result property="incomingQty" column="INCOMING_QTY"/>
+        <result property="status" column="STATUS"/>
+        <result property="lotNo" column="LOT_NO"/>
+        <result property="vendorLotno" column="VENDOR_LOTNO"/>
+        <result property="vendorPartno" column="VENDOR_PARTNO"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="receiveQty" column="RECEIVE_QTY"/>
+        <result property="rejectQty" column="REJECT_QTY"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+    <select id="getPage" resultType="cn.populartech.popular.warehouse.dto.WmsRtItemPageResp">
+		select a.*, p.part_no, wr.RT_NO, wr.RECEIVE_TIME  from  wms_rt_item a
+		left join popularx.sys_part p on a.PART_ID = p.PART_ID
+		left join wms_rtno wr on a.RT_ID = wr.RT_ID
+	    where 1=1
+-- 			精确查询 rtId
+		<if test="req.rtId != null ">
+			and a.RT_ID = #{req.rtId}
+		</if>
+-- 			精确查询 rtSeq
+		<if test="req.rtSeq != null ">
+			and a.RT_SEQ = #{req.rtSeq}
+		</if>
+-- 			模糊查询 part_no
+		<if test="req.partNo != null and req.partNo != ''">
+			and p.part_no like concat('%',#{req.partNo},'%')
+		</if>
+-- 			精确查询 status
+		<if test="req.status != null ">
+			and a.status = #{req.status}
+		</if>
+		order by a.RT_SEQ
+
+	</select>
+</mapper>

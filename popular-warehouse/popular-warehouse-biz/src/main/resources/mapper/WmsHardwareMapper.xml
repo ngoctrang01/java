@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsHardwareMapper">
+
+  <resultMap id="wmsHardwareMap" type="cn.populartech.popular.warehouse.entity.WmsHardwareEntity">
+        <id property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="locationId" column="location_id"/>
+        <result property="partId" column="part_id"/>
+        <result property="batchNum" column="batch_num"/>
+        <result property="inputNum" column="input_num"/>
+        <result property="status" column="status"/>
+        <result property="operateId" column="operate_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+	<insert id="insertWmsHardwareTable">
+		insert into wms_hardware select * from wms_hardware_tmp a where a.id in
+		<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+			#{item}
+		</foreach>
+	</insert>
+
+	<insert id="insertHardwareRecordTable">
+		insert into wms_hardware_record
+		(
+		warehouse_id,
+		location_id,
+		part_id,
+		batch_num,
+		input_num,
+		status,
+		operate_id,
+		create_by,
+		create_time,
+		update_by,
+		update_time,
+		tenant_id,
+		 type
+		)
+		select
+		warehouse_id,
+		location_id,
+		part_id,
+		batch_num,
+		input_num,
+		status,
+		operate_id,
+		create_by,
+		create_time,
+		update_by,
+		update_time,
+		tenant_id,
+		#{type}
+		from wms_hardware_tmp a where a.id in
+		<foreach item="item" index="index" collection="array"  open="(" separator="," close=")">
+			#{item}
+		</foreach>
+	</insert>
+
+	<select id="getOperateList" resultType="java.util.Map">
+		select item_value as userName,
+			   label AS name
+		from popularx.sys_dict_item t
+		where t.dict_type = 'NECK_USER';
+	</select>
+
+	<select id="page" resultType="java.util.Map">
+		select a.*,
+		       s.part_no AS partNo,
+				s.part_desc AS partDesc,
+		       w.WAREHOUSE_NO AS warehouseNo,
+			   l.LOCATION_NO AS locationNo
+		from wms_hardware a
+		left join popularx.sys_part s on a.PART_ID = s.part_id
+		left join wms_warehouse w on a.WAREHOUSE_ID = w.WAREHOUSE_ID
+		left join wms_location l on a.LOCATION_ID = l.LOCATION_ID
+		where 1=1
+		<if test="req.partId != null">
+			and s.part_id = #{req.partId}
+		</if>
+		-- 		模糊查询 partNo
+		<if test="req.partNo != null and req.partNo != ''">
+			and s.part_no like concat('%',#{req.partNo},'%')
+		</if>
+		-- 		精确查询 warehouseId
+		<if test="req.warehouseId != null">
+			and a.WAREHOUSE_ID = #{req.warehouseId}
+		</if>
+		-- 		模糊查询 warehouseNo
+		<if test="req.warehouseNo != null and req.warehouseNo != ''">
+			and w.WAREHOUSE_NO like concat('%',#{req.warehouseNo},'%')
+		</if>
+		-- 		模糊查询warehouseName
+		<if test="req.warehouseName != null and req.warehouseName != ''">
+			and w.WAREHOUSE_NAME like concat('%',#{req.warehouseName},'%')
+		</if>
+		-- 		精确查询 locationId
+		<if test="req.locationId != null">
+			and a.LOCATION_ID = #{req.locationId}
+		</if>
+		-- 		模糊查询 locationNo
+		<if test="req.locationNo != null and req.locationNo != ''">
+			and l.LOCATION_NO like concat('%',#{req.locationNo},'%')
+		</if>
+		-- 		模糊查询 locationName
+		<if test="req.locationName != null and req.locationName != ''">
+			and l.LOCATION_NAME like concat('%',#{req.locationName},'%')
+		</if>
+		-- 		精确查询status
+		<if test="req.status != null">
+			and a.STATUS = #{req.status}
+		</if>
+
+		order by a.create_time desc;
+	</select>
+</mapper>

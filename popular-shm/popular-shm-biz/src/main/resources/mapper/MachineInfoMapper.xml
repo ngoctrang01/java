@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.MachineInfoMapper">
+
+  <resultMap id="machineInfoMap" type="cn.populartech.popular.mom.entity.MachineInfoEntity">
+        <id property="machineId" column="machine_id"/>
+        <id property="machineCode" column="machine_code"/>
+        <id property="machineName" column="machine_name"/>
+        <id property="typeId" column="type_id"/>
+        <id property="enabled" column="enabled"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="gunQty" column="gun_qty"/>
+        <id property="holeQty" column="hole_qty"/>
+        <id property="stationQty" column="station_qty"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getMachineInfoPage" parameterType="cn.populartech.popular.mom.entity.MachineInfoEntity" resultType="java.util.Map">
+            SELECT
+                  a.machine_id AS machineId,
+                  a.machine_code as machineCode,
+                 a.machine_name as machineName,
+                  a.type_id as typeId,
+                  b.machine_type_code as machineTypeCode,
+                  b.machine_type_name as machineTypeName,
+                  a.enabled,
+                  a.create_by as createBy,
+                  a.create_time as createTime,
+                  a.update_by as updateBy,
+                  a.gun_qty as gunQty,
+                  a.station_qty as stationQty,
+                  a.stage_id as stageId,
+                  c.stage_code as stageCode,
+                  c.stage_name as stageName
+            FROM
+                  machine_info a
+                        LEFT JOIN machine_type b ON a.type_id = b.machine_type_id
+                        LEFT JOIN sys_stage c ON a.stage_id = c.stage_id
+
+            where 1 =1  and a.tenant_id = #{bean.tenantId}
+            <if test="bean.machineCode != null and bean.machineCode != ''">
+                and   a.machine_code LIKE CONCAT('%',#{bean.machineCode},'%')
+            </if>
+
+            <if test="bean.machineName != null and bean.machineName != ''">
+                  and   a.machine_name LIKE CONCAT('%',{#bean.machineName},'%')
+            </if>
+            <if test="bean.enabled != null and bean.enabled != ''">
+                  and   a.enabled LIKE =#{bean.enabled}
+            </if>
+
+            <if test="bean.typeId != null ">
+                  and   a.typeId LIKE =#{bean.typeId}
+            </if>
+            order by a.create_time desc
+      </select>
+</mapper>

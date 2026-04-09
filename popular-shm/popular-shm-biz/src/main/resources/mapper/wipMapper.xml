@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.wip.WipMapper">
+    <select id="getBurnInContainer" parameterType="java.util.Map" resultType="java.lang.Integer">
+        select count(*) rCount from sys_burnin_container where container_no=#{paramMap.containerNo} and tenant_id=#{paramMap.tenantId}
+    </select>
+    <select id="getBurnContainerId"  resultType="java.lang.Integer">
+        select CONTAINER_ID from sys_burnin_container where  container_no=#{containerNo} and tenant_id=#{tenantId}
+    </select>
+
+    <select id="getContainerSn" parameterType="java.util.Map" resultType="java.util.Map">
+        select aa.CONTAINER_NO containerNo,bb.work_order workOrder,bb.serial_number serialNumber,
+               bb.part_id partId,bb.part_no partNo,bb.timer,bb.START_BURNIN_TIME startBurninTime,
+               bb.start_emp_id  startEmpId,bb.container_id containerId,bb.tenant_id tenantId,bb.END_BURNIN_TIME endBurnTime,
+               bb.end_emp_id endEmpId,bb.startEmpName,bb.endEmpName
+        from sys_burnin_container aa,(
+            select a.work_order,a.serial_number,a.part_id,b.part_no,a.timer,a.START_BURNIN_TIME,
+                   a.start_emp_id,a.container_id,a.tenant_id,a.end_EMP_ID,a.END_BURNIN_TIME,
+                   c.username startEmpName,d.username endEmpName
+            from g_sn_burnin a
+                     left join sys_part b on a.part_id=b.part_id and a.tenant_id=b.tenant_id
+                     left join sys_user c on a.start_emp_id=c.user_id and a.tenant_id=c.tenant_id
+                     left join sys_user d on a.END_EMP_ID=d.user_id and a.TENANT_ID=d.tenant_id
+            where a.END_BURNIN_TIME is null) bb
+        where aa.CONTAINER_ID=bb.container_id
+          and aa.TENANT_ID=bb.TENANT_ID
+          and aa.CONTAINER_NO=#{paramMap.containerNo}
+          and aa.tenant_id=#{paramMap.tenantId}
+    </select>
+    <select id="getSnBurIn" parameterType="java.util.Map" resultType="java.util.Map">
+        select a.work_order workOrder,a.serial_number serialNumber,a.part_id partId,b.part_no partNo,
+               a.timer,a.START_BURNIN_TIME startBurninTime,a.start_emp_id startEmpId,a.container_id containerId,
+               a.tenant_id tenantId,a.end_EMP_ID endEmpId,a.END_BURNIN_TIME endBurInTime,
+               c.username startEmpName,d.username endEmpName,a.CONTAINER_NO containerNo,now() nowTime,
+               TIMESTAMPDIFF(MINUTE,a.START_BURNIN_TIME,NOW()) burnTime
+        from g_sn_burnin a
+                 left join sys_part b on a.part_id=b.part_id and a.tenant_id=b.tenant_id
+                 left join sys_user c on a.start_emp_id=c.user_id and a.tenant_id=c.tenant_id
+                 left join sys_user d on a.END_EMP_ID=d.user_id and a.TENANT_ID=d.tenant_id
+        where a.SERIAL_NUMBER=#{paramMap.serialNumber} and a.tenant_id=#{paramMap.tenantId}
+    </select>
+    <select id="getContainerBurOut" parameterType="java.util.Map" resultType="java.util.Map">
+        select a.work_order workOrder,a.serial_number serialNumber,a.part_id partId,b.part_no partNo,
+               a.timer,a.START_BURNIN_TIME startBurninTime,a.start_emp_id startEmpId,a.container_id containerId,
+               a.tenant_id tenantId,a.end_EMP_ID endEmpId,a.END_BURNIN_TIME endBurInTime,
+               c.username startEmpName,d.username endEmpName,a.CONTAINER_NO containerNo,now() nowTime,
+               TIMESTAMPDIFF(MINUTE,a.START_BURNIN_TIME,NOW()) burnTime
+        from g_sn_burnin a
+                 left join sys_part b on a.part_id=b.part_id and a.tenant_id=b.tenant_id
+                 left join sys_user c on a.start_emp_id=c.user_id and a.tenant_id=c.tenant_id
+                 left join sys_user d on a.END_EMP_ID=d.user_id and a.TENANT_ID=d.tenant_id
+        where a.END_BURNIN_TIME is not null and a.CONTAINER_NO=#{paramMap.containerNo} and a.tenant_id=#{paramMap.tenantId}
+    </select>
+    <select id="checkSnForSn" parameterType="java.util.Map" resultType="java.util.Map">
+        select work_flag,current_status from g_sn_status where serial_number= #{paramMap.serialNumber} and tenant_id=#{paramMap.tenantId}
+    </select>
+    <select id="checkSnForcSn" parameterType="java.util.Map" resultType="java.util.Map">
+        select work_flag,current_status from g_sn_status where customer_sn= #{paramMap.serialNumber} and tenant_id=#{paramMap.tenantId}
+    </select>
+    <select id="checkSnForkSn" parameterType="java.util.Map" resultType="java.util.Map">
+        select a.work_flag,a.current_status from g_sn_status a,g_sn_keyparts b  where a.serial_number=b.SERIAL_NUMBER
+                                                                                  and b.ITEM_PART_SN= #{paramMap.serialNumber} and a.tenant_id=#{paramMap.tenantId} and a.TENANT_ID=b.TENANT_ID
+    </select>
+
+    <insert id="insertBurnIn" parameterType="java.util.Map">
+        insert into g_sn_burnin
+        (work_order,part_id,serial_number,start_burnin_time,current_status,in_temperature,
+         container_no,container_id,start_emp_id,tenant_id,terminal_id,timer)
+        values
+            (#{paramMap.workOrder},#{paramMap.partId},#{paramMap.serialNumber},NOW(),#{paramMap.currentStatus},#{paramMap.inTemperature},
+             #{paramMap.containerNo},#{paramMap.containerId},#{paramMap.empId},#{paramMap.tenantId},#{paramMap.terminalId},#{paramMap.burnTime})
+    </insert>
+    <insert id="insertBurnInHt" parameterType="java.util.Map">
+        insert into g_sn_burnin_ht select * from g_sn_burnin where  serial_number= #{paramMap.serialNumber} and tenant_id=#{paramMap.tenantId}
+    </insert>
+    <delete id="deleteBurnOutBySn" parameterType="java.util.Map">
+        delete  from g_sn_burnin where  serial_number= #{paramMap.serialNumber} and tenant_id=#{paramMap.tenantId}
+    </delete>
+    <delete id="deleteBurnOutByContainer" parameterType="java.util.Map">
+        delete  from g_sn_burnin where END_BURNIN_TIME is not null and  CONTAINER_NO=#{paramMap.containerNo}
+        and tenant_id=#{paramMap.tenantId}
+    </delete>
+    <update id="updateBurnOutBySn" parameterType="java.util.Map">
+        update g_sn_burnin set END_BURNIN_TIME=NOW(),END_EMP_ID=#{paramMap.empId},
+        TOTAL_BURNIN_TIME=TIMESTAMPDIFF(MINUTE,START_BURNIN_TIME,NOW()),CURRENT_STATUS='0'
+        where serial_number= #{paramMap.serialNumber} and tenant_id=#{paramMap.tenantId} and END_BURNIN_TIME is null
+    </update>
+    <update id="updateBurnOutByContainer" parameterType="java.util.Map">
+        update g_sn_burnin set END_BURNIN_TIME=NOW(),end_emp_id=#{paramMap.empId},TOTAL_BURNIN_TIME=TIMESTAMPDIFF(MINUTE,START_BURNIN_TIME,NOW()),CURRENT_STATUS='0'
+        where TIMESTAMPDIFF(MINUTE,START_BURNIN_TIME,NOW())>timer and END_BURNIN_TIME is null
+          and CONTAINER_NO=#{paramMap.containerNo} and tenant_id=#{paramMap.tenantId}
+    </update>
+</mapper>

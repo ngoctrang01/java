@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsOutStockMapper">
+
+  <resultMap id="wmsOutStockMap" type="cn.populartech.popular.warehouse.entity.WmsOutStockEntity">
+        <id property="outId" column="out_id"/>
+        <result property="customerId" column="customer_id"/>
+	  	<result property="orderId" column="order_id"/>
+        <result property="partId" column="part_id"/>
+        <result property="inputNum" column="input_num"/>
+        <result property="notes" column="notes"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+	  <result property="weight" column="weight"/>
+	  <result property="status" column="status"/>
+	  <result property="type" column="type"/>
+  </resultMap>
+	<select id="selectByCustId" resultType="java.util.Map">
+		select a.*,b.part_no,b.part_desc as partDesc from wms_out_stock a
+		    	left join wms_stock c on c.REEL_NO = a.serial_number
+		         left join popularx.sys_part b on c.part_id = b.part_id
+		         where a.type = 1 and a.customer_id = #{custId} and a.enabled = '1' and a.status = 1
+		order by 	a.create_time desc;
+	</select>
+	<select id="selectOutHisList" resultType="java.util.Map">
+	SELECT
+			b.customer_name, c.part_no, c.part_desc AS partDesc, a.num
+		FROM
+			(SELECT
+				 t.customer_id, part_id AS partId, SUM(t.input_num) AS num, serial_number,create_time
+			 FROM
+				 wms_out_stock t
+			 WHERE
+				 t.status = 2 AND t.type = 1
+			 GROUP BY t.customer_id , part_id, serial_number,create_time) a
+				LEFT JOIN
+			popularx_wms.wms_stock d ON a.serial_number = d.REEL_NO
+				LEFT JOIN
+			popularx.sys_customer b ON a.customer_id = b.customer_id
+				LEFT JOIN
+			popularx.sys_part c ON d.part_id = c.part_id
+			order by a.create_time desc
+
+	</select>
+</mapper>

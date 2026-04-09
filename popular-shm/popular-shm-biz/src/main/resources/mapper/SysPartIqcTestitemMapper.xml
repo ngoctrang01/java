@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysPartIqcTestitemMapper">
+
+  <resultMap id="sysPartIqcTestitemMap" type="cn.populartech.popular.mom.entity.SysPartIqcTestitemEntity">
+        <id property="id" column="id"/>
+        <result property="recid" column="RECID"/>
+        <result property="itemId" column="ITEM_ID"/>
+        <result property="itemTypeId" column="ITEM_TYPE_ID"/>
+        <result property="upperLimit" column="UPPER_LIMIT"/>
+        <result property="lowerLimit" column="LOWER_LIMIT"/>
+        <result property="middleLimit" column="MIDDLE_LIMIT"/>
+        <result property="upperControlLimit" column="UPPER_CONTROL_LIMIT"/>
+        <result property="lowerControlLimit" column="LOWER_CONTROL_LIMIT"/>
+        <result property="unit" column="UNIT"/>
+        <result property="sortIndex" column="SORT_INDEX"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+	  <result property="standard" column="standard"/>
+  </resultMap>
+    <select id="getPage" resultType="cn.populartech.popular.mom.dto.SysPartIqcTestitemPageResp">
+		select a.*,b.ITEM_NAME,b.ITEM_CODE, c.ITEM_TYPE_NAME, c.ITEM_TYPE_CODE, t.label as unitLabel
+		from sys_part_iqc_testitem a
+				 left join sys_test_item b  on a.ITEM_ID = b.ITEM_ID
+				 left join sys_test_item_type c on a.ITEM_TYPE_ID = c.ITEM_TYPE_ID
+				 left join popularx.sys_dict_item t on a.unit = t.id
+		where 1=1
+		<if test="req.recid != null ">
+			and a.RECID = #{req.recid}
+		</if>
+		<if test="req.itemTypeId != null ">
+			and a.ITEM_TYPE_ID = #{req.itemTypeId}
+		</if>
+		<if test="req.itemName != null and req.itemName != ''">
+			and b.ITEM_NAME like concat('%',#{req.itemName},'%')
+		</if>
+		<if test="req.itemCode != null and req.itemCode != ''">
+			and b.ITEM_CODE like concat('%',#{req.itemCode},'%')
+		</if>
+-- 		enabled 精确查询
+		<if test="req.enabled != null and req.enabled != ''">
+			and a.ENABLED = #{req.enabled}
+		</if>
+
+		order by b.ITEM_CODE asc,create_time desc
+
+	</select>
+</mapper>

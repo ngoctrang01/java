@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.WmsOrderDetailMapper">
+
+  <resultMap id="wmsOrderDetailMap" type="cn.populartech.popular.mom.entity.WmsOrderDetail">
+                  <id property="id" column="ID"/>
+                        <result property="orderId" column="ORDER_ID"/>
+                        <result property="orderNo" column="ORDER_NO"/>
+                        <result property="itemSeq" column="ITEM_SEQ"/>
+                        <result property="partId" column="PART_ID"/>
+                        <result property="issueQty" column="ISSUE_QTY"/>
+                        <result property="actualQty" column="ACTUAL_QTY"/>
+                        <result property="workOrder" column="WORK_ORDER"/>
+                        <result property="pdlineId" column="PDLINE_ID"/>
+                        <result property="machineId" column="MACHINE_ID"/>
+                        <result property="stationNo" column="STATION_NO"/>
+                        <result property="processId" column="PROCESS_ID"/>
+                        <result property="sourceWhid" column="SOURCE_WHID"/>
+                        <result property="sourceLocid" column="SOURCE_LOCID"/>
+                        <result property="targetWhid" column="TARGET_WHID"/>
+                        <result property="targetLocid" column="TARGET_LOCID"/>
+                        <result property="remark" column="REMARK"/>
+                        <result property="enabled" column="ENABLED"/>
+                        <result property="overissueFlag" column="OVERISSUE_FLAG"/>
+                        <result property="status" column="STATUS"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="createTime" column="CREATE_TIME"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+            </resultMap>
+
+	<select id="getSysPart" resultType="java.util.HashMap">
+		select part_id as id, part_type as name  from sys_part where enabled = 'Y' and tenant_id = #{tenantId}
+	</select>
+
+	<select id="getWmsLocation" resultType="java.util.HashMap">
+		select WAREHOUSE_ID as warehouseId,LOCATION_ID as locationId,LOCATION_NO as locationNo, LOCATION_NAME as locationName
+		       from wms_location where enabled = 'Y' and TENANT_ID = #{tenantId}
+	</select>
+
+	<select id="getWmsOrderDetailList" resultMap="wmsOrderDetailDtoMap" parameterType="cn.populartech.popular.mom.entity.WmsOrderDetailDto">
+		select wod.*,sp.PART_NO,sp.PART_TYPE,sp.part_desc
+		       (SELECT LOCATION_NAME FROM WMS_LOCATION WHERE LOCATION_ID = wod.SOURCE_LOCID) as sourceLocationName,
+		       (SELECT LOCATION_NO FROM WMS_LOCATION WHERE LOCATION_ID = wod.SOURCE_LOCID) as sourceLocationNo,
+			   (SELECT LOCATION_NAME FROM WMS_LOCATION WHERE LOCATION_ID = wod.TARGET_LOCID) as targetLocationName,
+			   (SELECT LOCATION_NO FROM WMS_LOCATION WHERE LOCATION_ID = wod.TARGET_LOCID) as targetLocationNo
+		from wms_order_detail wod
+		    left join sys_part sp on wod.PART_ID = sp.PART_ID
+		where wod.TENANT_ID = #{tenantId}
+
+		<if test="wmsOrderDetailDto.partNo != null and wmsOrderDetailDto.partNo != '' ">
+			and sp.PART_NO like concat('%', #{wmsOrderDetailDto.partNo},'%')
+		</if>
+		<if test="wmsOrderDetailDto.status != null">
+			and wod.STATUS = #{wmsOrderDetailDto.status}
+		</if>
+
+		order by wod.CREATE_TIME desc
+		limit #{page}, #{pageSize};
+	</select>
+
+	<select id="getWmsOrderDetailTotal" resultType="java.lang.Integer">
+		select count(1) from wms_order_detail wod left join sys_part sp on wod.PART_ID = sp.PART_ID
+		where wod.TENANT_ID = #{tenantId}
+
+		<if test="wmsOrderDetailDto.partNo != null and wmsOrderDetailDto.partNo != '' ">
+			and sp.PART_NO like concat('%', #{wmsOrderDetailDto.partNo},'%')
+		</if>
+
+		<if test="wmsOrderDetailDto.status != null">
+			and wod.STATUS = #{wmsOrderDetailDto.status}
+		</if>
+
+	</select>
+
+	<resultMap id="wmsOrderDetailDtoMap" type="cn.populartech.popular.mom.entity.WmsOrderDetailDto">
+		<id property="id" column="ID"/>
+		<result property="orderId" column="ORDER_ID"/>
+		<result property="orderNo" column="ORDER_NO"/>
+		<result property="itemSeq" column="ITEM_SEQ"/>
+		<result property="partId" column="PART_ID"/>
+		<result property="partDesc" column="part_desc"></result>
+		<result property="issueQty" column="ISSUE_QTY"/>
+		<result property="actualQty" column="ACTUAL_QTY"/>
+		<result property="workOrder" column="WORK_ORDER"/>
+		<result property="pdlineId" column="PDLINE_ID"/>
+		<result property="machineId" column="MACHINE_ID"/>
+		<result property="stationNo" column="STATION_NO"/>
+		<result property="processId" column="PROCESS_ID"/>
+		<result property="sourceWhid" column="SOURCE_WHID"/>
+		<result property="sourceLocid" column="SOURCE_LOCID"/>
+		<result property="targetWhid" column="TARGET_WHID"/>
+		<result property="targetLocid" column="TARGET_LOCID"/>
+		<result property="remark" column="REMARK"/>
+		<result property="enabled" column="ENABLED"/>
+		<result property="overissueFlag" column="OVERISSUE_FLAG"/>
+		<result property="status" column="STATUS"/>
+		<result property="createUserid" column="CREATE_USERID"/>
+		<result property="createTime" column="CREATE_TIME"/>
+		<result property="updateUserid" column="UPDATE_USERID"/>
+		<result property="updateTime" column="UPDATE_TIME"/>
+		<result property="tenantId" column="TENANT_ID"/>
+	</resultMap>
+</mapper>

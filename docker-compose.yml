@@ -1,0 +1,202 @@
+# 使用说明 V5.2
+# 1. 使用docker-compose  宿主机不需要配置host来发现
+# 2. 无需修改源码，根目录  docker-compose up 即可
+# 3. 静静等待服务启动
+
+version: '3'
+services:
+  popular-mysql:
+    build:
+      context: ./db
+    environment:
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_ROOT_PASSWORD: root
+    restart: always
+    container_name: popular-mysql
+    image: popular-mysql
+    volumes:
+      - ./popular-mysql:/var/lib/mysql
+    command: --lower_case_table_names=1
+    networks:
+      - spring_cloud_default
+
+  popular-redis:
+    container_name: popular-redis
+    image: registry.cn-hangzhou.aliyuncs.com/dockerhub_mirror/redis
+    restart: always
+    networks:
+      - spring_cloud_default
+
+  popular-register:
+    build:
+      context: ./popular-register
+    restart: always
+    container_name: popular-register
+    image: popular-register
+    ports:
+      - 8848:8848
+      - 9848:9848
+    networks:
+      - spring_cloud_default
+
+  popular-gateway:
+    build:
+      context: ./popular-gateway
+    restart: always
+    container_name: popular-gateway
+    image: popular-gateway
+    ports:
+      - 9999:9999
+    networks:
+      - spring_cloud_default
+
+  popular-auth:
+    build:
+      context: ./popular-auth
+    restart: always
+    container_name: popular-auth
+    image: popular-auth
+    networks:
+      - spring_cloud_default
+
+  popular-upms:
+    build:
+      context: ./popular-upms/popular-upms-biz
+    restart: always
+    container_name: popular-upms
+    image: popular-upms
+    networks:
+      - spring_cloud_default
+
+  popular-flow-task:
+    build:
+      context: ./popular-flow/popular-flow-task/popular-flow-task-biz
+    restart: always
+    container_name: popular-flow-task
+    image: popular-flow-task
+    networks:
+      - spring_cloud_default
+
+  popular-flow-engine:
+    build:
+      context: ./popular-flow/popular-flow-engine/popular-flow-engine-biz
+    restart: always
+    container_name: popular-flow-engine
+    image: popular-flow-engine
+    networks:
+      - spring_cloud_default
+
+  popular-app-server:
+    build:
+      context: ./popular-app-server/popular-app-server-biz
+    restart: always
+    container_name: popular-app-server
+    image: popular-app-server
+    networks:
+      - spring_cloud_default
+
+  popular-monitor:
+    build:
+      context: ./popular-visual/popular-monitor
+    restart: always
+    image: popular-monitor
+    container_name: popular-monitor
+    ports:
+      - 5001:5001
+    networks:
+      - spring_cloud_default
+
+  popular-daemon-quartz:
+    build:
+      context: ./popular-visual/popular-daemon-quartz
+    restart: always
+    image: popular-daemon-quartz
+    container_name: popular-daemon-quartz
+    networks:
+      - spring_cloud_default
+
+  popular-daemon-elastic-job:
+    build:
+      context: ./popular-visual/popular-daemon-elastic-job
+    restart: always
+    image: popular-daemon-elastic-job
+    container_name: popular-daemon-elastic-job
+    networks:
+      - spring_cloud_default
+
+  popular-codegen:
+    build:
+      context: ./popular-visual/popular-codegen
+    restart: always
+    image: popular-codegen
+    container_name: popular-codegen
+    networks:
+      - spring_cloud_default
+
+  popular-mp-platform:
+    build:
+      context: ./popular-visual/popular-mp-platform
+    restart: always
+    image: popular-mp-platform
+    container_name: popular-mp-platform
+    networks:
+      - spring_cloud_default
+
+  popular-pay-platform:
+    build:
+      context: ./popular-visual/popular-pay-platform
+    restart: always
+    image: popular-pay-platform
+    container_name: popular-pay-platform
+    networks:
+      - spring_cloud_default
+
+  popular-report-platform:
+    build:
+      context: ./popular-visual/popular-report-platform
+    restart: always
+    image: popular-report-platform
+    container_name: popular-report-pla
+    ports:
+      - 9095:9095
+    networks:
+      - spring_cloud_default
+
+  popular-jimu-platform:
+    build:
+      context: ./popular-visual/popular-jimu-platform
+    restart: always
+    image: popular-jimu-platform
+    container_name: popular-jimu-platform
+    ports:
+      - 5008:5008
+    networks:
+      - spring_cloud_default
+
+  popularx-job:
+    build:
+      context: ./popular-visual/popular-xxl-job-admin
+    restart: always
+    container_name: popular-job
+    hostname: popular-job
+    image: popular-job
+    ports:
+      - 9080:9080
+    networks:
+      - spring_cloud_default
+
+  popular-sentinel:
+    build:
+      context: ./popular-visual/popular-sentinel-dashboard
+    restart: always
+    image: popular-sentinel
+    container_name: popular-sentinel
+    ports:
+      - 5020:5020
+    networks:
+      - spring_cloud_default
+
+networks:
+  spring_cloud_default:
+    name:  spring_cloud_default
+    driver: bridge

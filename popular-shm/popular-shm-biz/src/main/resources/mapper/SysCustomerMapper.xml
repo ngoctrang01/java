@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysCustomerMapper">
+
+  <resultMap id="sysCustomerMap" type="cn.populartech.popular.mom.entity.SysCustomer">
+                  <id property="customerId" column="customer_id"/>
+                        <result property="customerCode" column="customer_code"/>
+                        <result property="customerName" column="customer_name"/>
+                        <result property="customerAbb" column="customer_abb"/>
+                        <result property="customerAddr" column="customer_addr"/>
+                        <result property="customerTel" column="customer_tel"/>
+                        <result property="customerDesc" column="customer_desc"/>
+                        <result property="enabled" column="enabled"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="createUserid" column="create_userid"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="updateUserid" column="update_userid"/>
+                        <result property="tenantId" column="tenant_id"/>
+	  <result property="deptId" column="dept_id"/>
+            </resultMap>
+
+	<select id="getSysCustomerPage" parameterType="java.util.Map" resultType="java.util.Map">
+					SELECT
+						customer_id AS customerId,
+						CUSTOMER_CODE AS customerCode,
+						customer_name AS customerName,
+						customer_abb AS customerAbb,
+						customer_addr AS customerAddr,
+						customer_tel AS customerTel,
+						customer_desc AS customerDesc,
+						create_time as createTime,
+						create_by as createBy,
+						update_by as updateBy,
+						update_time as updateTime,
+						enabled,
+						a.dept_id
+					FROM
+						sys_customer a
+		where 1 =1
+		<if test="paramMap.customerName != null and paramMap.customerName != ''">
+			and a.customer_name like  CONCAT(CONCAT('%', #{paramMap.customerName}), '%')
+		</if>
+		<if test="paramMap.customerCode != null and paramMap.customerCode != ''">
+			and a.CUSTOMER_CODE like  CONCAT(CONCAT('%', #{paramMap.customerCode}), '%')
+		</if>
+		<if test="paramMap.enabled != null and paramMap.enabled != ''">
+			and a.enabled =#{paramMap.enabled}
+		</if>
+		and a.tenant_id =#{paramMap.tenantId}
+					order by  create_time desc
+
+	</select>
+
+	<insert id="insertSysCustmoers" parameterType="cn.populartech.popular.mom.entity.SysCustomer">
+		INSERT INTO sys_customer (
+		`customer_code`,
+		`customer_name`,
+		`TENANT_ID`
+		)
+		values
+		<foreach item="item" index="index" collection="insertList" separator=",">
+			(  #{item.customerCode},
+			#{item.customerName},
+			#{item.tenantId})
+		</foreach>
+	</insert>
+</mapper>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysStencilPartnoHtMapper">
+
+  <resultMap id="sysStencilPartnoHtMap" type="cn.populartech.popular.mom.entity.SysStencilPartnoHtEntity">
+        <result property="stencilPartId" column="stencil_part_id"/>
+        <result property="stencilId" column="STENCIL_ID"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="ENABLED" column="ENABLED"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+</mapper>

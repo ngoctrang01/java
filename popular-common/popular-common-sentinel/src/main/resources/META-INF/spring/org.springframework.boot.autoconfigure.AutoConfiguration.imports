@@ -1,0 +1,2 @@
+cn.populartech.popular.common.sentinel.PopularSentinelAutoConfiguration
+cn.populartech.popular.common.sentinel.handle.GlobalBizExceptionHandler

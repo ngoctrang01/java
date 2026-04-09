@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysPartTemplateMapper">
+
+  <resultMap id="sysPartTemplateMap" type="cn.populartech.popular.mom.entity.SysPartTemplateEntity">
+        <id property="id" column="id"/>
+        <result property="templateName" column="template_name"/>
+        <result property="partId" column="part_id"/>
+        <result property="createBy" column="CREATE_BY"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+        <result property="deptId" column="dept_id"/>
+  </resultMap>
+	<select id="getSysPartTemplatePage" parameterType="cn.populartech.popular.mom.entity.SysPartTemplateEntity" resultType="java.util.Map">
+				SELECT
+					a.id,
+					a.template_name AS templateName,
+					a.part_id AS partId,
+					a.create_by AS createBy,
+					a.CREATE_TIME AS createTime,
+					a.UPDATE_USERID AS updateUserid,
+					a.UPDATE_TIME AS updateTime,
+					a.TENANT_ID AS tenantId,
+					a.dept_id AS deptId,
+					b.NAME AS createName,
+					c.NAME AS updateName,
+					d.part_desc as partName
+				FROM
+					sys_part_template a
+					LEFT JOIN popularx.sys_user b ON a.create_by = b.user_id
+					LEFT JOIN popularx.sys_user c ON a.update_userid = c.user_id
+					left join popularx.sys_part d on a.part_id = d.part_id
+		where 1=1
+					and  a.TENANT_ID =#{sysPartTemplate.tenantId}
+		<if test="sysPartTemplate.templateName != null and sysPartTemplate.templateName != ''">
+		 a.template_name  like concat('%',#{sysPartTemplate.templateName},'%')
+		</if>
+
+		<if test="sysPartTemplate.partId != null and sysPartTemplate.partId != 0">
+			a.part_id  =#{sysPartTemplate.partId}
+		</if>
+
+	</select>
+</mapper>

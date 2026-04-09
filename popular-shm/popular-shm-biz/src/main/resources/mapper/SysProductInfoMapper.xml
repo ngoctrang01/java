@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysProductInfoMapper">
+
+  <resultMap id="sysProductInfoMap" type="cn.populartech.popular.mom.entity.SysProductInfoEntity">
+        <id property="id" column="id"/>
+        <result property="productKey" column="product_key"/>
+        <result property="productSecret" column="product_secret"/>
+        <result property="name" column="name"/>
+        <result property="category" column="category"/>
+        <result property="nodeType" column="node_type"/>
+        <result property="uid" column="uid"/>
+        <result property="img" column="img"/>
+        <result property="iconId" column="icon_id"/>
+        <result property="transparent" column="transparent"/>
+        <result property="isOpenLocate" column="is_open_locate"/>
+        <result property="locateUpdateType" column="locate_update_type"/>
+        <result property="keepAliveTime" column="keep_alive_time"/>
+        <result property="createAt" column="create_at"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+</mapper>

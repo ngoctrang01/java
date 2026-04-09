@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.ProcessDefectInfoMapper">
+
+  <resultMap id="processDefectInfoMap" type="cn.populartech.popular.mom.entity.ProcessDefectInfoEntity">
+        <id property="processId" column="process_id"/>
+        <id property="description" column="description"/>
+        <id property="enabled" column="enabled"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getDefectByProcessId" parameterType="java.lang.Long"  resultType="java.util.Map">
+            SELECT
+                  c.defect_code as defectCode ,
+                  c.defect_name as defectName,
+                  c.id as defectId,
+                  a.process_id as processId
+            FROM
+                  process_defect_detail a
+                        LEFT JOIN sys_process b ON a.process_id = b.process_id
+                        left join sys_defect_info c on a.defect_id = c.id
+            WHERE
+                  a.process_id = #{processId}
+      </select>
+
+      <select id="getDefectCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+            SELECT COUNT
+                 (1)
+            FROM
+                  defect_record_info
+            WHERE
+                discovery_date = #{map.effectiveDate}
+              and shift_id =#{map.shiftId}
+              AND stage_id =#{map.stageId}
+              AND defect_id =#{map.defectId}
+      </select>
+
+    <insert id="addDefect" parameterType="cn.populartech.popular.mom.dto.DefectRecordDto" >
+        insert into  defect_record_info (shift_id,defect_id,stage_id,factory_id,shape_id,color_id,qty,create_time,create_by
+            ,discovery_date)
+        VALUES(
+               #{bean.shiftId},#{bean.defectId},#{bean.stageId},
+               #{bean.factoryId},#{bean.shapeId},#{bean.colorId},1,#{bean.createTime},#{bean.createBy},#{bean.effectiveDate})
+    </insert>
+
+    <select id="getDefctList" parameterType="cn.populartech.popular.mom.dto.DefectRecordDto">
+            select record_id as recordId  from defect_record_info
+        where  shift_id = #{bean.shiftId}  and  shape_id = #{bean.shapeId}
+          and  color_id = #{bean.colorId}
+               and  factory_id = #{bean.factoryId} and  stage_id =#{bean.stageId} and defect_id =#{bean.defectId}
+            and discovery_date =#{bean.effectiveDate}
+    </select>
+
+    <delete id="deleteDefect" parameterType="java.lang.Long">
+        delete from defect_record_info where record_id =#{recordId}
+    </delete>
+</mapper>

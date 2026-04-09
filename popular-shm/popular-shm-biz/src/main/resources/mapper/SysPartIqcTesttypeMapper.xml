@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysPartIqcTesttypeMapper">
+  <resultMap id="sysPartIqcTesttypeMap" type="cn.populartech.popular.mom.entity.SysPartIqcTesttypeEntity">
+        <id property="id" column="id"/>
+        <result property="recid" column="RECID"/>
+        <result property="itemTypeId" column="ITEM_TYPE_ID"/>
+        <result property="samplingId" column="SAMPLING_ID"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+    <select id="getPage" resultType="cn.populartech.popular.mom.dto.SysPartIqcTesttypePageResp">
+		select a.*,b.ITEM_TYPE_CODE,b.ITEM_TYPE_NAME, c.SAMPLING_TYPE
+		from sys_part_iqc_testtype a
+		   left join sys_test_item_type b on a.ITEM_TYPE_ID = b.ITEM_TYPE_ID
+		   left join sys_qc_sampling_plan c on a.SAMPLING_ID = c.SAMPLING_ID
+		where 1=1
+		<if test="req.recid != null ">
+			and a.RECID = #{req.recid}
+		</if>
+
+		<if test="req.itemTypeName != null and req.itemTypeName != ''">
+			and b.ITEM_TYPE_NAME like concat('%',#{req.itemTypeName},'%')
+		</if>
+		<if test="req.itemTypeCode != null and req.itemTypeCode != ''">
+			and b.ITEM_TYPE_CODE like concat('%',#{req.itemTypeCode},'%')
+		</if>
+-- 		enabled 精确查询
+		<if test="req.enabled != null and req.enabled != ''">
+			and a.ENABLED = #{req.enabled}
+		</if>
+        order by b.ITEM_TYPE_CODE asc, create_time desc
+
+
+	</select>
+</mapper>

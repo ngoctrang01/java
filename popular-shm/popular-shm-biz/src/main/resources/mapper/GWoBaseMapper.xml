@@ -1,0 +1,583 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.GWoBaseMapper">
+
+  <resultMap id="gWoBaseMap" type="cn.populartech.popular.mom.entity.GWoBase">
+                  <id property="workOrder" column="work_order"/>
+                        <result property="woType" column="wo_type"/>
+                        <result property="woRule" column="wo_rule"/>
+                        <result property="partId" column="part_id"/>
+                        <result property="version" column="version"/>
+                        <result property="targetQty" column="target_qty"/>
+                        <result property="woCreateDatetime" column="wo_create_datetime"/>
+                        <result property="woScheduleDatetime" column="wo_schedule_datetime"/>
+                        <result property="woStartDatetime" column="wo_start_datetime"/>
+                        <result property="woCloseDatetime" column="wo_close_datetime"/>
+                        <result property="routeId" column="route_id"/>
+                        <result property="inputQty" column="input_qty"/>
+                        <result property="outputQty" column="output_qty"/>
+                        <result property="workFlag" column="work_flag"/>
+                        <result property="woStatus" column="wo_status"/>
+                        <result property="defaultPdlineId" column="default_pdline_id"/>
+                        <result property="startProcessId" column="start_process_id"/>
+                        <result property="endProcessId" column="end_process_id"/>
+                        <result property="customerId" column="customer_id"/>
+                        <result property="poNo" column="po_no"/>
+                        <result property="remark" column="remark"/>
+                        <result property="releaseDatetime" column="release_datetime"/>
+                        <result property="modelId" column="model_id"/>
+                        <result property="factoryId" column="factory_id"/>
+                        <result property="salesOrder" column="sales_order"/>
+                        <result property="burninTime" column="burnin_time"/>
+		  				<result property="salesQty" column="sales_qty"/>
+						  <result property="groupId" column="group_id"/>
+                        <result property="scrapQty" column="scrap_qty"/>
+                        <result property="woOption1" column="wo_option1"/>
+                        <result property="woOption2" column="wo_option2"/>
+                        <result property="woOption3" column="wo_option3"/>
+                        <result property="woOption4" column="wo_option4"/>
+                        <result property="woOption5" column="wo_option5"/>
+                        <result property="woOption6" column="wo_option6"/>
+                        <result property="woOption7" column="wo_option7"/>
+                        <result property="woOption8" column="wo_option8"/>
+                        <result property="woOption9" column="wo_option9"/>
+                        <result property="woOption10" column="wo_option10"/>
+                        <result property="createUserid" column="create_userid"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="updateUserid" column="update_userid"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="tenantId" column="tenant_id"/>
+	  <result property="pksId" column="pks_id"/>
+            </resultMap>
+
+		<select id="getGWoBasePage" parameterType="java.util.Map" resultType="java.util.Map">
+					SELECT
+	a.work_order AS workOrder,
+	a.wo_type AS woType,
+	a.wo_rule AS woRule,
+	a.part_id AS partId,
+	a.version AS version,
+	a.target_qty AS targetQty,
+	a.wo_create_datetime AS woCreateDatetime,
+	a.wo_schedule_datetime AS woScheduleDatetime,
+	a.wo_start_datetime AS woStartDatetime,
+	a.wo_close_datetime AS woCloseDatetime,
+	a.route_id AS routeId,
+	a.group_id AS groupId,
+	a.input_qty AS inputQty,
+	a.output_qty AS outputQty,
+	a.work_flag AS workFlag,
+	a.wo_status AS woStatus,
+	a.default_pdline_id AS defaultPdlineId,
+	a.start_process_id AS startProcessId,
+	a.end_process_id AS endProcessId,
+	a.customer_id AS customerId,
+	a.po_no AS poNo,
+	a.remark,
+	a.release_datetime AS releaseDatetime,
+	a.model_id AS modelId,
+	a.factory_id AS factoryId,
+	a.sales_order AS salesOrder,
+	a.sales_qty as salesQty,
+	a.burnin_time AS burninTime,
+	a.scrap_qty AS scrapQty,
+	a.error_qty AS errorQty,
+	b.part_no,
+	b.part_desc as partName,
+	c.ROUTE_NAME,
+	d.GROUP_NAME,
+	e.pdline_name,
+	f.process_name AS start_process_name,
+	g.process_name AS end_process_name,
+	h.customer_name,
+	i.model_name,
+	j.FACTORY_NAME
+FROM
+	g_wo_base a
+	LEFT JOIN sys_part b ON a.PART_ID = b.part_id
+	LEFT JOIN sys_route c ON a.route_id = c.ROUTE_ID
+	LEFT JOIN sys_rule_group d ON a.group_id = d.GROUP_ID
+	LEFT JOIN sys_pdline e ON a.default_pdline_id = e.pdline_id
+	LEFT JOIN sys_process f ON a.start_process_id = f.process_id
+	LEFT JOIN sys_process g ON a.end_process_id = g.process_id
+	LEFT JOIN sys_customer h ON a.customer_id = h.customer_id
+	LEFT JOIN sys_model i ON a.model_id = i.model_id
+	LEFT JOIN sys_factory j ON a.factory_id = j.FACTORY_ID
+WHERE
+  1=1 and a.tenant_id = #{paramMap.tenantId}
+			<if test="paramMap.workOrder != null and paramMap.workOrder != ''  ">
+				and	a.work_order LIKE CONCAT('%',#{paramMap.workOrder},'%')
+			</if>
+			<if test="paramMap.workType != null and paramMap.workType != ''  ">
+				and	a.wo_type LIKE CONCAT('%',#{paramMap.workType},'%')
+			</if>
+			<if test="paramMap.partId != null and paramMap.partId != ''  ">
+				and	a.part_id =#{paramMap.partId}
+			</if>
+			<if test="paramMap.routeId != null and paramMap.routeId != ''  ">
+				and	a.route_id =#{paramMap.routeId}
+			</if>
+			<if test="paramMap.groupId != null and paramMap.groupId != ''  ">
+				and	a.group_id= #{paramMap.groupId}
+			</if>
+			<if test="paramMap.pdlineId != null and paramMap.pdlineId != ''  ">
+				and	a.default_pdline_id =#{paramMap.pdlineId}
+			</if>
+			LIMIT #{paramMap.start},#{paramMap.end}
+		</select>
+
+	<select id="getGWoBasePageCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+		COUNT(*)
+		FROM
+		g_wo_base a
+		WHERE
+		1=1 and a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.workOrder != null and paramMap.workOrder != ''  ">
+			and	a.work_order LIKE CONCAT('%',#{paramMap.workOrder},'%')
+		</if>
+		<if test="paramMap.workType != null and paramMap.workType != ''  ">
+			and	a.wo_type LIKE CONCAT('%',#{paramMap.workType},'%')
+		</if>
+		<if test="paramMap.partId != null and paramMap.partId != ''  ">
+			and	a.part_id =#{paramMap.partId}
+		</if>
+		<if test="paramMap.routeId != null and paramMap.routeId != ''  ">
+			and	a.route_id =#{paramMap.routeId}
+		</if>
+		<if test="paramMap.groupId != null and paramMap.groupId != ''  ">
+			and	a.group_id= #{paramMap.groupId}
+		</if>
+		<if test="paramMap.pdlineId != null and paramMap.pdlineId != ''  ">
+			and	a.default_pdline_id =#{paramMap.pdlineId}
+		</if>
+	</select>
+
+	<select id="getPkspecByPartId" parameterType="java.lang.String" resultType="java.util.Map">
+			SELECT
+				a.work_order,
+				a.part_id,
+				a.target_qty,
+				b.part_no,
+				b.part_desc,
+				c.*
+			FROM
+				g_wo_base a
+				LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+				LEFT JOIN popularx_wms.sys_pkspec c ON b.pks_id = c.pks_id
+			WHERE
+				work_order = #{workOrder}
+	</select>
+
+
+	<select id="getPkspecByWorkorder" parameterType="java.lang.String" resultType="java.util.Map">
+			SELECT
+				a.work_order,
+				a.part_id,
+				a.ROUTE_ID as routId,
+				a.target_qty,
+				b.part_no,
+				b.part_desc,
+				c.*
+			FROM
+				g_wo_base a
+				LEFT JOIN popularx.sys_part b ON a.part_id = b.part_id
+				LEFT JOIN popularx_wms.sys_pkspec c ON a.pks_id = c.pks_id
+			WHERE
+				work_order = #{workOrder}
+	</select>
+
+
+	<select id="getGSnStatusBySerialNumber" parameterType="java.util.Map" resultType="java.util.Map">
+			select * from g_sn_status where WORK_ORDER =#{paramMap.workOrder} and SERIAL_NUMBER=#{paramMap.serialNumber}
+	</select>
+
+	<update id="updateSysMacInfoBySerialNumber" parameterType="java.util.Map">
+			update popularx.sys_mac_info set fsn =#{paramMap.fsn}  ,use_flag ="1" where SERIAL_NUMBER=#{paramMap.serialNumber}
+	</update>
+
+	<select id="getPakeListByWorkorder" parameterType="java.util.Map" resultType="java.util.Map" >
+			SELECT
+			a.work_order as workOrder,
+				a.BOX_NO as boxNo,
+				a.CARTON_NO as catonNo,
+				a.PALLET_NO as palletNo,
+				a.CARTON_NUMBER as cartonNumber,
+				a.SERIAL_NUMBER AS fsn,
+				b.SERIAL_NUMBER AS sn
+			FROM
+				g_sn_status a
+				LEFT JOIN sys_mac_info b ON a.SERIAL_NUMBER = b.fsn
+			WHERE
+				a.WORK_ORDER = #{paramMap.workOrder}
+	</select>
+
+
+	<select id="querySysMacInfo" resultType="java.util.Map" parameterType="java.util.Map">
+			select * from  sys_mac_info
+			 where
+			 1=1
+		<if test="paramMap.serialNumber != null and paramMap.serialNumber != ''">
+			and  SERIAL_NUMBER = #{paramMap.serialNumber}
+			and use_flag = 1
+		</if>
+		<if test="paramMap.fsn != null and paramMap.fsn != ''">
+			 and  fsn = #{paramMap.fsn}
+		</if>
+	</select>
+
+	<select id="querySysMacInfo1" parameterType="java.lang.String"  resultType="java.util.Map">
+		select * from  sys_mac_info
+			 where SERIAL_NUMBER = #{serialNumber}
+	</select>
+
+
+	<update id="updateGSnStatusBySerialNumber" parameterType="java.util.Map">
+			UPDATE g_sn_status
+		<set>
+
+			<if test="paramMap.boxWeight != null">
+				BOX_WEIGHT = #{paramMap.boxWeight},
+			</if>
+			<if test="paramMap.colorBoxMode != null and paramMap.colorBoxMode != ''">
+				BOX_NO = #{paramMap.colorBoxMode},
+			</if>
+			<if test="paramMap.cartonNumber != null and paramMap.cartonNumber != ''">
+				CARTON_NUMBER = #{paramMap.cartonNumber},
+			</if>
+			<if test="paramMap.caseMode != null and paramMap.caseMode != ''">
+				CARTON_NO = #{paramMap.caseMode},
+			</if>
+
+			<if test="paramMap.stackBoardMode != null and paramMap.stackBoardMode != ''">
+				PALLET_NO = #{paramMap.stackBoardMode},
+			</if>
+		</set>
+					WHERE
+						WORK_ORDER = #{paramMap.workOrder}
+						AND SERIAL_NUMBER = #{paramMap.serialNumber}
+	</update>
+	<insert id="insertGSnStatus" parameterType="java.util.Map">
+								INSERT INTO g_sn_status (
+						WORK_ORDER,
+						SERIAL_NUMBER,
+						PART_ID,
+						ROUTE_ID,
+						PDLINE_ID,
+						STAGE_ID,
+						PROCESS_ID,
+						TERMINAL_ID,
+						NEXT_PROCESS,
+						TENANT_ID,
+						EMP_ID,
+						IN_PDLINE_TIME,
+						BOX_NO,
+						CARTON_NO,
+						PALLET_NO,
+						print_num
+					) VALUE (#{paramMap.WORK_ORDER},
+					#{paramMap.SERIAL_NUMBER},
+					#{paramMap.PART_ID},
+					#{paramMap.ROUTE_ID},
+					#{paramMap.PDLINE_ID},
+					#{paramMap.STAGE_ID},
+					#{paramMap.PROCESS_ID},
+					#{paramMap.TERMINAL_ID},
+					#{paramMap.NEXT_PROCESS},
+					#{paramMap.TENANT_ID},
+					#{paramMap.EMP_ID},
+					#{paramMap.IN_PDLINE_TIME},
+					#{paramMap.BOX_NO},
+					#{paramMap.CARTON_NO},
+					#{paramMap.PALLET_NO},
+					#{paramMap.print_num})
+					;
+	</insert>
+
+	<update id="updateSysMacInfo" parameterType="java.lang.String">
+		update popularx.sys_mac_info set  use_flag ="1" where SERIAL_NUMBER=#{serialNumber}
+	</update>
+
+
+
+	<insert id="insertGMaterial" parameterType="java.util.Map">
+							INSERT INTO g_material (
+					RT_ID,
+					PART_ID,
+					DATECODE,
+					REEL_NO,
+					REEL_QTY,
+					STATUS,
+					VENDOR_ID,
+					print_num,
+					LOT,
+					tenant_id
+				) VALUE (#{paramMap.RT_ID},
+				#{paramMap.PART_ID},
+				#{paramMap.DATECODE},
+				#{paramMap.REEL_NO},
+				#{paramMap.REEL_QTY},
+				#{paramMap.STATUS},
+				#{paramMap.VENDOR_ID},
+				#{paramMap.print_num},
+				#{paramMap.LOT},
+				#{paramMap.tenant_id});
+	</insert>
+
+	<select id="queryPartSequence" parameterType="java.util.Map" resultType="java.util.Map">
+						SELECT
+						print_num,
+						reel_no,
+						a.lot,
+						a.datecode,
+						a.print_time,
+						b.part_desc,
+						a.reel_qty,
+						b.part_no,
+						c.vendor_name,
+						c.vendor_code,
+						a.vendor_id
+						FROM
+						g_material a
+						LEFT JOIN sys_part b ON a.part_id = b.part_id
+						LEFT JOIN sys_vendor c ON a.VENDOR_ID = c.VENDOR_ID
+			WHERE
+				a.tenant_id =#{paramMap.tenantId}
+				and a.part_id = #{paramMap.partId}
+		<if test="paramMap.reelNo != null and paramMap.reelNo != ''  ">
+			and	a.reel_no = #{paramMap.reelNo}
+		</if>
+			<choose>
+				<when test=" paramMap.flag != null and paramMap.flag != '' "> AND a.print_num >0 </when>
+				<otherwise> AND a.print_num =0 </otherwise>
+			</choose>
+
+	</select>
+
+	<update id="updateGMaterial" parameterType="java.util.List" >
+			update g_material set print_num =print_num+1 ,print_time =now()
+		where reel_no in
+		<foreach collection="list" item="item" open="(" close=")" separator="," >
+			#{item}
+		</foreach>
+	</update>
+
+	<update id="updateGMaterialReelQty" parameterType="java.util.List" >
+		update g_material set reel_qty=#{paramMap.REEL_QTY}
+		where reel_no =#{paramMap.REEL_NO}
+	</update>
+
+	<update id="updateGSNStatus" parameterType="java.util.Map">
+		update g_sn_status set print_num =print_num+1 ,print_time =now()
+		where WORK_ORDER =#{paramMap.workOrder} and SERIAL_NUMBER in
+		<foreach collection="paramMap.reelList" item="item" open="(" close=")" separator="," >
+			#{item}
+		</foreach>
+	</update>
+
+	<select id="querySNSequence" parameterType="java.util.Map" resultType="java.util.Map">
+					SELECT
+						a.SERIAL_NUMBER,
+						a.print_num,
+						a.print_time
+					FROM
+						g_sn_status a
+					WHERE
+						1=1
+				<if test="paramMap.workOrder != null and paramMap.workOrder != ''  ">
+					and	a.work_order LIKE CONCAT('%', #{paramMap.workOrder},'%')
+				</if>
+				<choose>
+					<when test=" paramMap.flag != null and paramMap.flag != '' "> AND a.print_num >0 </when>
+					<otherwise> AND a.print_num =0 </otherwise>
+				</choose>
+	</select>
+
+	<select id="queryGWoBaseInfo" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+			a.work_order,
+			a.target_qty,
+			c.part_no,
+			c.part_desc AS part_name,
+			c.part_id,
+			c.part_spec,
+			d.ROUTE_NAME,
+			e.group_id
+			FROM
+			g_wo_base a
+			LEFT JOIN sys_part c ON a.part_id = c.part_id
+			LEFT JOIN sys_route d ON a.route_id = d.ROUTE_ID
+			left join sys_rule_group e on a.group_id =e.group_id
+		WHERE
+			1=1
+		<if test="paramMap.tenantId != null" >
+			and a.tenant_id = #{paramMap.tenantId}
+		</if>
+		<if test="paramMap.workOrder != null and paramMap.workOrder != ''  ">
+			and	a.work_order = #{paramMap.workOrder}
+		</if>
+	</select>
+	
+	
+	<select id="quertGSnStatusBySN" parameterType="java.lang.String" resultType="java.util.Map" >
+		select SERIAL_NUMBER  ,PART_ID from  g_sn_status where SERIAL_NUMBER =#{serialNumber}
+	</select>
+
+	<select id="getGSnStatusByCaseMode" parameterType="java.lang.String" resultType="java.util.Map">
+		select *  from  g_sn_status where CARTON_NO =#{caseMap.caseMode} and WORK_ORDER =#{caseMap.workOrder}
+	</select>
+
+	<select id="queryPkspecNumberByBoxNo" parameterType="java.util.Map" resultType="java.lang.Integer">
+		select count(*)  from g_sn_status where WORK_ORDER =#{paramMap.workOrder} and BOX_NO = #{paramMap.colorBoxMode}
+	</select>
+
+	<select id="queryPkspecNumberByCaseMode" parameterType="java.util.Map" resultType="java.lang.Integer">
+			select count(*)  from g_sn_status where WORK_ORDER =#{paramMap.workOrder} and CARTON_NO = #{paramMap.caseMode}
+	</select>
+
+	<select id="queryPkspecNumberByPalletNo" parameterType="java.util.Map" resultType="java.lang.Integer">
+			select count(*)  from g_sn_status where
+			 1=1
+		<if test="paramMap.workOrder != null and paramMap.workOrder != ''">
+			and WORK_ORDER =#{paramMap.workOrder}
+		</if>
+		<if test="paramMap.stackBoardMode != null and paramMap.stackBoardMode != ''">
+			and PALLET_NO = #{paramMap.stackBoardMode}
+		</if>
+	</select>
+
+	<select id="queryPkspecNumberBySerialNumber" parameterType="java.util.Map" resultType="java.lang.Integer">
+		select count(*)  from g_sn_status where
+		1=1
+		WORK_ORDER =#{paramMap.workOrder}
+		and PALLET_NO = #{paramMap.serialNumber}
+
+	</select>
+
+	<select id="getSnStatusByCondition"  parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+				SERIAL_NUMBER as serialNumber,
+				WORK_ORDER as  workOrder,
+				a.route_id as routeId,
+				a.part_id as  partId,
+				b.part_desc as partDesc,
+				a.PDLINE_ID as pdlineId,
+				c.pdline_name as pdlineName,
+				a.TERMINAL_ID as terminalId,
+				d.TERMINAL_NAME as terminalName,
+				a.WIP_PROCESS wipProcess,
+				e.process_name as processName,
+				PALLET_NO as palletNo,
+				CARTON_NO as cartonNo,
+				BOX_NO as boxNo,
+				QC_NO as qcNo
+				FROM
+				g_sn_status a
+				LEFT JOIN sys_part b ON a.PART_ID = b.part_id
+				LEFT JOIN sys_pdline c ON a.PDLINE_ID = c.pdline_id
+				LEFT JOIN sys_terminal d ON a.TERMINAL_ID = d.TERMINAL_ID
+				left join sys_process e on a.WIP_PROCESS =e.process_id
+				WHERE
+				 1 =1
+		<if test="paramMap.workorder != null and paramMap.workorder != ''">
+			AND  WORK_ORDER = #{paramMap.workorder}
+		</if>
+		<if test="paramMap.qcNo != null and paramMap.qcNo != ''">
+				  AND a.QC_NO =#{paramMap.qcNo}
+		</if>
+		<if test="paramMap.boxNo != null and paramMap.boxNo != ''">
+				  AND a.BOX_NO =#{paramMap.boxNo}
+		</if>
+		<if test="paramMap.cartonNo != null and  paramMap.cartonNo != ''">
+				  AND a.CARTON_NO =#{paramMap.cartonNo}
+		</if>
+		<if test="paramMap.palletNo != null and  paramMap.palletNo != ''">
+				  AND a.PALLET_NO =#{paramMap.palletNo}
+		</if>
+		<if test="paramMap.serialNumber != null and paramMap.serialNumber != ''">
+				  AND a.SERIAL_NUMBER =#{paramMap.serialNumber}
+		</if>
+		<if test="paramMap.pdlineId != null and paramMap.pdlineId != ''">
+				  And a.PDLINE_ID =#{paramMap.pdlineId}
+		</if>
+		<if test="paramMap.wipProcess != null and paramMap.wipProcess != ''">
+				  and a.WIP_PROCESS=#{paramMap.wipProcess}
+		</if>
+	</select>
+
+	<select id="getprocessListByRouteId" resultType="java.util.Map" parameterType="java.lang.Integer">
+			SELECT
+			  a.route_name as routeName,
+			  b.process_id as processId,
+			  c.process_name as processName,
+			  b.NEXT_PROCESS_ID as nextProcessId
+			FROM
+			  sys_route a
+			  LEFT JOIN sys_route_detail b ON a.route_id = b.route_id
+			  LEFT JOIN sys_process c ON  b.NEXT_PROCESS_id = c.PROCESS_ID
+			WHERE
+			  a.route_id = #{routeId} and b.RESULT =0
+			    order by  b.PROCESS_ID asc
+	</select>
+
+	<update id="removeMacInfo" parameterType="java.lang.String" >
+		update sys_mac_info set fsn = null ,use_flag = 0  where fsn = #{serialNumber}
+	</update>
+
+	<delete id="removeKeypart" parameterType="java.lang.String">
+		delete from g_sn_keyparts where SERIAL_NUMBER =#{serialNumber}
+	</delete>
+
+	<delete id="removePartView" parameterType="java.lang.String">
+		delete from part_view where  SERIAL_NUMBER =#{serialNumber}
+	</delete>
+
+	<update id="removePackInfo" parameterType="java.util.Map">
+			UPDATE g_sn_status
+				SET PALLET_NO  =''
+				<if test="paramMap.BOX_NO != null and  paramMap.BOX_NO != '' " >
+					,BOX_NO =''
+				</if>
+		<if test="paramMap.CARTON_NO != null and  paramMap.CARTON_NO != '' " >
+				,CARTON_NO =''
+		</if>
+				WHERE
+				  SERIAL_NUMBER = #{paramMap.serialNumber}
+	</update>
+
+	<update id="removeQcNo" parameterType="java.lang.String">
+			update g_sn_status set qc_no ='' where SERIAL_NUMBER = #{serialNumber}
+	</update>
+
+	<update id="updateGSnStatus" parameterType="java.util.Map">
+			update g_sn_status set PROCESS_ID= #{paramMap.processId} ,  WIP_PROCESS = #{paramMap.nextProcessId} ,REWORK_NO =  #{paramMap.reworkNo}  where SERIAL_NUMBER =#{paramMap.serialNumber}
+	</update>
+
+	<select id="getGSnStatusCount" parameterType="java.lang.String" resultType="java.lang.Integer">
+		select count(1) from g_sn_status where work_order =#{workOrder}
+	</select>
+
+
+
+</mapper>

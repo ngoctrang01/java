@@ -1,0 +1,1002 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.PdServiceMapper">
+
+		<select id="loadMsl" resultType="java.util.Map" parameterType="java.util.Map">
+			SELECT
+			a.wo_sequence WOSEQUENCE,
+			a.work_order WORKORDER,
+			CASE
+			a.SIDE
+			WHEN 0 THEN
+			'TOP' ELSE 'BOT'
+			END AS SIDE,
+			c.part_no PARTNO,
+			c.part_id PARTID,
+			b.MACHINE_CODE  MACHINE
+			FROM
+			g_wo_msl a
+			LEFT JOIN sys_machine b  ON a.machine_id = b.machine_id
+			LEFT JOIN sys_part c ON a.part_id = c.part_id
+			WHERE
+			<![CDATA[ a.wo_sequence <> a.work_order ]]>
+			and a.pdline_id=#{paramMap.pdlineId}
+			<if test="paramMap.strev !=null and  paramMap.strev != ''">
+				AND a.wo_sequence LIKE CONCAT('%',#{paramMap.strev},'%')
+			</if>
+
+			<if test="paramMap.statusList != null  ">
+				and a.status  in
+				<foreach collection="paramMap.statusList" item="item" open="(" close=")" separator="," >
+					#{item}
+				</foreach>
+			</if>
+			order by a.work_order,a.wo_sequence
+
+		</select>
+
+	<select id="loadPdline" resultType="java.util.Map" parameterType="java.util.Map">
+		 SELECT PDLINE_ID PDLINEID,PDLINE_NAME PDLINENAME FROM SYS_PDLINE
+		 WHERE ENABLED='Y'
+		  AND factory_id=#{paramMap.factoryId}
+	</select>
+
+	<select id ="loadMachineType" resultType="java.util.Map">
+			select machine_type_id,machine_type machine_type_name,machine_type_desc from popularx_machine.machine_type where  tenant_id=1
+	</select>
+
+	<select id="loadFactory" resultType="java.util.Map">
+		select  * from sys_factory where tenant_id=1
+	</select>
+
+	<select id="loadMachine" resultType="java.util.Map">
+
+	</select>
+
+	<select id="checkMsl" resultType="java.util.Map" parameterType="java.lang.String">
+		SELECT
+		a.wo_sequence WOSEQUENCE,
+		a.work_order WORKORDER,
+		CASE
+		a.side
+		WHEN 0 THEN
+		'TOP' ELSE 'BOT'
+		END AS side,
+		c.part_no partNo,
+		c.part_id partId,
+		ifnull( b.machine_id, a.MACHINE_NAME ) machine
+		FROM
+		popularx.g_wo_msl a
+		LEFT JOIN popularx_machine.machine_info b ON a.machine_id = b.machine_id
+		LEFT JOIN popularx.sys_part c ON a.part_id = c.part_id
+		WHERE
+		<![CDATA[ 	a.wo_sequence <> a.work_order  ]]>
+		AND a.wo_sequence= #{woSequence}
+	</select>
+
+	<select id="loadMsldetail" parameterType="java.lang.String" resultType="java.util.Map">
+			SELECT
+	A.ITEM_PART_ID ITEMPARTID,
+	A.STATION_NO STATIONNO,
+	C.PART_NO PARTNO,
+	D.reel_QTY QTY,
+	IFNULL( C.part_SPEC, 'N/A' ) SPEC1,
+CASE
+
+		WHEN CONCAT( A.STATION_NO, a.ITEM_PART_ID ) IN (
+		SELECT
+			CONCAT( bb.STATION_NO, bb.ITEM_PART_ID )
+		FROM
+			popularx.g_smt_status aa,
+			popularx.g_wo_msl_detail bb
+		WHERE
+			aa.wo_sequence = #{woSequence}
+			AND aa.wo_sequence = bb.wo_sequence
+			AND aa.STATION_NO = bb.STATION_NO
+			AND aa.item_part_id = bb.item_part_id
+			) THEN
+			'Y'
+			WHEN CONCAT( A.STATION_NO, a.ITEM_PART_ID ) IN (
+			SELECT
+				CONCAT( cc.STATION_NO, cc.ITEM_PART_ID )
+			FROM
+				popularx.G_WO_MSL_SUB cc,
+				popularx.g_smt_status dd
+			WHERE
+				cc.sub_PART_ID = dd.item_part_id
+				AND cc.wo_sequence = dd.wo_sequence
+				AND cc.STATION_NO = dd.STATION_NO
+				AND CC.wo_sequence = #{woSequence}
+				) THEN
+				'Y' ELSE 'N'
+			END AS PFLAG
+		FROM
+			popularx.G_WO_MSL_DETAIL A
+			LEFT JOIN popularx.SYS_PART C ON A.ITEM_PART_ID = C.PART_ID
+			LEFT JOIN popularx.g_smt_status D ON A.WO_SEQUENCE = D.WO_SEQUENCE
+			AND A.STATION_NO = D.STATION_NO
+		WHERE
+			A.WO_SEQUENCE = #{woSequence}
+		ORDER BY
+			PFLAG,
+		A.STATION_NO,
+	C.PART_NO
+	</select>
+
+	<select id="getFeederByFeederNo"  resultType="java.util.Map" parameterType="java.util.Map">
+		SELECT a.reel_no,station_no
+		FROM popularx.g_smt_status a,
+		 popularx.sys_feeder b
+		 WHERE
+		 a.wo_sequence = #{paramMap.woSequence}
+		 AND a.feeder_no = b.feeder_no
+		  AND b.feeder_no = #{paramMap.feederNo}
+	</select>
+
+	<select id = "getPartIdByReelNO" resultType="java.util.Map" parameterType="java.lang.String">
+		SELECT PART_ID  FROM  G_MATERIAL WHERE   REEL_NO =#{reelNo}
+	</select>
+	<select id="getReelNoFromGMaterial" parameterType="java.lang.String" resultType="java.util.Map">
+		SELECT PART_ID, DATECODE, REEL_QTY, VENDOR_ID, PART_ID,LOT
+    		  FROM popularx.G_MATERIAL
+     		WHERE REEL_NO = #{reelNo}
+
+	</select>
+
+	<select id="getPartNoByPartId" resultType="java.lang.String" parameterType="java.lang.Integer">
+		select PART_NO  from  SYS_PART where  part_id = #{partId}
+	</select>
+
+	<select id="getMaterialInfobyReelNo" resultType="java.util.Map" parameterType="java.lang.String">
+						SELECT  B.PART_NO,B.PART_ID,A.DATECODE,A.LOT,A.VENDOR_ID,A.REEL_QTY
+				 FROM popularx.G_MATERIAL A,popularx.SYS_PART B
+				 WHERE A.PART_ID=B.PART_ID AND  A.REEL_NO= #{strve}
+	</select>
+
+	<select id="getIqcForbiddenCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+			SELECT
+			IFNULL( COUNT(*), 0 )
+		FROM
+			popularx.SYS_IQC_FORBIDDEN
+			WHERE
+					PART_ID = #{paramMap.partId}
+					OR DATECODE =  #{paramMap.dateCode}
+					OR LOTCODE =  #{paramMap.lotCode}
+					OR VENDOR_ID = #{paramMap.vendorId}
+	</select>
+
+	<select id="getSyslLcrBase" resultType="java.lang.Integer" parameterType="java.lang.String">
+		  SELECT IFNULL(COUNT(*),0) FROM popularx.SYS_LCR_BASE WHERE CPN=#{partNo}
+	</select>
+
+	<select id="getGLcrTestCount" resultType="java.lang.Integer" parameterType="java.util.Map">
+			SELECT
+	IFNULL( COUNT(*), 0 )
+FROM
+	popularx.G_LCR_TEST
+WHERE
+	TEST_RESULT = 0
+	AND CPN = #{paramMap.partNo}
+	AND REEL_NO = #{paramMap.trev};
+	</select>
+
+
+	<select id="getGSmtStatusByReelNo" resultType="java.util.Map" parameterType="java.util.Map">
+			SELECT
+					REEL_NO ,ITEM_PART_ID,STATION_NO,PDLINE_ID, STAGE_ID, PROCESS_ID, TERMINAL_ID,FEEDER_NO
+				FROM
+					POPULARX.G_SMT_STATUS
+				WHERE 1=1
+		<if test="paramMap.reelNo != null and paramMap.reelNo != ''">
+				and	REEL_NO = #{paramMap.reelNo}
+		</if>
+		<if test="paramMap.reelNo != null and paramMap.reelNo != ''">
+		 and	WO_SEQUENCE = #{paramMap.woSequence}
+		</if>
+
+		<if test="paramMap.reelNo != null and paramMap.reelNo != ''">
+		and 	STATION_NO = #{paramMap.stationNo}
+		</if>
+	</select>
+
+	<select id="getGMateralByReelno" parameterType="java.lang.String" resultType="java.util.Map">
+			SELECT
+				REEL_NO
+			FROM
+				POPULARX.G_SMT_STATUS
+			WHERE
+				REEL_NO =  #{reelNo}
+	</select>
+
+	<select id="getStationNoBypartIdAndWosequence" resultType="java.util.Map" parameterType="java.util.Map">
+					SELECT DISTINCT
+						aa.station_no
+					FROM
+						(
+						SELECT
+							station_no
+						FROM
+							popularx.g_wo_msl_detail
+						WHERE
+							station_no NOT IN ( SELECT station_no FROM popularx.g_smt_status WHERE wo_sequence = #{paramMap.woSequence} )
+							AND wo_sequence = #{paramMap.woSequence}
+							AND item_part_id = #{paramMap.itempartId}
+							UNION ALL
+						SELECT
+							a.station_no
+						FROM
+							popularx.g_wo_msl_sub a,
+							popularx.g_wo_msl_detail b
+						WHERE
+							a.station_no NOT IN ( SELECT station_no FROM popularx.g_smt_status WHERE wo_sequence = #{paramMap.woSequence} )
+							AND a.wo_sequence = #{paramMap.woSequence}
+							AND a.sub_part_id = #{paramMap.itempartId}
+							AND a.wo_sequence = b.wo_sequence
+							AND a.item_part_id = b.item_part_id
+						) aa
+
+	</select>
+
+
+	<select id="getgSmtStatusNumber" parameterType="java.util.Map" resultType="java.lang.Integer">
+			 SELECT COUNT(*) FROM popularx.G_SMT_STATUS
+						 WHERE
+						 1=1
+		<if test="paramMap.woSequence != null and paramMap.woSequence != '' ">
+					and	 WO_SEQUENCE = #{paramMap.woSequence}
+		</if>
+		<if test="paramMap.trev != null and paramMap.trev != '' ">
+						   AND STATION_NO = #{paramMap.trev}
+		</if>
+		<if test="paramMap.partId != null and paramMap.partId != '' ">
+			AND ITEM_PART_ID = #{paramMap.partId}
+		</if>
+	</select>
+
+	<select id="getgWoMslDetailNumer" parameterType="java.util.Map" resultType="java.lang.Integer">
+					  SELECT COUNT(*)
+						  FROM popularx.G_WO_MSL_DETAIL
+						 WHERE
+						  1=1
+		<if test="paramMap.woSequence != null and paramMap.woSequence != '' ">
+				 and  WO_SEQUENCE =  #{paramMap.woSequence}
+		</if>
+		<if test="paramMap.trev != null and paramMap.trev != '' ">
+						   AND STATION_NO = #{paramMap.trev}
+		</if>
+		<if test="paramMap.partId != null and paramMap.partId != '' ">
+			AND ITEM_PART_ID = #{paramMap.partId}
+		</if>
+	</select>
+
+	<select id="getSmtDteailByWosequence" parameterType="java.lang.String" resultType="java.util.Map">
+			SELECT
+	*
+FROM
+	(
+	SELECT
+	CASE
+
+		WHEN
+			check_emp_id IS NULL THEN
+				'未检' ELSE '已检'
+				END STATUS,
+			WO_SEQUENCE,
+			STATION_NO,
+			b.PART_NO,
+			PDLINE_ID,
+			PROCESS_ID,
+			TERMINAL_ID,
+			EMP_ID,
+			FEEDER_NO,
+			REEL_NO
+		FROM
+			popularx.g_smt_status a,
+			popularx.sys_part b
+		WHERE
+			a.item_part_id = b.part_id
+			AND a.wo_sequence = #{woSequence}
+
+	UNION ALL
+		SELECT
+			'未上' STATUS,
+			wo_sequence,
+			station_no,
+			b.part_no,
+			0 pdline_id,
+			0 process_id,
+			0 terminal_id,
+			0 emp_id,
+			'' feeder_no,
+			'' Reel_no
+		FROM
+			popularx.g_wo_msl_detail a,
+			popularx.sys_part b
+		WHERE
+			a.item_part_id = b.part_id
+			AND a.station_no NOT IN ( SELECT STATION_NO station_no FROM popularx.g_smt_status WHERE wo_sequence = #{woSequence}  )
+			AND wo_sequence = #{woSequence}
+		) bb
+ORDER BY
+STATUS DESC
+
+
+	</select>
+
+	<select id="getItemPartIdFromGSmtStatus" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT ITEM_PART_ID,STATION_NO,REEL_NO
+					FROM popularx.G_SMT_STATUS
+				 WHERE 1=1
+		<if test="paramMap.woSequence !=null and  paramMap.woSequence != ''">
+			and 	 WO_SEQUENCE = #{paramMap.woSequence}
+		</if>
+		<if test="paramMap.reelNo !=null and  paramMap.reelNo != ''">
+					 AND REEL_NO =#{paramMap.reelNo}
+		</if>
+		<if test="paramMap.stationNo !=null and  paramMap.stationNo != ''">
+					 AND STATION_NO = #{paramMap.stationNo}
+		</if>
+		<if test="paramMap.stationNo !=null and  paramMap.stationNo != ''">
+			AND STATION_NO = #{paramMap.stationNo}
+		</if>
+		<if test="paramMap.feederNo !=null and  paramMap.feederNo != ''">
+			AND feeder_no = #{paramMap.feederNo}
+		</if>
+	</select>
+
+	<select id="getgmaterialByreelno" parameterType="java.lang.String" resultType="java.util.Map">
+			SELECT PART_ID, DATECODE, REEL_QTY, VENDOR_ID,lot
+				FROM popularx.G_MATERIAL
+			 WHERE REEL_NO = #{reelNo}
+	</select>
+
+	<select id="getItemPartIdFromGMsldetail" parameterType="java.util.Map" resultType="java.util.Map">
+				 SELECT ITEM_PART_ID,STATION_NO
+     			 FROM popularx.G_WO_MSL_DETAIL
+					 WHERE
+					 1=1
+		<if test="paramMap.woSequence !=null and  paramMap.woSequence != ''">
+				AND WO_SEQUENCE = #{paramMap.woSequence}
+		</if>
+		<if test="paramMap.partId !=null and  paramMap.partId != ''">
+				 AND ITEM_PART_ID = #{paramMap.partId}
+		</if>
+		<if test="paramMap.stationNo !=null and  paramMap.stationNo != ''">
+					   AND STATION_NO = #{paramMap.stationNo}
+		</if>
+	</select>
+	<select id="getItemPartIdFromGMslSub" resultType="java.util.Map" parameterType="java.util.Map">
+			SELECT
+					ITEM_PART_ID
+          FROM popularx.G_WO_MSL_SUB
+         WHERE
+         1=1
+		<if test="paramMap.woSequence !=null and  paramMap.woSequence != ''">
+         and  WO_SEQUENCE = #{paramMap.woSequence}
+		</if>
+		<if test="paramMap.partId !=null and  paramMap.partId != ''">
+           AND SUB_PART_ID = #{paramMap.partId}
+		</if>
+		<if test="paramMap.stationNo !=null and  paramMap.stationNo != ''">
+	       AND STATION_NO = #{paramMap.stationNo}
+		</if>
+		<if test="paramMap.itemPartId !=null and  paramMap.itemPartId != ''">
+			AND item_part_id = #{paramMap.itemPartId}
+		</if>
+
+
+	</select>
+
+	<update id="updateGSmtStatus" parameterType="java.util.Map">
+						 UPDATE popularx.G_SMT_STATUS
+							 SET REEL_NO = #{paramMap.reelNo},
+								 STATION_NO   =  #{paramMap.stationNo},
+								 SCAN_PART_ID =  #{paramMap.scanPartId},
+								 ITEM_PART_ID =  #{paramMap.itemPartId},
+								  lot_no =  #{paramMap.lotNo},
+								 STATUS       = #{paramMap.status},
+								 DATECODE     =  #{paramMap.dateCode},
+								 VENDOR_ID    =  #{paramMap.vendorId},
+								 REEL_QTY          =  #{paramMap.reelQtY},
+								 EMP_ID       =  #{paramMap.empId},
+								 IN_TIME      = sysdate(),
+								 OUT_EMP_ID   =  #{paramMap.outEmpId},
+								 OUT_TIME     =  sysdate(),
+								 PDLINE_ID    =  #{paramMap.pdlineId},
+								 STAGE_ID     =  #{paramMap.stageId},
+								 PROCESS_ID   =  #{paramMap.processId},
+								 TERMINAL_ID  =  #{paramMap.terminalId}
+						   WHERE REEL_NO =  #{paramMap.reelNo}
+							 AND WO_SEQUENCE =  #{paramMap.woSequence}
+							 AND STATION_NO =  #{paramMap.stationNo};
+	</update>
+	<insert id="insertGSmtTravel" parameterType="java.util.Map">
+			 INSERT INTO popularx.G_SMT_TRAVEL
+				SELECT *
+				  FROM popularx.G_SMT_STATUS
+				 WHERE 1=1
+		<if test="paramMap.reelNo !=null and  paramMap.reelNo != ''">
+			and 	 REEL_NO = #{paramMap.reelNo}
+		</if>
+		<if test="paramMap.woSequence !=null and  paramMap.woSequence != ''">
+				   AND WO_SEQUENCE = #{paramMap.woSequence}
+		</if>
+		<if test="paramMap.stationNo !=null and  paramMap.stationNo != ''">
+				   AND STATION_NO = #{paramMap.stationNo}
+		</if>
+	</insert>
+	<update id="updateGSmtStatusCheckEmp" parameterType="java.util.Map">
+			UPDATE POPULARX.G_SMT_STATUS
+			 SET CHECK_EMP_ID =  #{paramMap.userId} ,
+                          CHECK_TIME = SYSDATE()
+                            WHERE WO_SEQUENCE = #{paramMap.woSequence}
+                               AND REEL_NO =  #{paramMap.reelNo}
+                             AND STATION_NO =  #{paramMap.stationNo}
+	</update>
+
+	<select id="getFeeder" parameterType="java.lang.String" resultType="java.util.Map">
+		SELECT
+		 *
+			FROM
+		POPULARX.SYS_FEEDER
+		WHERE
+		FEEDER_NO = #{feederNo}
+		AND ENABLED = 'Y';
+	</select>
+	<select id="checkFeedOnline" resultType="java.util.Map" parameterType="java.lang.String">
+SELECT wo_sequence
+      FROM popularx.g_smt_status
+     WHERE feeder_no = #{feederNo}
+	</select>
+
+	<select id="getStationNoByFeederNo" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+					a.reel_no,
+					station_no
+				FROM
+					popularx.g_smt_status a,
+					popularx.sys_feeder b
+				WHERE
+					a.wo_sequence = #{paramMap.woSequence}
+					AND a.feeder_no = b.feeder_no
+					AND b.feeder_no = #{paramMap.feederNo}
+	</select>
+
+	<select id="getSysTerminal" parameterType="java.lang.String" resultType="java.util.Map">
+			select PDLINE_ID,STAGE_ID,PROCESS_ID from popularx.sys_terminal where terminal_id=#{terminalId}
+	</select>
+
+	<insert id="insertGSmtTravelByFeederNo" parameterType="java.util.Map">
+				  INSERT INTO popularx.G_SMT_TRAVEL
+						SELECT *
+						  FROM popularx.G_SMT_STATUS
+						 WHERE FEEDER_NO = #{paramMap.feederNo}
+						   AND WO_SEQUENCE = #{paramMap.woSequence}
+						   AND STATION_NO = #{paramMap.stationNo}
+	</insert>
+
+	<select id="updateGSmtStatusByFeedNo" parameterType="java.util.Map">
+			  UPDATE popularx.G_SMT_STATUS
+				 SET FEEDER_NO   = #{paramMap.feederNoNew},
+					 STATION_NO  = #{paramMap.stationNo},
+					 STATUS      = 'CHANGEFEEDER',
+					 EMP_ID      = #{paramMap.empId},
+					 IN_TIME     = SYSDATE(),
+					 OUT_EMP_ID  = #{paramMap.empId},
+					 OUT_TIME    = SYSDATE(),
+					 PDLINE_ID   = #{paramMap.pdlineId},
+					 STAGE_ID    = #{paramMap.stageId},
+					 PROCESS_ID  = #{paramMap.processId},
+					 TERMINAL_ID = #{paramMap.terminalId}
+			   WHERE FEEDER_NO = #{paramMap.feederNo}
+				 AND WO_SEQUENCE = #{paramMap.woSequence}
+				 AND STATION_NO = #{paramMap.stationNo};
+	</select>
+	<insert id="insertSysFeederHt" parameterType="java.util.Map">
+				  INSERT INTO popularx.SYS_FEEDER_HT
+    SELECT *
+      FROM popularx.SYS_FEEDER T
+     WHERE T.FEEDER_NO IN (#{paramMap.feederNoNew}, #{paramMap.feederNo});
+	</insert>
+
+	<insert id="insertSysFeederHtByWoSequence" parameterType="java.util.Map">
+				  INSERT INTO popularx.SYS_FEEDER_HT
+    SELECT *
+      FROM popularx.SYS_FEEDER T
+     WHERE T.FEEDER_NO IN
+           (SELECT S.FEEDER_NO
+              FROM popularx.G_SMT_STATUS S
+             WHERE S.WO_SEQUENCE = #{paramMap.woSequence})
+	</insert>
+
+	<update id="updateFeederStatus" parameterType="java.util.Map" >
+		  UPDATE popularx.SYS_FEEDER T
+     SET T.FEEDER_STATUS = #{paramMap.status},
+         T.UPDATE_USERID = #{paramMap.userId},
+         T.UPDATE_TIME   = SYSDATE()
+   WHERE T.FEEDER_NO = #{paramMap.feederNo};
+	</update>
+
+
+	<update id="updateFeederStatusByWoSequence" parameterType="java.util.Map" >
+		  UPDATE popularx.SYS_FEEDER T
+     SET T.FEEDER_STATUS = #{paramMap.status},
+         T.UPDATE_USERID = #{paramMap.userId},
+         T.UPDATE_TIME   = SYSDATE()
+   WHERE T.FEEDER_NO IN
+         (SELECT S.FEEDER_NO
+            FROM popularx.G_SMT_STATUS S
+           WHERE S.WO_SEQUENCE =  #{paramMap.woSequence})
+	</update>
+
+	<select id="loadTerminal" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT b.pdline_name PDLINENAME,
+            	b.pdline_id PDLINEID,
+            	d.process_id PROCESSID,
+            	d.process_name PROCESSNAME,
+            	a.terminal_id TERMINALID,
+            	a.terminal_name TERMINALNAME ,
+            	a.stage_id STAGEID
+            	FROM popularx.sys_terminal a,
+            		popularx.sys_pdline b,
+            		popularx.sys_stage c,
+            		popularx.sys_process d,
+            		popularx.sys_operate_type e
+            		WHERE     b.factory_id = #{paramMap.factoryId}
+            				AND a.pdline_id = b.pdline_id
+            				AND a.stage_id = c.stage_id
+            				AND a.process_id = d.process_id
+            				AND d.operate_id = e.operate_id
+            				AND UPPER (e.type_name) = 'SMT'
+            				AND a.enabled = 'Y'
+            				AND b.enabled = 'Y'
+            				AND c.enabled = 'Y'
+            				AND d.enabled = 'Y'
+            				AND a.pdline_id =  #{paramMap.pdlineId}
+            				ORDER BY b.pdline_name,
+            				c.stage_name,
+            				d.process_name,
+            				a.terminal_name
+	</select>
+
+	<select id="getStencilAndScraperlistByTerminalId" parameterType="java.lang.String" resultType="java.util.Map">
+				 SELECT A.TYPE,A.STENCIL_CODE,B.PDLINE_NAME,C.TERMINAL_NAME,A.STATUS,SIDE,A.TOTAL_USED_COUNT
+                    FROM
+                    ( SELECT '钢网' TYPE, B.STENCIL_CODE,A.PDLINE_ID,A.TERMINAL_ID
+                        ,A.STATUS,B.SIDE_TYPE SIDE,A.USED_COUNT,A.TOTAL_USED_COUNT
+                    FROM POPULARX.G_STENCIL_LOAD A
+                      ,POPULARX.SYS_STENCIL B
+                   WHERE A.TERMINAL_ID = #{terminalId}
+                      AND A.STENCIL_ID = B.STENCIL_ID
+                      AND A.STATUS='L'
+                   UNION ALL
+                    SELECT '刮刀' TYPE, B.SCRAPER_CODE STENCIL_CODE,A.PDLINE_ID,A.TERMINAL_ID
+                      ,A.STATUS,'' SIDE,A.USED_COUNT,A.TOTAL_USED_COUNT
+                    FROM POPULARX.G_SCRAPER_LOAD A
+                       ,POPULARX.SYS_SCRAPER B
+                     WHERE A.TERMINAL_ID= #{terminalId}
+                     AND A.SCRAPER_ID =B.SCRAPER_ID
+                     AND A.STATUS='L'
+                     ) A LEFT JOIN POPULARX.SYS_PDLINE B ON A.PDLINE_ID = B.PDLINE_ID
+                    LEFT JOIN POPULARX.SYS_TERMINAL C ON  A.TERMINAL_ID = C.TERMINAL_ID
+                     ORDER BY TYPE
+	</select>
+
+	<select id="getScraperByCode" resultType="java.util.Map" parameterType="java.lang.String">
+			SELECT SCRAPER_ID,STATUS,ENABLED
+                         FROM POPULARX.SYS_SCRAPER
+                        WHERE SCRAPER_CODE = #{scraperCode}
+
+	</select>
+
+	<select id="getStencilByCode" resultType="java.util.Map" parameterType="java.lang.String">
+			SELECT STENCIL_ID,STATUS,ENABLED
+                        FROM POPULARX.SYS_STENCIL
+                        WHERE STENCIL_CODE =  #{stencilCode}
+	</select>
+
+	<select id="checkStencilpart" parameterType="java.util.Map" resultType="java.util.Map">
+			SELECT * FROM POPULARX.SYS_STENCIL A ,POPULARX.SYS_STENCIL_PARTNO B  WHERE  A.STENCIL_CODE =#{paramMap.stencilCode}
+              AND A.STENCIL_ID =B.STENCIL_ID  AND  b.PART_ID =#{paramMap.partId}
+	</select>
+
+	<select id="getStencilSide" parameterType="java.lang.String" resultType="java.util.Map">
+			select case side_type when 'TOP' THEN '1' when 'BOT' then '0' when 'SINGLE' then '2' end  side_type
+                from POPULARX.sys_stencil where stencil_code=#{stencilCode}
+	</select>
+	<select id="getPlaceByTerminalId" parameterType="java.lang.String" resultType="java.util.Map">
+			SELECT PDLINE_ID,STAGE_ID,PROCESS_ID
+   FROM popularx.SYS_TERMINAL
+      WHERE TERMINAL_ID = #{terminalid}
+	</select>
+
+	<select id="getSysStencil" parameterType="java.lang.String" resultType="java.util.Map">
+		 SELECT STENCIL_ID, IFNULL(USED_COUNT, 0) as  USEDCOUNT
+    FROM popularx.SYS_STENCIL
+   WHERE STENCIL_CODE = #{stencilCode}
+	</select>
+	<select id="getGStencilLoad" parameterType="java.lang.Integer" resultType="java.util.Map">
+			  SELECT STENCIL_ID
+      FROM popularx.G_STENCIL_LOAD
+     WHERE PDLINE_ID =#{lineId}
+       AND STATUS = 'L';
+	</select>
+	<select id="getGStencilLoadByStencilId" parameterType="java.lang.Integer" resultType="java.util.Map">
+			   SELECT IFNULL(A.TOTAL_USED_COUNT, 0) as totalcount, A.STATUS, A.PDLINE_ID
+      FROM popularx.G_STENCIL_LOAD A LEFT JOIN popularx.SYS_PDLINE B ON A.PDLINE_ID = B.PDLINE_ID
+     WHERE A.STENCIL_ID = #{stencilId}
+	</select>
+
+	<update id="updateGStencilLoad" parameterType="java.util.Map">
+				UPDATE popularx.G_STENCIL_LOAD
+						 SET WORK_ORDER    = #{paramMap.workOrder},
+								 PDLINE_ID     = #{paramMap.pdlineId},
+								 STAGE_ID      = #{paramMap.stageId},
+								 PROCESS_ID    = #{paramMap.processId},
+								 TERMINAL_ID   = #{paramMap.terminalId},
+								 STATUS        = 'L',
+								 USED_COUNT    = 0,
+								 UPDATE_TIME   = SYSDATE(),
+								 UPDATE_USERID = #{paramMap.userId},
+								 LOAD_USERID   = #{paramMap.userId},
+								 LOAD_TIME     = SYSDATE(),
+								 PART_ID= #{paramMap.partId}
+					 WHERE STENCIL_ID = #{paramMap.stencilId};
+	</update>
+
+	<insert id="insertGStencilLoad" parameterType="java.util.Map">
+				INSERT INTO popularx.G_STENCIL_LOAD
+        (STENCIL_ID,
+         WORK_ORDER,
+         PDLINE_ID,
+         STAGE_ID,
+         PROCESS_ID,
+         TERMINAL_ID,
+         STATUS,
+         UPDATE_TIME,
+         UPDATE_USERID,
+         USED_COUNT,
+         TOTAL_USED_COUNT,
+         LOAD_USERID,
+         LOAD_TIME,
+         PART_ID)
+      VALUES
+        (#{paramMap.stencilId},
+         #{paramMap.workOrder},
+         {paramMap.pdlineId},
+         #{paramMap.stageId},
+          #{paramMap.processId},
+         #{paramMap.terminalId},
+         'L',
+         SYSDATE(),
+         #{paramMap.userId},
+         0,
+         0,
+         #{paramMap.userId},
+          SYSDATE(),
+         #{paramMap.partId});
+	</insert>
+
+	<update id="updateSysStencilStatus" parameterType="java.util.Map">
+			  UPDATE popularx.SYS_STENCIL
+       SET -- WORK_ORDER    = TWO,
+           -- PDLINE_ID     = CLINEID,
+           -- STAGE_ID      = CSTAGEID,
+          -- PROCESS_ID    = CPROCESSID,
+          -- TERMINAL_ID   = TTERMINALID,
+           STATUS        = 'L',
+           UPDATE_TIME   =  SYSDATE(),
+           UPDATE_USERID = #{paramMap.userId}
+     WHERE STENCIL_ID = #{paramMap.stencilId};
+	</update>
+
+	<insert id="insertGStencilLoadHt" parameterType="java.lang.Integer" >
+			INSERT INTO popularx.G_STENCIL_LOAD_HT
+    SELECT * FROM popularx.G_STENCIL_LOAD WHERE STENCIL_ID = #{stencilId}
+	</insert>
+
+	<select id="getSysScraperByScraperCode" parameterType="java.lang.String" resultType="java.util.Map">
+			  SELECT SCRAPER_ID, IFNULL(USED_COUNT, 0) as userCount
+    FROM popularx.SYS_SCRAPER
+   WHERE SCRAPER_CODE = #{scraperCode}
+	</select>
+
+	<select id="getGScraperLoad" parameterType="java.lang.Integer" resultType="java.util.Map">
+			   SELECT IFNULL(A.TOTAL_USED_COUNT, 0) AS totalCount, A.STATUS, A.PDLINE_ID
+    		  FROM popularx.G_SCRAPER_LOAD A LEFT JOIN popularx.SYS_PDLINE B ON A.PDLINE_ID = B.PDLINE_ID
+    			 WHERE A.SCRAPER_ID =  #{scraperId}
+	</select>
+
+	<select id="getGScraperLoadCount" resultType="java.lang.Integer" parameterType="java.lang.Integer">
+			    SELECT COUNT(*)
+      FROM popularx.G_SCRAPER_LOAD
+     WHERE PDLINE_ID =#{pdlineId}
+       AND STATUS = 'L';
+	</select>
+
+	<update id="updateGScraperLoad" parameterType="java.util.Map">
+				UPDATE popularx.G_SCRAPER_LOAD
+					 SET WORK_ORDER    = #{paramMap.workOrder},
+							 PDLINE_ID     = #{paramMap.pdlineId},
+							 STAGE_ID      = #{paramMap.stageId},
+							 PROCESS_ID    = #{paramMap.processId},
+							 TERMINAL_ID   = #{paramMap.terminalId},
+							 STATUS        = 'L',
+							 USED_COUNT    = 0,
+							 UPDATE_TIME   =SYSDATE(),
+							 UPDATE_USERID = #{paramMap.userId},
+							 LOAD_USERID   = #{paramMap.userId},
+							 LOAD_TIME     = SYSDATE()
+				 WHERE SCRAPER_ID = #{paramMap.scraperId};
+	</update>
+
+	<insert id="insertGScraperLoad" parameterType="java.util.Map">
+				 INSERT INTO popularx.G_SCRAPER_LOAD
+        (SCRAPER_ID,
+         WORK_ORDER,
+         PDLINE_ID,
+         STAGE_ID,
+         PROCESS_ID,
+         TERMINAL_ID,
+         STATUS,
+         UPDATE_TIME,
+         UPDATE_USERID,
+         USED_COUNT,
+         TOTAL_USED_COUNT,
+         LOAD_USERID,
+         LOAD_TIME)
+      VALUES
+        ( #{paramMap.scraperId},
+         #{paramMap.workOrder},
+         #{paramMap.pdlineId},
+         #{paramMap.stageId},
+         #{paramMap.processId},
+         #{paramMap.terminalId},
+         'L',
+         SYSDATE(),
+         #{paramMap.userId},
+         0,
+         0,
+         #{paramMap.userId},
+         SYSDATE());
+	</insert>
+	
+	<insert id="isertScraperLoadHt" parameterType="java.lang.Integer">
+		  INSERT INTO popularx.G_SCRAPER_LOAD_HT
+    SELECT * FROM popularx.G_SCRAPER_LOAD WHERE SCRAPER_ID = #{scraperId}
+	</insert>
+
+	<insert id="insertGSmtCheck" parameterType="java.util.Map">
+			 INSERT INTO popularx.G_SMT_CHECK
+    (WO_SEQUENCE,REEL_NO,STATION_NO,UPDATE_USERID,UPDATE_TIME
+    ,PDLINE_ID, STAGE_ID, PROCESS_ID, TERMINAL_ID,TENANT_ID,FEEDER_NO)
+  VALUES
+    (#{paramMap.woSequence},#{paramMap.reelNo},#{paramMap.stationNo},#{paramMap.userId},SYSDATE()
+    ,#{paramMap.pdlineId},#{paramMap.stageId},#{paramMap.processId},#{paramMap.terminalId},#{paramMap.tenantId},#{paramMap.feederNo});
+	</insert>
+
+	<select id="getStationNoFromDetail" parameterType="java.lang.String" resultType="java.util.Map">
+			SELECT DISTINCT
+					station_no
+				FROM
+					popularx.g_wo_msl_detail
+				WHERE
+					station_no NOT IN ( SELECT station_no FROM popularx.g_smt_status WHERE wo_sequence = #{woSequence} )
+					AND wo_sequence = #{woSequence}
+	</select>
+
+	<update id="updateGwoMsl" parameterType="java.util.Map" >
+			UPDATE popularx.G_WO_MSL
+     			SET STATUS =#{paramMap.status}
+		<if test="paramMap.createUserId !=null and  paramMap.createUserId != ''">
+        , START_TIME = SYSDATE()
+        , create_userid = #{paramMap.createUserId}
+		</if>
+		<if test="paramMap.userId !=null and  paramMap.userId != ''">
+        ,update_userid = #{paramMap.userId}
+         ,END_TIME = SYSDATE()
+		</if>
+   WHERE WO_SEQUENCE = #{paramMap.woSequence};
+
+	</update>
+
+	<insert id="insertGWoMslHt" parameterType="java.lang.String">
+		INSERT INTO popularx.G_WO_MSL_HT
+			SELECT *
+			  FROM popularx.G_WO_MSL
+			 WHERE WO_SEQUENCE =#{woSequence};
+	</insert>
+
+	<insert id="insertGWoMslHtAndStatus" parameterType="java.lang.String">
+			    INSERT INTO popularx.G_WO_MSL_HT
+     (WO_SEQUENCE,create_userid,update_userid,START_TIME,STATUS,END_TIME,PROCESS_ID,WORK_ORDER,MSL_NO,PDLINE_ID,MACHINE_ID,PART_ID,SIDE,MACHINE_NAME)
+    SELECT WO_SEQUENCE,create_userid,update_userid,start_time,'SMTWORKING',end_time,PROCESS_ID,WORK_ORDER,MSL_NO,PDLINE_ID,MACHINE_ID,PART_ID,SIDE,MACHINE_NAME
+      FROM popularx.G_WO_MSL
+     WHERE WO_SEQUENCE =#{woSequence}
+	</insert>
+
+	<update id="updateGSmtStatusInTime" parameterType="java.lang.String" >
+			 UPDATE popularx.G_SMT_STATUS
+       SET IN_TIME = SYSDATE()
+   WHERE WO_SEQUENCE = #{woSequence}
+	</update>
+
+	<select id="getGWoMsl" parameterType="java.lang.String" resultType="java.util.Map">
+			  SELECT PDLINE_ID, PROCESS_ID, MACHINE_ID, STATUS
+    FROM popularx.G_WO_MSL
+   WHERE WO_SEQUENCE = #{woSequence}
+	</select>
+
+	<select id="getGWoMslHt" parameterType="java.lang.Integer" resultType="java.util.Map">
+		SELECT WO_SEQUENCE
+		FROM popularx.G_WO_MSL_HT
+		 WHERE START_TIME = (SELECT MAX(START_TIME)
+	      	FROM popularx.G_WO_MSL_HT
+	      	<![CDATA[
+	      	WHERE MACHINE_ID = #{machienId} AND STATUS <> 'SMTCLEAR')
+		      AND MACHINE_ID = #{machienId}
+		     AND STATUS <> 'SMTCLEAR';
+		     ]]>
+	</select>
+
+	<select id="getMslCountByStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
+			   SELECT COUNT(*)
+      FROM popularx.G_WO_MSL
+     WHERE WO_SEQUENCE = #{param.woSequnce}
+       AND STATUS = #{param.status}
+	</select>
+
+	<select id="getgWoMslSubNum" parameterType="java.util.Map" resultType="java.lang.Integer">
+		    SELECT COUNT(*)
+      FROM popularx.G_WO_MSL_SUB
+     WHERE WO_SEQUENCE = #{paramMap.woSequence}
+       AND STATION_NO = #{paramMap.trev}
+       AND SUB_PART_ID =#{paramMap.partId}
+	</select>
+
+	<insert id="insertGSmtStatus" parameterType="java.util.Map">
+			  INSERT INTO popularx.G_SMT_STATUS
+    (WO_SEQUENCE,
+     STATION_NO,
+     ITEM_PART_ID,
+     emp_id,
+     IN_TIME,
+     REEL_NO,
+     PDLINE_ID,
+     STAGE_ID,
+     PROCESS_ID,
+     TERMINAL_ID,
+     STATUS,
+     SCAN_PART_ID,
+     DATECODE,
+     LOT_NO,
+     REEL_QTY,
+     VENDOR_ID,
+     FEEDER_NO,
+		 tenant_id)
+  VALUES
+			(#{paramMap.woSequence},
+			 #{paramMap.stationNo},
+			 #{paramMap.itemPartId},
+			 #{paramMap.userId},
+			 SYSDATE(),
+			 #{paramMap.reelNo},
+			 #{paramMap.pdlineId},
+			 #{paramMap.stageId},
+			 #{paramMap.processId},
+			 #{paramMap.terminald},
+			 #{paramMap.status},
+			 #{paramMap.scanPartId},
+			 #{paramMap.dateCode},
+			 #{paramMap.lotNo},
+			 #{paramMap.reelQty},
+			 #{paramMap.venorId},
+			 #{paramMap.feederNo},
+				 #{paramMap.tenantId});
+	</insert>
+
+	<update id="updateGWoMslHt" parameterType="java.lang.String">
+			 UPDATE popularx.G_WO_MSL_HT
+			   SET END_TIME = SYSDATE()
+			 WHERE WO_SEQUENCE = #{woSequence}
+			   AND STATUS = 'CREATE';
+	</update>
+
+	<select id="getGSmtStatusNumber" parameterType="java.lang.String" resultType="java.lang.Integer">
+			 SELECT COUNT(*)
+    FROM (SELECT A.STATION_NO
+            FROM popularx.G_SMT_STATUS A
+           WHERE A.WO_SEQUENCE = #{woSequence}
+           GROUP BY A.STATION_NO) B;
+	</select>
+
+	<select id="getGWoMslDetailNumber" parameterType="java.lang.String" resultType="java.lang.Integer">
+			  SELECT COUNT(*)
+    FROM (SELECT A.STATION_NO
+            FROM popularx.G_WO_MSL_DETAIL A
+           WHERE A.WO_SEQUENCE =  #{woSequence}
+           GROUP BY A.STATION_NO) B;
+	</select>
+
+	<update id="updateGConveyerStatus" parameterType="java.util.Map">
+		    UPDATE popularx.G_CONVEYER_STATUS
+				   SET STATUS = #{paramMap.status}
+				 WHERE MACHINE_ID = #{paramMap.machineId};
+	</update>
+
+	<select id="getGConveyerStatusNumber" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		    SELECT COUNT(*)
+      FROM popularx.G_CONVEYER_STATUS
+     WHERE MACHINE_ID = #{machineId}
+	</select>
+
+	<insert id="insertGConveyerStatus" parameterType="java.util.Map">
+			INSERT INTO popularx.G_CONVEYER_STATUS
+        (PDLINE_ID, STATUS, EMP_ID, MACHINE_ID)
+      VALUES
+        (#{paramMap.pdlineId}, 'N', #{paramMap.empId}, #{paramMap.machineId});
+	</insert>
+
+	<select id="selectGWoMsl" parameterType="java.lang.String" resultType="java.util.Map">
+			    SELECT WO_SEQUENCE
+      FROM popularx.G_WO_MSL
+     WHERE WO_SEQUENCE = #{woSequence}
+       AND STATUS IN ('SMTLOADING', 'SMTLOADOK');
+	</select>
+	
+	<update id="updateGSmtStatusEmp"  parameterType="java.util.Map">
+			  UPDATE popularx.G_SMT_STATUS
+				 SET OUT_EMP_ID =#{paramMap.userId}, OUT_TIME = SYSDATE()
+			   WHERE WO_SEQUENCE = #{paramMap.woSequence}
+	</update>
+
+	<delete id="deleteFromGSmtStatus" parameterType="java.lang.String">
+		 DELETE  from popularx.G_SMT_STATUS WHERE WO_SEQUENCE =#{woSequence}
+	</delete>
+
+	<select id="getStationNoFromDetailBySequence"  parameterType="java.util.Map" resultType="java.util.Map">
+			select DISTINCT d.station_no
+				FROM
+					(
+					SELECT
+						c.station_no
+					FROM
+						popularx.g_wo_msl_detail c
+					WHERE
+						c.wo_sequence = #{paramMap.woSequence}
+						AND c.item_part_id = #{paramMap.partId}
+						UNION ALL
+					SELECT
+						a.station_no
+					FROM
+						popularx.g_wo_msl_sub a,
+						popularx.g_wo_msl_detail b
+					WHERE
+						a.wo_sequence = #{paramMap.woSequence}
+						AND a.sub_part_id = #{paramMap.partId}
+						AND a.wo_sequence = b.wo_sequence
+						AND a.item_part_id = b.item_part_id
+					) d
+	</select>
+</mapper>

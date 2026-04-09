@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsInspectMapper">
+
+  <resultMap id="wmsInspectMap" type="cn.populartech.popular.warehouse.entity.WmsInspectEntity">
+        <id property="inspectId" column="inspect_id"/>
+        <result property="inspectCode" column="inspect_code"/>
+        <result property="partId" column="part_id"/>
+        <result property="inspectType" column="inspect_type"/>
+        <result property="inspectProcess" column="inspect_process"/>
+        <result property="status" column="status"/>
+        <result property="notes" column="notes"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+	    <result property="isUse" column="is_use"/>
+	    <result property="suggest" column="suggest"/>
+	  	<result property="isQualify" column="is_qualify"/>
+	  <result property="level" column="level"/>
+	  <result property="reCheck" column="re_check"/>
+  </resultMap>
+
+	<select id="getUncheckedCount" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		select count(1) from popularx_wms.wms_inspect t where (t.status = 0 or t.status = 1) and DATE(create_time) = DATE(NOW()) and tenant_id = #{tenantId};
+	</select>
+
+	<select id="getInspectItem" parameterType="java.lang.String" resultType="java.util.Map">
+		SELECT
+			*
+		FROM
+			popularx.sys_part a
+				LEFT JOIN
+			popularx.sys_part_iqc_vendor_rule b ON a.part_id = b.part_id
+				LEFT JOIN
+			popularx.sys_vendor g ON b.vendor_id = g.vendor_id
+				LEFT JOIN
+			popularx.sys_part_iqc_testtype c ON b.recid = c.recid
+				LEFT JOIN
+			popularx.sys_part_iqc_testitem d ON c.id = d.ITEM_TYPE_ID
+				LEFT JOIN
+			popularx.sys_test_item e ON d.item_id = e.ITEM_ID
+				LEFT JOIN
+			popularx.sys_test_item_type f ON e.ITEM_TYPE_ID = f.ITEM_TYPE_ID,
+				LEFT JOIN
+			popularx_wms.
+		WHERE
+			f.ITEM_TYPE_ID IS NOT NULL
+		  AND a.part_id = #{partId}
+		  		order by  f.ITEM_TYPE_CODE  ,e.ITEM_CODE asc
+	</select>
+
+	<select id="getAllWmsInspect" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+		distinct(a.inspect_id) AS inspectId,
+		inspect_code AS inspectCode,
+		b.part_id AS partId,
+		b.part_desc AS partDesc,
+		inspect_type AS inspectType,
+		inspect_process AS inspectProcess,
+		a.status,
+		notes,
+		a.create_by AS createBy,
+		a.create_time AS createTime,
+		a.update_by AS updateBy,
+		a.update_time AS updateTime,
+		a.tenant_id AS tenantId,
+		is_use AS isUse,
+		suggest,
+		is_qualify AS isQualify,
+		b.part_no AS partNo,
+		d.STOCK_TYPE AS stockType,
+		d.produce_Date AS produceDate,
+		d.jde_no AS jdeNo,
+		re_check AS reCheck,
+		e.jde_no AS jdeNoRe,
+		d.lot_no as lotNo
+		FROM
+		popularx_wms.wms_inspect a
+		LEFT JOIN
+		popularx.sys_part b ON a.part_id = b.part_id
+		LEFT JOIN
+		popularx_wms.wms_inspect_rel c ON a.inspect_id = c.inspect_id
+		LEFT JOIN
+		popularx_wms.wms_stock d ON c.stock_id = d.id
+		LEFT JOIN
+		popularx_wms.wms_recheck_ht e ON c.stock_id = e.id
+		where a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.inspectCode != null  and paramMap.inspectCode != '' ">
+			and a.inspect_code like concat('%', #{paramMap.inspectCode},'%')
+		</if>
+		<if test="paramMap.inspectType != null  and paramMap.inspectType != '' ">
+			and a.inspect_type like concat('%', #{paramMap.inspectType},'%')
+		</if>
+		<if test="paramMap.inspectProcess != null  and paramMap.inspectProcess != '' ">
+			and a.inspect_process like concat('%', #{paramMap.inspectProcess},'%')
+		</if>
+		<if test="paramMap.produceDate != null  and paramMap.produceDate != '' ">
+			and d.produce_Date = #{paramMap.produceDate}
+		</if>
+		<if test="paramMap.jdeNo != null  and paramMap.jdeNo != '' ">
+			and (d.jde_no like concat('%', #{paramMap.jdeNo},'%') or e.jde_no like concat('%', #{paramMap.jdeNo},'%'))
+		</if>
+		<if test="paramMap.partDesc != null  and paramMap.partDesc != '' ">
+			and b.part_desc like concat('%', #{paramMap.partDesc},'%')
+		</if>
+		<if test="paramMap.isQualify != null ">
+			and a.is_qualify = #{paramMap.isQualify}
+		</if>
+		<if test="paramMap.status != null ">
+			and a.status = #{paramMap.status}
+		</if>
+		order by a.create_time desc
+		LIMIT #{paramMap.start},#{paramMap.end}
+	</select>
+
+	<select id="getAllWmsInspectCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+		select count(distinct(a.inspect_id)) FROM popularx_wms.wms_inspect a
+		LEFT JOIN
+		popularx_wms.wms_inspect_rel c ON a.inspect_id = c.inspect_id
+		LEFT JOIN
+		popularx_wms.wms_stock d ON c.stock_id = d.id
+		LEFT JOIN
+		popularx.sys_part b ON d.part_id = b.part_id
+		LEFT JOIN
+		popularx_wms.wms_recheck_ht e ON c.stock_id = e.id
+		where a.tenant_id = #{paramMap.tenantId}
+		<if test="paramMap.inspectCode != null  and paramMap.inspectCode != '' ">
+			and a.inspect_code like concat('%', #{paramMap.inspectCode},'%')
+		</if>
+		<if test="paramMap.inspectType != null  and paramMap.inspectType != '' ">
+			and a.inspect_type like concat('%', #{paramMap.inspectType},'%')
+		</if>
+		<if test="paramMap.inspectProcess != null  and paramMap.inspectProcess != '' ">
+			and a.inspect_process like concat('%', #{paramMap.inspectProcess},'%')
+		</if>
+		<if test="paramMap.produceDate != null  and paramMap.produceDate != '' ">
+			and d.produce_Date = #{paramMap.produceDate}
+		</if>
+		<if test="paramMap.partDesc != null  and paramMap.partDesc != '' ">
+			and b.part_desc like concat('%', #{paramMap.partDesc},'%')
+		</if>
+		<if test="paramMap.isQualify != null ">
+			and a.is_qualify = #{paramMap.isQualify}
+		</if>
+		<if test="paramMap.jdeNo != null  and paramMap.jdeNo != '' ">
+			and (d.jde_no like concat('%', #{paramMap.jdeNo},'%') or e.jde_no like concat('%', #{paramMap.jdeNo},'%'))
+		</if>
+
+		<if test="paramMap.status != null ">
+			and a.status = #{paramMap.status}
+		</if>
+	</select>
+
+	<select id="getInspectCount" resultType="java.lang.Integer">
+		select count(1)
+		from wms_inspect
+		where create_time BETWEEN CONCAT(CURDATE(),' 00:00:00') AND CONCAT(CURDATE(),' 23:59:59')
+		and tenant_id = #{tenantId}
+	</select>
+
+	<select id="getInputStockList" resultType="java.util.Map">
+		SELECT
+			f.inspect_id AS inspectId,
+			f.inspect_code AS inspectCode,
+			f.part_id AS partId,
+			f.inspect_type AS inspectType,
+			f.inspect_process AS inspectProcess,
+			f.status AS status,
+			f.notes AS notes,
+			f.create_by AS createBy,
+			f.create_time AS createTime,
+			f.update_by AS updateBy,
+			f.update_time AS updateTime,
+			f.tenant_id AS tenantId,
+			f.is_use AS isUse,
+			f.suggest AS suggest,
+			f.is_qualify AS isQualify,
+			e.num,
+			o.part_no AS partNo,
+			o.part_desc AS partDesc,
+			f.status AS inStatus,
+			f.level,
+			e.jde_no AS jdeNo
+		FROM
+			(SELECT
+				 inspect_id, SUM(qty) AS num, jde_no
+			 FROM
+				 (SELECT
+					  b.inspect_id, qty, c.jde_no
+				  FROM
+					  wms_inspect_rel a
+						  LEFT JOIN wms_inspect b ON a.inspect_id = b.inspect_id
+						  LEFT JOIN wms_stock c ON a.stock_id = c.id
+				  WHERE
+					  b.status IN (2 , 0)
+					AND c.stock_type = #{type}) d
+			 GROUP BY inspect_id , d.jde_no) e
+				LEFT JOIN
+			wms_inspect f ON e.inspect_id = f.inspect_id
+				LEFT JOIN
+			popularx.sys_part o ON f.part_id = o.part_id
+		where f.tenant_id = #{tenantId}
+		ORDER BY f.create_time DESC
+	</select>
+</mapper>

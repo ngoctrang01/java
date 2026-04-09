@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.WmsSplitRecordMapper">
+
+  <resultMap id="wmsSplitRecordMap" type="cn.populartech.popular.mom.entity.WmsSplitRecordEntity">
+        <id property="id" column="id"/>
+        <result property="oldReelNo" column="old_reel_no"/>
+        <result property="newReelNo" column="new_reel_no"/>
+        <result property="oprType" column="opr_type"/>
+        <result property="oldNum" column="old_num"/>
+        <result property="newNum" column="new_num"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="tenantId" column="tenant_id"/>
+	  <result property="partId" column="part_id"/>
+  </resultMap>
+</mapper>

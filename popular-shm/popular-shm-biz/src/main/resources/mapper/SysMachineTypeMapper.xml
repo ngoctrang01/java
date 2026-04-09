@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysMachineTypeMapper">
+
+  <resultMap id="sysMachineTypeMap" type="cn.populartech.popular.mom.entity.SysMachineTypeEntity">
+	  <id property="machineTypeId" column="MACHINE_TYPE_ID"/>
+        <result property="machineTypeName" column="MACHINE_TYPE_NAME"/>
+        <result property="machineTypeDesc" column="MACHINE_TYPE_DESC"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+</mapper>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysRouteDetailMapper">
+
+  <resultMap id="sysRouteDetailMap" type="cn.populartech.popular.mom.entity.SysRouteDetail">
+                  <id property="routeId" column="ROUTE_ID"/>
+                        <result property="processId" column="PROCESS_ID"/>
+                        <result property="nextProcessId" column="NEXT_PROCESS_ID"/>
+                        <result property="result" column="RESULT"/>
+                        <result property="necessary" column="NECESSARY"/>
+                        <result property="nodeContent" column="NODE_CONTENT"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+                        <result property="createUserid" column="create_userid"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="updateUesrid" column="update_uesrid"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="groupId" column="GROUP_ID"/>
+                        <result property="leftp" column="leftp"/>
+                        <result property="topp" column="topp"/>
+                        <result property="icon" column="icon"/>
+                        <result property="status" column="status"/>
+                        <result property="state" column="state"/>
+	      				<result property="detail_id" column="detailId"/>
+            </resultMap>
+
+		<select id="getProcessByRouteId" parameterType="java.lang.Integer" resultType="java.util.Map">
+			 	SELECT
+					b.process_id,
+					b.process_name
+				FROM
+					sys_route_detail a,
+					sys_process b
+				WHERE
+					a.process_id = b.process_id
+					AND a.NECESSARY = 'Y'
+					AND a.route_id = #{routeId}
+		</select>
+
+	<select id="getNextProcessId" parameterType="java.util.Map" resultType="java.util.Map">
+			  select route_id  as routeId,process_id as processId,next_process_id  as nextProcessId
+			  from sys_route_detail
+			  where route_id =#{map.routeId}  and process_id =#{map.processId} and result = 0
+
+	</select>
+
+	<select id="getGSnStatusCout" resultType="java.lang.Integer" parameterType="java.util.Map">
+		  select count(*) from g_sn_status where work_order =#{map.workOrder} and  WIP_PROCESS = #{map.nextProcessId}
+	</select>
+</mapper>

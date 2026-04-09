@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsChannelInfoMapper">
+
+  <resultMap id="wmsChannelInfoMap" type="cn.populartech.popular.warehouse.entity.WmsChannelInfoEntity">
+        <id property="id" column="id"/>
+        <id property="channelName" column="channel_name"/>
+        <id property="channelCode" column="channel_code"/>
+        <id property="description" column="description"/>
+        <id property="createUser" column="create_user"/>
+        <id property="updateUser" column="update_user"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+</mapper>

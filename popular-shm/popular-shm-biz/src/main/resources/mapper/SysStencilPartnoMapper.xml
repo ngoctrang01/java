@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysStencilPartnoMapper">
+
+  <resultMap id="sysStencilPartnoMap" type="cn.populartech.popular.mom.entity.SysStencilPartnoEntity">
+        <id property="stencilPartId" column="STENCIL_PART_ID"/>
+        <result property="stencilId" column="STENCIL_ID"/>
+        <result property="partId" column="PART_ID"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+
+	<select id="getsysStencilPartnoPage" parameterType="java.util.Map" resultType="java.util.Map">
+
+		SELECT
+	a.STENCIL_ID as stencilId,a.PART_ID as partId,a.enabled,a.stencil_part_id as stencilPartId,
+	b.STENCIL_CODE,
+	c.part_no
+FROM
+	sys_stencil_partno a
+	LEFT JOIN sys_stencil b ON a.STENCIL_ID = b.STENCIL_ID
+	LEFT JOIN sys_part c ON a.PART_ID = c.part_id
+WHERE
+	a.TENANT_ID =#{paramMap.tenantId}
+	and a.STENCIL_ID =#{paramMap.stencilId}
+		LIMIT #{paramMap.start},#{paramMap.end}
+	</select>
+
+
+	<select id="getsysStencilPartnoCount" resultType="java.lang.Integer" parameterType="java.util.Map">
+					SELECT
+count(*)
+FROM
+	sys_stencil_partno a
+	LEFT JOIN sys_stencil b ON a.STENCIL_ID = b.STENCIL_ID
+	LEFT JOIN sys_part c ON a.PART_ID = c.part_id
+WHERE
+	a.TENANT_ID =#{paramMap.tenantId}
+	and a.STENCIL_ID =#{paramMap.stencilId}
+	</select>
+
+</mapper>

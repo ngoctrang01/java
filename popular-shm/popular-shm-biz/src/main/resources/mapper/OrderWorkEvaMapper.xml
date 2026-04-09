@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.OrderWorkEvaMapper">
+
+  <resultMap id="orderWorkEvaMap" type="cn.populartech.popular.mom.entity.OrderWorkEvaEntity">
+        <id property="evaWorkId" column="eva_work_id"/>
+        <id property="shmNo" column="shm_no"/>
+        <id property="partId" column="part_id"/>
+        <id property="qty" column="qty"/>
+        <id property="jhvNo" column="jhv_no"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getLastProcessByRouteId" parameterType="java.lang.Long" resultType="java.lang.Long">
+            SELECT
+                  NEXT_PROCESS_ID
+            FROM
+                  SYS_ROUTE_DETAIL A
+            WHERE
+                  A.ROUTE_ID = #{routeId}
+              AND NEXT_PROCESS_ID NOT IN ( SELECT process_id FROM sys_route_detail B WHERE B.ROUTE_ID = A.route_id )
+
+      </select>
+
+      <select id="getPreviousProcessByRouteId" resultType="java.lang.Long">
+            select process_id  from sys_route_detail where NEXT_PROCESS_ID = #{processId} and route_id = #{routeId}
+      </select>
+
+      <select id="getBomByShapeId" resultType="java.util.Map" parameterType="java.lang.Long">
+            SELECT
+                  b.item_part_id as itemPartId, b.amount
+            FROM
+                  product_recipe_info a
+                        LEFT JOIN product_recipe_detail b ON a.recipe_id = b.recipe_id
+            where a.shape_id = #{shapgeId}
+
+      </select>
+
+    <select id="getShapeIdByPartId" parameterType="java.lang.Long" resultType="java.util.Map">
+        select * from sys_part where part_id = #{partId}
+    </select>
+
+    <select id="getOrderWorkEvaPage" resultType="java.util.Map" parameterType="cn.populartech.popular.mom.entity.OrderWorkEvaEntity">
+        SELECT
+            a.shm_no AS shmNo,
+            a.part_id AS partId,
+            par.part_no AS partNo,
+            par.part_desc AS partName,
+            a.qty,
+            a.jhv_no AS jhvNo,
+            a.create_by AS createBy,
+            a.create_time AS createTime,
+            a.update_by AS updateBy,
+            a.update_time AS updateTime,
+            a.process_id AS processId,
+            c.process_code AS processCode,
+            c.process_name AS processName
+        FROM
+            order_work_eva a
+                LEFT JOIN sys_part par ON a.part_id = par.part_id
+                LEFT JOIN sys_process c ON a.process_id = c.process_id
+        where 1= 1  and  a.tenant_id = #{bean.tenantId}
+        <if test="bean.shmNo != null and bean.shmNo != ''">
+            and a.shm_no like  CONCAT(CONCAT('%', #{bean.shmNo}), '%')
+        </if>
+        <if test="bean.jhvNo != null and bean.jhvNo != ''">
+            and a.jhv_no like  CONCAT(CONCAT('%', #{bean.jhvNo}), '%')
+        </if>
+
+        order by a.create_time desc
+
+    </select>
+
+
+    <update id="updateOrderEvaStatus" parameterType="java.lang.String">
+        UPDATE  order_base_eva SET ORDER_STATUS = 'WORKED' WHERE   SHM_NO  IN
+        <foreach collection="noList" item="item" index="index" open="(" close=")" separator=",">
+                                #{item}
+             </foreach>
+    </update>
+
+</mapper>

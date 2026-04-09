@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, popular All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: popular
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysTempletMapper">
+
+  <resultMap id="sysTempletMap" type="cn.populartech.popular.mom.entity.SysTemplet">
+                  <id property="templetId" column="TEMPLET_ID"/>
+                        <result property="templetType" column="TEMPLET_TYPE"/>
+                        <result property="templetName" column="TEMPLET_NAME"/>
+                        <result property="templetDesc" column="TEMPLET_DESC"/>
+                        <result property="enabled" column="ENABLED"/>
+                        <result property="createUserid" column="CREATE_USERID"/>
+                        <result property="cretaeTime" column="CRETAE_TIME"/>
+                        <result property="updateUserid" column="UPDATE_USERID"/>
+                        <result property="updateTime" column="UPDATE_TIME"/>
+                        <result property="tenantId" column="TENANT_ID"/>
+	  <result property="coverUrl" column="cover_url"/>
+	  <result property="bartenderName" column="bartender_name"/>
+            </resultMap>
+
+		<select id="getSysTempletPage" parameterType="java.util.Map" resultType="java.util.Map">
+				SELECT
+					TEMPLET_ID as templetId , TEMPLET_NAME as    templetName , TEMPLET_DESC as    templetDesc , a.enabled  ,b.TYPE_NAME ,a.TEMPLET_TYPE as templetType ,
+					a.cover_url as coverUrl,a.create_by as createBy,a.create_time as createTime,a.UPDATE_by as updaetBy,a.UPDATE_TIME as updateTime
+					FROM
+			sys_templet a
+			LEFT JOIN sys_rule_type b ON a.TEMPLET_ID = b.TYPE_ID
+				where 1=1
+				and a.TENANT_ID =#{paramMap.tenantId}
+			<if test="paramMap.templetName != null and paramMap.templetName != ''  ">
+				and	a.TEMPLET_NAME LIKE CONCAT('%',#{paramMap.templetName},'%')
+			</if>
+
+			<if test="paramMap.templetType != null and paramMap.templetType != ''  ">
+				and	a.TEMPLET_TYPE =#{paramMap.templetType}
+			</if>
+
+			<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+				and	a.enabled =#{paramMap.enabled}
+			</if>
+			order by a.create_time desc
+
+		</select>
+
+		<select id="getSysTempletCount" resultType="java.lang.Integer" parameterType="java.util.Map">
+			SELECT
+			count(*)
+			FROM
+			sys_templet a
+			LEFT JOIN sys_rule_type b ON a.TEMPLET_ID = b.TYPE_ID
+			where 1=1
+			and a.TENANT_ID =#{paramMap.tenantId}
+			<if test="paramMap.templetName != null and paramMap.templetName != ''  ">
+				and	a.TEMPLET_NAME LIKE CONCAT('%',#{paramMap.templetName},'%')
+			</if>
+
+			<if test="paramMap.templetType != null and paramMap.templetType != ''  ">
+				and	a.TEMPLET_TYPE =#{paramMap.templetType}
+			</if>
+
+			<if test="paramMap.enabled != null and paramMap.enabled != ''  ">
+				and	a.enabled =#{paramMap.enabled}
+			</if>
+
+		</select>
+
+</mapper>

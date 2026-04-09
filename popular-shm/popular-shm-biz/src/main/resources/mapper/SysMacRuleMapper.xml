@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysMacRuleMapper">
+
+  <resultMap id="sysMacRuleMap" type="cn.populartech.popular.mom.entity.SysMacRuleEntity">
+        <id property="id" column="id"/>
+        <id property="customerId" column="customer_id"/>
+        <id property="type" column="type"/>
+        <id property="length1" column="LENGTH1"/>
+        <id property="from1" column="FROM1"/>
+        <id property="to1" column="TO1"/>
+        <id property="fix1" column="FIX1"/>
+        <id property="from2" column="FROM2"/>
+        <id property="to2" column="TO2"/>
+        <id property="fix2" column="FIX2"/>
+        <id property="createUserid" column="CREATE_USERID"/>
+        <id property="createTime" column="CREATE_TIME"/>
+        <id property="updateUserid" column="UPDATE_USERID"/>
+        <id property="updateTime" column="UPDATE_TIME"/>
+        <id property="enabled" column="ENABLED"/>
+        <id property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+
+      <select id="getSysMacRulePage" parameterType="cn.populartech.popular.mom.entity.SysMacRuleEntity" resultType="java.util.Map">
+            SELECT
+                  a.id,
+                  a.customer_id as customerId ,
+                  a.type,
+                  a.LENGTH1 as length1,
+                  a.FROM1 as from1,
+                  a.to1 as to1,
+                  a.FIX1 as fix1,
+                  a.FROM2 as from2,
+                  a.to2 as to2,
+                  a.fix2 as fix2,
+                  b.customer_name as customerName
+            FROM
+                  sys_mac_rule a
+                        LEFT JOIN sys_customer b ON a.customer_id = b.customer_id
+            where a.tenant_id = #{bean.tenantId}
+            <if test="bean.customerId != null   ">
+                  and  a.customer_id = #{bean.customerId}
+            </if>
+            <if test="bean.type != null and bean.type != ''  ">
+                  and a.type  LIKE CONCAT('%',#{bean.type},'%')
+            </if>
+      </select>
+</mapper>

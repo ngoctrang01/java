@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysDeviceGroupMapper">
+
+  <resultMap id="sysDeviceGroupMap" type="cn.populartech.popular.mom.entity.SysDeviceGroupEntity">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="remark" column="remark"/>
+        <result property="uid" column="uid"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+	  <result property="deviceQty" column="device_Qty"/>
+	  <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+
+	<update id="updateQty" parameterType="cn.populartech.popular.mom.entity.SysDeviceGroupEntity">
+		update sys_device_group set device_qty = #{entity.deviceQty} where id = #{entity.id}
+	</update>
+</mapper>

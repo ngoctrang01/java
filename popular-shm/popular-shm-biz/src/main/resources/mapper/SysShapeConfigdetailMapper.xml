@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.mom.mapper.SysShapeConfigdetailMapper">
+
+  <resultMap id="sysShapeConfigdetailMap" type="cn.populartech.popular.mom.entity.SysShapeConfigdetailEntity">
+        <id property="configId" column="config_id"/>
+        <id property="sizeId" column="size_id"/>
+        <id property="bigQty" column="big_qty"/>
+        <id property="smallQty" column="small_qty"/>
+        <id property="enabled" column="enabled"/>
+        <id property="deptId" column="dept_id"/>
+        <id property="createBy" column="create_by"/>
+        <id property="createTime" column="create_time"/>
+        <id property="updateBy" column="update_by"/>
+        <id property="updateTime" column="update_time"/>
+        <id property="tenantId" column="tenant_id"/>
+  </resultMap>
+
+      <select id="getShapedetailByConfigId" parameterType="cn.populartech.popular.mom.entity.SysShapeConfigdetailEntity"
+              resultType="java.util.Map">
+            SELECT
+                  detail_id AS detailId,
+                  a.SIZE_ID AS sizeId,
+                  a.big_qty AS bigQty,
+                  a.small_qty AS smallQty,
+                  b.size_code AS sizeCode,
+                  b.sort
+            FROM
+                  sys_shape_configdetail a
+                        LEFT JOIN product_size b ON a.size_id = b.size_id
+            WHERE
+                  config_id = #{bean.configId}
+      </select>
+
+      <delete id="removeDetailByConfigId" parameterType="java.lang.Long">
+            delete from sys_shape_configdetail where  config_id in
+            <foreach collection="ids" index="index" item="item"
+                     separator="," open="(" close=")">
+                  #{item}
+            </foreach>
+      </delete>
+</mapper>

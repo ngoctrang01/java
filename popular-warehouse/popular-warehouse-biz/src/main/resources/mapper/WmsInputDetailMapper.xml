@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsInputDetailMapper">
+
+
+
+<!--  <resultMap id="wmsInputDetailMap" type="cn.populartech.popular.warehouse.entity.WmsInputDetailEntity">-->
+<!--        <id property="inputDetailId" column="input_detail_id"/>-->
+<!--        <result property="inputId" column="input_id"/>-->
+<!--        <result property="shapeId" column="shape_id"/>-->
+<!--        <result property="colorId" column="color_id"/>-->
+<!--        <result property="sizeId" column="size_id"/>-->
+<!--        <result property="artId" column="art_id"/>-->
+<!--        <result property="locationId" column="location_id"/>-->
+<!--        <result property="partId" column="part_id"/>-->
+<!--        <result property="batchNum" column="batch_num"/>-->
+<!--        <result property="inputNum" column="input_num"/>-->
+<!--        <result property="notes" column="notes"/>-->
+<!--        <result property="enabled" column="enabled"/>-->
+<!--        <result property="createBy" column="create_by"/>-->
+<!--        <result property="createTime" column="create_time"/>-->
+<!--        <result property="updateBy" column="update_by"/>-->
+<!--        <result property="updateTime" column="update_time"/>-->
+<!--        <result property="tenantId" column="tenant_id"/>-->
+<!--  </resultMap>-->
+
+
+	<select id="getPage" resultType="cn.populartech.popular.warehouse.dto.WmsInputDetailPageResp">
+		SELECT
+			wid.*,pc.color_name,ps.shape_name,psi.size_code,pa.art_name
+		FROM
+			wms_input_detail wid
+				LEFT JOIN popular_shm.dbo.product_color pc ON wid.color_id= pc.color_id
+				LEFT JOIN popular_shm.dbo.product_shape ps ON wid.shape_id= ps.shape_id
+				LEFT JOIN popular_shm.dbo.product_size psi ON wid.size_id= psi.size_id
+				LEFT JOIN popular_shm.dbo.product_art pa ON wid.art_id= pa.art_id
+		where wid.tenant_id=#{req.tenantId} and wid.input_id=#{req.inputId}
+		<if test="req.shape != null and req.shape != ''">
+			and ps.shape_name like CONCAT('%', #{req.shape}, '%')
+		</if>
+		<if test="req.color != null and req.color != ''">
+			and pc.color_name like CONCAT('%', #{req.color}, '%')
+		</if>
+		<if test="req.sizeCode != null and req.sizeCode != ''">
+			and psi.size_code like CONCAT('%', #{req.sizeCode}, '%')
+		</if>
+		<if test="req.status != null and req.status != ''">
+			and wid.status = #{req.status}
+		</if>
+		<if test="req.enabled != null and req.enabled != ''">
+			and wid.enabled = #{req.enabled}
+		</if>
+		order by wid.create_time desc
+	</select>
+    <select id="getDetailByInputId" resultType="cn.populartech.popular.warehouse.dto.WmsInputDetailPageResp">
+		SELECT
+			wid.*,pc.color_name,ps.shape_name,psi.size_code,pa.art_name,pc.color_code,ps.shape_code,pa.art_code
+		FROM
+			wms_input_detail wid
+				LEFT JOIN popular_shm.dbo.product_color pc ON wid.color_id= pc.color_id
+				LEFT JOIN popular_shm.dbo.product_shape ps ON wid.shape_id= ps.shape_id
+				LEFT JOIN popular_shm.dbo.product_size psi ON wid.size_id= psi.size_id
+				LEFT JOIN popular_shm.dbo.product_art pa ON wid.art_id= pa.art_id
+		where wid.input_id=#{inputId}
+	</select>
+	<select id="getRemainder" resultType="java.lang.Integer">
+		SELECT
+			SUM(wid.input_qty)-SUM(wid.scan_num) as remainder
+		FROM
+			wms_input_detail wid
+		where wid.input_id=#{inputId}
+	</select>
+
+</mapper>

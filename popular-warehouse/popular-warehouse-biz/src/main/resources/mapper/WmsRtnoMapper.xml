@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.populartech.popular.warehouse.mapper.WmsRtnoMapper">
+
+  <resultMap id="wmsRtnoMap" type="cn.populartech.popular.warehouse.entity.WmsRtnoEntity">
+        <id property="rtId" column="RT_ID"/>
+        <result property="rtNo" column="RT_NO"/>
+        <result property="rtDesc" column="RT_DESC"/>
+        <result property="vendorId" column="VENDOR_ID"/>
+        <result property="poNo" column="PO_NO"/>
+        <result property="receiveTime" column="RECEIVE_TIME"/>
+        <result property="enabled" column="ENABLED"/>
+        <result property="status" column="STATUS"/>
+        <result property="createUserid" column="CREATE_USERID"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateUserid" column="UPDATE_USERID"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+        <result property="tenantId" column="TENANT_ID"/>
+  </resultMap>
+    <select id="getwmsRtnoPage" resultType="cn.populartech.popular.warehouse.dto.WmsRtnoEntityPageResp">
+		select a.*,v.vendor_name,v.vendor_code from  wms_rtno a
+		left join popularx.sys_vendor v on a.VENDOR_ID = v.vendor_id
+		where 1=1
+-- 		查询rtNo
+		<if test="req.rtNo != null and req.rtNo != ''">
+			and a.rt_no like concat('%',#{req.rtNo},'%')
+		</if>
+-- 		查询 vendor_name
+		<if test="req.vendorName != null and req.vendorName != ''">
+			and v.vendor_name like concat('%',#{req.vendorName},'%')
+		</if>
+-- 		模糊查询vendor_code
+		<if test="req.vendorCode != null and req.vendorCode != ''">
+			and v.vendor_code like concat('%',#{req.vendorCode},'%')
+		</if>
+-- 		精确查询enabled
+		<if test="req.enabled != null and req.enabled != ''">
+			and a.enabled = #{req.enabled}
+		</if>
+-- 		精确查询status
+		<if test="req.status != null ">
+			and a.status = #{req.status}
+		</if>
+-- 		使用in查询 statusIn
+		<if test="req.statusIn != null and req.statusIn.size() > 0">
+			and a.status in
+			<foreach collection="req.statusIn" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			</foreach>
+		</if>
+
+
+
+
+		
+
+		order by a.CREATE_TIME desc
+	</select>
+</mapper>
